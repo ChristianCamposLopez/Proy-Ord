@@ -1,0 +1,6 @@
+,F1 medio,desv. est.
+Regresión logística,0.969,0.0069
+Árbol de decisión,0.9852,0.0068
+Random Forest,0.9937,0.0056
+k-NN (k=5),0.973,0.0085
+SVM (RBF),0.9844,0.0061
