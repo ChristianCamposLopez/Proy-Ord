@@ -1,0 +1,2 @@
+model,system,num_terms,seed,weights_tag,pop_size,num_generations,best_fitness_val,best_lr,best_batch_size,best_weight_decay,initial_rules,active_rules,rule_reduction_pct,trainable_params,total_params_unpruned,val_accuracy,val_macro_f1,test_accuracy,test_macro_f1,ga_time_s,final_retrain_s,inference_ms_per_sample
+ANFIS + PyGAD (B),B,5,10,0.75/0.15/0.10,15,15,0.8464,0.008766,16,2.69e-05,110,45,59.09,7990,19430,0.9545,0.9556,0.9614,0.9615,110.78,1.518,0.000794

@@ -1,0 +1,4 @@
+model,system,num_terms,active_rules,trainable_params,val_accuracy,val_macro_f1,test_accuracy,test_macro_f1,train_time_s,ms_per_epoch,inference_ms_per_sample
+ANFIS sin GA (A),A,3,66,11658,0.9091,0.9081,0.9045,0.9018,1.3172,43.91,0.001052
+ANFIS sin GA (B),B,5,110,19430,0.9591,0.9583,0.9841,0.984,1.4311,47.7,0.001076
+ANFIS sin GA (C),C,7,154,27202,0.9364,0.9364,0.9682,0.9682,1.4987,49.96,0.002062

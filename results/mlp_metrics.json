@@ -1,0 +1,10 @@
+{
+  "model": "MLP Standalone",
+  "epochs": 30,
+  "trainable_params": 3318,
+  "val_f1_final": 0.9452231432494901,
+  "test_accuracy": 0.9590909090909091,
+  "test_macro_f1": 0.9587480276883941,
+  "train_time_s": 0.8003,
+  "inference_ms_per_sample": 0.000383
+}

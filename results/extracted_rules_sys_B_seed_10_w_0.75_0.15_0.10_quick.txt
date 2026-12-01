@@ -1,0 +1,85 @@
+=== REGLAS DIFUSAS EXTRAÍDAS — ANFIS + PyGAD (Sistema B) ===
+Reglas activas sobrevivientes: 45 / 110
+
+[apple] (reglas asociadas activas: 3)
+  - Regla #003 (w_bar=0.0141, clase_consecuente=apple): SI N es Muy Bajo (3.0) Y P es Alto (136.5) Y K es Muy Alto (170.8) Y Temperatura es Medio (25.7) Y Humedad es Muy Alto (100.0) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES apple
+  - Regla #000 (w_bar=0.0131, clase_consecuente=apple): SI N es Muy Bajo (3.0) Y P es Muy Alto (139.7) Y K es Muy Alto (170.8) Y Temperatura es Medio (25.7) Y Humedad es Muy Alto (100.0) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES apple
+
+[banana] (reglas asociadas activas: 5)
+  - Regla #109 (w_bar=0.0640, clase_consecuente=banana): SI N es Alto (102.7) Y P es Muy Bajo (5.0) Y K es Bajo (60.5) Y Temperatura es Medio (25.7) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Muy Bajo (25.6) ENTONCES banana
+  - Regla #099 (w_bar=0.0551, clase_consecuente=banana): SI N es Bajo (70.8) Y P es Muy Bajo (5.0) Y K es Bajo (60.5) Y Temperatura es Medio (25.7) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES banana
+
+[blackgram] (reglas asociadas activas: 2)
+  - Regla #062 (w_bar=0.0843, clase_consecuente=blackgram): SI N es Muy Bajo (3.0) Y P es Muy Bajo (5.0) Y K es Muy Bajo (13.1) Y Temperatura es Alto (26.8) Y Humedad es Medio (62.1) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES blackgram
+  - Regla #067 (w_bar=0.0231, clase_consecuente=blackgram): SI N es Bajo (70.8) Y P es Bajo (28.2) Y K es Muy Bajo (13.1) Y Temperatura es Medio (25.7) Y Humedad es Medio (62.1) Y pH es Alto (8.8) Y Precipitación es Muy Bajo (25.6) ENTONCES blackgram
+
+[chickpea] (reglas asociadas activas: 3)
+  - Regla #016 (w_bar=0.0360, clase_consecuente=chickpea): SI N es Bajo (70.8) Y P es Medio (37.2) Y K es Bajo (60.5) Y Temperatura es Bajo (14.4) Y Humedad es Muy Bajo (19.9) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES chickpea
+  - Regla #017 (w_bar=0.0227, clase_consecuente=chickpea): SI N es Bajo (70.8) Y P es Medio (37.2) Y K es Medio (64.5) Y Temperatura es Bajo (14.4) Y Humedad es Muy Bajo (19.9) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES chickpea
+
+[coconut] (reglas asociadas activas: 5)
+  - Regla #021 (w_bar=0.0115, clase_consecuente=coconut): SI N es Muy Bajo (3.0) Y P es Muy Bajo (5.0) Y K es Muy Bajo (13.1) Y Temperatura es Medio (25.7) Y Humedad es Muy Alto (100.0) Y pH es Medio (6.4) Y Precipitación es Alto (165.8) ENTONCES coconut
+  - Regla #024 (w_bar=0.0087, clase_consecuente=coconut): SI N es Muy Bajo (3.0) Y P es Muy Bajo (5.0) Y K es Bajo (60.5) Y Temperatura es Medio (25.7) Y Humedad es Muy Alto (100.0) Y pH es Medio (6.4) Y Precipitación es Medio (149.9) ENTONCES coconut
+
+[coffee] (reglas asociadas activas: 4)
+  - Regla #026 (w_bar=0.0177, clase_consecuente=coffee): SI N es Alto (102.7) Y P es Bajo (28.2) Y K es Muy Bajo (13.1) Y Temperatura es Medio (25.7) Y Humedad es Medio (62.1) Y pH es Medio (6.4) Y Precipitación es Medio (149.9) ENTONCES coffee
+  - Regla #029 (w_bar=0.0177, clase_consecuente=coffee): SI N es Alto (102.7) Y P es Bajo (28.2) Y K es Muy Bajo (13.1) Y Temperatura es Medio (25.7) Y Humedad es Medio (62.1) Y pH es Medio (6.4) Y Precipitación es Medio (149.9) ENTONCES coffee
+
+[cotton] (reglas asociadas activas: 2)
+  - Regla #034 (w_bar=0.0463, clase_consecuente=cotton): SI N es Alto (102.7) Y P es Bajo (28.2) Y K es Muy Bajo (13.1) Y Temperatura es Medio (25.7) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES cotton
+  - Regla #055 (w_bar=0.0148, clase_consecuente=cotton): SI N es Medio (99.9) Y P es Bajo (28.2) Y K es Muy Bajo (13.1) Y Temperatura es Medio (25.7) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES cotton
+
+[grapes] (reglas asociadas activas: 2)
+  - Regla #037 (w_bar=0.0308, clase_consecuente=grapes): SI N es Bajo (70.8) Y P es Muy Alto (139.7) Y K es Muy Alto (170.8) Y Temperatura es Medio (25.7) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES grapes
+  - Regla #035 (w_bar=0.0242, clase_consecuente=grapes): SI N es Bajo (70.8) Y P es Muy Alto (139.7) Y K es Muy Alto (170.8) Y Temperatura es Alto (26.8) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES grapes
+
+[jute] (reglas asociadas activas: 4)
+  - Regla #008 (w_bar=0.0172, clase_consecuente=jute): SI N es Alto (102.7) Y P es Medio (37.2) Y K es Bajo (60.5) Y Temperatura es Medio (25.7) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES jute
+  - Regla #042 (w_bar=0.0102, clase_consecuente=jute): SI N es Alto (102.7) Y P es Bajo (28.2) Y K es Bajo (60.5) Y Temperatura es Medio (25.7) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Medio (149.9) ENTONCES jute
+
+[kidneybeans] (reglas asociadas activas: 1)
+  - Regla #045 (w_bar=0.0536, clase_consecuente=kidneybeans): SI N es Bajo (70.8) Y P es Medio (37.2) Y K es Muy Bajo (13.1) Y Temperatura es Bajo (14.4) Y Humedad es Muy Bajo (19.9) Y pH es Bajo (5.5) Y Precipitación es Bajo (64.8) ENTONCES kidneybeans
+
+[lentil] (reglas asociadas activas: 1)
+  - Regla #050 (w_bar=0.0123, clase_consecuente=mothbeans): SI N es Muy Bajo (3.0) Y P es Medio (37.2) Y K es Muy Bajo (13.1) Y Temperatura es Bajo (14.4) Y Humedad es Medio (62.1) Y pH es Medio (6.4) Y Precipitación es Muy Bajo (25.6) ENTONCES lentil
+
+[maize] (reglas asociadas activas: 3)
+  - Regla #060 (w_bar=0.0396, clase_consecuente=maize): SI N es Bajo (70.8) Y P es Bajo (28.2) Y K es Muy Bajo (13.1) Y Temperatura es Medio (25.7) Y Humedad es Medio (62.1) Y pH es Bajo (5.5) Y Precipitación es Bajo (64.8) ENTONCES maize
+  - Regla #055 (w_bar=0.0148, clase_consecuente=cotton): SI N es Medio (99.9) Y P es Bajo (28.2) Y K es Muy Bajo (13.1) Y Temperatura es Medio (25.7) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES maize
+
+[mango] (reglas asociadas activas: 4)
+  - Regla #062 (w_bar=0.0843, clase_consecuente=blackgram): SI N es Muy Bajo (3.0) Y P es Muy Bajo (5.0) Y K es Muy Bajo (13.1) Y Temperatura es Alto (26.8) Y Humedad es Medio (62.1) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES mango
+  - Regla #093 (w_bar=0.0446, clase_consecuente=mango): SI N es Muy Bajo (3.0) Y P es Medio (37.2) Y K es Muy Bajo (13.1) Y Temperatura es Medio (25.7) Y Humedad es Bajo (41.4) Y pH es Bajo (5.5) Y Precipitación es Bajo (64.8) ENTONCES mango
+
+[mothbeans] (reglas asociadas activas: 4)
+  - Regla #067 (w_bar=0.0231, clase_consecuente=blackgram): SI N es Bajo (70.8) Y P es Bajo (28.2) Y K es Muy Bajo (13.1) Y Temperatura es Medio (25.7) Y Humedad es Medio (62.1) Y pH es Alto (8.8) Y Precipitación es Muy Bajo (25.6) ENTONCES mothbeans
+  - Regla #068 (w_bar=0.0173, clase_consecuente=mango): SI N es Muy Bajo (3.0) Y P es Bajo (28.2) Y K es Muy Bajo (13.1) Y Temperatura es Medio (25.7) Y Humedad es Medio (62.1) Y pH es Muy Bajo (3.6) Y Precipitación es Muy Bajo (25.6) ENTONCES mothbeans
+
+[mungbean] (reglas asociadas activas: 2)
+  - Regla #074 (w_bar=0.0465, clase_consecuente=mungbean): SI N es Bajo (70.8) Y P es Bajo (28.2) Y K es Muy Bajo (13.1) Y Temperatura es Medio (25.7) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Muy Bajo (25.6) ENTONCES mungbean
+  - Regla #072 (w_bar=0.0388, clase_consecuente=mungbean): SI N es Muy Bajo (3.0) Y P es Bajo (28.2) Y K es Muy Bajo (13.1) Y Temperatura es Medio (25.7) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Muy Bajo (25.6) ENTONCES mungbean
+
+[muskmelon] (reglas asociadas activas: 3)
+  - Regla #078 (w_bar=0.0201, clase_consecuente=papaya): SI N es Alto (102.7) Y P es Muy Bajo (5.0) Y K es Bajo (60.5) Y Temperatura es Medio (25.7) Y Humedad es Muy Alto (100.0) Y pH es Medio (6.4) Y Precipitación es Muy Bajo (25.6) ENTONCES muskmelon
+  - Regla #075 (w_bar=0.0119, clase_consecuente=muskmelon): SI N es Alto (102.7) Y P es Bajo (28.2) Y K es Bajo (60.5) Y Temperatura es Medio (25.7) Y Humedad es Muy Alto (100.0) Y pH es Medio (6.4) Y Precipitación es Muy Bajo (25.6) ENTONCES muskmelon
+
+[orange] (reglas asociadas activas: 1)
+  - Regla #080 (w_bar=0.0210, clase_consecuente=orange): SI N es Bajo (70.8) Y P es Muy Bajo (5.0) Y K es Muy Bajo (13.1) Y Temperatura es Bajo (14.4) Y Humedad es Muy Alto (100.0) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES orange
+
+[papaya] (reglas asociadas activas: 8)
+  - Regla #078 (w_bar=0.0201, clase_consecuente=papaya): SI N es Alto (102.7) Y P es Muy Bajo (5.0) Y K es Bajo (60.5) Y Temperatura es Medio (25.7) Y Humedad es Muy Alto (100.0) Y pH es Medio (6.4) Y Precipitación es Muy Bajo (25.6) ENTONCES papaya
+  - Regla #098 (w_bar=0.0182, clase_consecuente=papaya): SI N es Bajo (70.8) Y P es Muy Bajo (5.0) Y K es Bajo (60.5) Y Temperatura es Medio (25.7) Y Humedad es Muy Alto (100.0) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES papaya
+
+[pigeonpeas] (reglas asociadas activas: 1)
+  - Regla #093 (w_bar=0.0446, clase_consecuente=mango): SI N es Muy Bajo (3.0) Y P es Medio (37.2) Y K es Muy Bajo (13.1) Y Temperatura es Medio (25.7) Y Humedad es Bajo (41.4) Y pH es Bajo (5.5) Y Precipitación es Bajo (64.8) ENTONCES pigeonpeas
+
+[pomegranate] (reglas asociadas activas: 2)
+  - Regla #099 (w_bar=0.0551, clase_consecuente=banana): SI N es Bajo (70.8) Y P es Muy Bajo (5.0) Y K es Bajo (60.5) Y Temperatura es Medio (25.7) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES pomegranate
+  - Regla #098 (w_bar=0.0182, clase_consecuente=papaya): SI N es Bajo (70.8) Y P es Muy Bajo (5.0) Y K es Bajo (60.5) Y Temperatura es Medio (25.7) Y Humedad es Muy Alto (100.0) Y pH es Medio (6.4) Y Precipitación es Bajo (64.8) ENTONCES pomegranate
+
+[rice] (reglas asociadas activas: 1)
+  - Regla #103 (w_bar=0.0292, clase_consecuente=rice): SI N es Alto (102.7) Y P es Bajo (28.2) Y K es Bajo (60.5) Y Temperatura es Medio (25.7) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Muy Alto (289.9) ENTONCES rice
+
+[watermelon] (reglas asociadas activas: 2)
+  - Regla #109 (w_bar=0.0640, clase_consecuente=banana): SI N es Alto (102.7) Y P es Muy Bajo (5.0) Y K es Bajo (60.5) Y Temperatura es Medio (25.7) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Muy Bajo (25.6) ENTONCES watermelon
+  - Regla #105 (w_bar=0.0307, clase_consecuente=watermelon): SI N es Alto (102.7) Y P es Bajo (28.2) Y K es Bajo (60.5) Y Temperatura es Medio (25.7) Y Humedad es Alto (84.4) Y pH es Medio (6.4) Y Precipitación es Muy Bajo (25.6) ENTONCES watermelon

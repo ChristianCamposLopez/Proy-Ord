@@ -1,0 +1,44 @@
+[
+  {
+    "model": "ANFIS sin GA (A)",
+    "system": "A",
+    "num_terms": 3,
+    "active_rules": 66,
+    "trainable_params": 11658,
+    "val_accuracy": 0.9091,
+    "val_macro_f1": 0.9081,
+    "test_accuracy": 0.9045,
+    "test_macro_f1": 0.9018,
+    "train_time_s": 1.3172,
+    "ms_per_epoch": 43.91,
+    "inference_ms_per_sample": 0.001052
+  },
+  {
+    "model": "ANFIS sin GA (B)",
+    "system": "B",
+    "num_terms": 5,
+    "active_rules": 110,
+    "trainable_params": 19430,
+    "val_accuracy": 0.9591,
+    "val_macro_f1": 0.9583,
+    "test_accuracy": 0.9841,
+    "test_macro_f1": 0.984,
+    "train_time_s": 1.4311,
+    "ms_per_epoch": 47.7,
+    "inference_ms_per_sample": 0.001076
+  },
+  {
+    "model": "ANFIS sin GA (C)",
+    "system": "C",
+    "num_terms": 7,
+    "active_rules": 154,
+    "trainable_params": 27202,
+    "val_accuracy": 0.9364,
+    "val_macro_f1": 0.9364,
+    "test_accuracy": 0.9682,
+    "test_macro_f1": 0.9682,
+    "train_time_s": 1.4987,
+    "ms_per_epoch": 49.96,
+    "inference_ms_per_sample": 0.002062
+  }
+]
