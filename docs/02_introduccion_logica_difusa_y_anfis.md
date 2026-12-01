@@ -273,4 +273,4 @@ El Sistema B de ANFIS sin GA es el más preciso de los tres (F1 0.9840), pero us
 
 ---
 
-Este documento cubre lógica difusa y ANFIS. El siguiente documento (`03_introduccion_algoritmos_geneticos.md`) explica la optimización evolutiva con PyGAD.
+Este documento cubre lógica difusa y ANFIS. El siguiente documento (`03_introduccion_algoritmos_geneticos.md`) explica la optimización evolutiva con PyGAD. La justificación de por qué el motor difuso se implementa en PyTorch/NumPy y no con `scikit-fuzzy` está en `docs/12_decision_skfuzzy_vs_pytorch.md`.

@@ -194,4 +194,4 @@ Para pruebas de humo, existe un modo `--quick` que usa solo el Sistema B, 1 semi
 
 ---
 
-Este documento cubre los algoritmos genéticos. El siguiente documento (`04_glosario_hiperparametros.md`) cataloga todos los hiperparámetros del proyecto.
+Este documento cubre los algoritmos genéticos. El siguiente documento (`04_glosario_hiperparametros.md`) cataloga todos los hiperparámetros del proyecto. Para la decisión de mantener PyTorch/NumPy en lugar de `scikit-fuzzy`, ver `docs/12_decision_skfuzzy_vs_pytorch.md`.

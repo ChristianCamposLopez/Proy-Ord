@@ -14,6 +14,8 @@ Este documento registra los resultados obtenidos en el Avance 2 (3 y 4 de diciem
 | Algoritmo Genético | `src/ga_optimizer.py` | Implementado | Sistema B (--quick): 45 reglas activas de 110 (-59.09%), Macro F1 0.9615, 7,990 TP |
 | Explicabilidad | `src/explainability.py` | Implementado | Reglas extraídas, MFs antes/después, Frente de Pareto |
 
+**Decisión de arquitectura del motor difuso:** se mantiene la implementación en PyTorch/NumPy y `scikit-fuzzy` **no** se incorpora como dependencia. Los motivos (ausencia de Takagi-Sugeno multiclase, incompatibilidad con `autograd`, riesgo de underflow, costo dentro de PyGAD y mantenibilidad frente a `src/`) están documentados en `docs/12_decision_skfuzzy_vs_pytorch.md`.
+
 ---
 
 ## 2. Métricas consolidadas en Test

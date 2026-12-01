@@ -8,6 +8,8 @@ Todos los numeros citados provienen de los archivos `results/avance2_*.csv` y `r
 uv run jupyter nbconvert --to notebook --execute --inplace 02_avance2_mlp_fis_anfis.ipynb
 ```
 
+La decisión de mantener el motor difuso en PyTorch/NumPy y no migrar a `scikit-fuzzy` se justifica aparte en `docs/12_decision_skfuzzy_vs_pytorch.md`.
+
 ---
 
 ## 1. Resumen Ejecutivo del Avance 2
@@ -18,7 +20,9 @@ En el examen final (Test), compiten cuatro familias de modelos:
 
 **Familia 1: Red Neuronal Clasica (CropMLP)**
 Entrada: 7 variables. Proceso: red densa de 7 entradas, 64 neuronas, apagado aleatorio del 20%, 32 neuronas y 22 salidas (una por cultivo), entrenada 30 epocas con el optimizador Adam. Salida: una probabilidad por cultivo y el cultivo con mayor puntaje.
-Resultado en Test: Accuracy 0.9591, Macro F1 0.9587, 3,318 parametros entrenables. Funciona como "caja negra": acierta pero no explica por qué.
+Resultado en Test de la MLP Base: Accuracy 0.9591, Macro F1 0.9587, 3,318 parametros entrenables. Funciona como "caja negra": acierta pero no explica por qué.
+
+Sobre esa base se probaron seis arquitecturas adicionales (ANN-1 a ANN-6) con distintas profundidades, activaciones, BatchNorm, dropout y optimizadores. La selección se hizo exclusivamente por Macro F1 en Validation y solo la ganadora se evaluó en Test. La mejor fue **ANN-3** (`[128, 64, 32]`, LeakyReLU, BatchNorm1d, AdamW): Validation Macro F1 0.9797 y Test Macro F1 0.9863 con 12,534 parámetros, en línea con el Árbol de Decisión.
 
 **Familia 2: Sistemas Difusos Puros (PureSugenoFIS, orden 0)**
 Entrada: las 7 variables en unidades físicas reales (kg/ha, °C, %, pH, mm). Proceso: se generan reglas difusas con K-Means por cultivo y se evalúan sin entrenamiento. Cada regla dice "SI ... ENTONCES ..." con campanas Gaussianas.
@@ -147,7 +151,7 @@ El resultado de ANFIS B (0.9840 de F1 en Test) es alto y puede generar desconfia
 
 **Analogia cotidiana:** Es como si los cultivos estuvieran en regiones tan distintas de un mapa que, para saber en qué región cae un punto nuevo, basta con mirar el punto más cercano. Eso significa que el problema tiene fronteras naturales bien definidas.
 
-**Conclusión:** Que ANFIS B llegue a 0.9840 es coherente con la geometría del dataset, no un artefacto de código. De hecho, el MLP (0.9591) queda por debajo de este techo, lo que indica que esa red es la que no aprovecha todo el potencial del problema.
+**Conclusión:** Que ANFIS B llegue a 0.9840 es coherente con la geometría del dataset, no un artefacto de código. De hecho, la MLP Base (0.9591) queda por debajo de este techo, lo que indica que esa red no aprovecha todo el potencial del problema; la ANN-3 seleccionada por Validation (0.9863) sí lo alcanza.
 
 ### Prueba 3 — Errores con sentido agronómico
 

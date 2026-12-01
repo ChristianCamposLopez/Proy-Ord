@@ -43,7 +43,7 @@ Los datos viajan desde el archivo original hasta los resultados finales siguiend
         │                              - PyGAD, 3 bloques de cromosoma
         │                              - Fitness en Validation (no Test)
         │                              - 6 épocas rápido, 30 épocas final
-        │                              - Test: F1 ~0.9615 (sistema B, --quick)
+        │                              - Test: ~0.9615 (modo rápido de src/ con 45 reglas); en la libreta final (Avance 2): 43 reglas de 110, F1 0.9703
         │                                       │
         │                                       ▼
         │                              ESTACION 6
@@ -61,7 +61,7 @@ Los datos viajan desde el archivo original hasta los resultados finales siguiend
                       - Ejecuta MLP, FIS Puro, ANFIS sin GA y PyGAD de principio a fin
                       - Incluye Sección 5 (GA), Sección 6 (tabla) y Sección 7 (auditoría)
                       - Guarda resultados en results/avance2_*.csv y json
-                      - Guarda 21 figuras en figures/avance2_*.png
+                      - Guarda 23 figuras en figures/avance2_*.png
                                 │
                                 ▼
                       [results/ y figures/]
@@ -103,7 +103,7 @@ Los datos viajan desde el archivo original hasta los resultados finales siguiend
 1. Ejecutar `src/ga_optimizer.py`:
    - Modo rápido: `uv run python -m src.ga_optimizer --quick`
      - Sistema B, 1 semilla (10), pop=15, gen=15.
-     - Resultado: 45 reglas activas de 110 (reducción 59.09%), F1 0.9615, 7,990 parámetros, 110.78 s.
+     - Resultado: 45 reglas activas de 110 (reducción 59.09%), F1 0.9615, 7,990 parámetros, 110.78 s. En la libreta final (Avance 2): 43 reglas de 110, F1 0.9703, 7,638 parámetros.
    - Modo completo: 5 semillas {10,20,30,40,50}, pop=30, gen=50, barrido de pesos Pareto.
    - Cada individuo se entrena 6 épocas rápidas en Train, fitness en Validation.
    - Mejor cromosoma se reentrena 30 épocas completas y se evalúa una sola vez en Test.
@@ -176,8 +176,12 @@ mlp_standalone.py ────────────────────�
 | `estadisticas_descriptivas.csv` | Fase 1 (notebook) | Estadísticas del dataset |
 | `avance2_mlp_metrics.json` | `02_avance2_mlp_fis_anfis.ipynb` | Métricas del MLP en la libreta autocontenida |
 | `avance2_mlp_shap_importance.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Importancia SHAP por variable en la libreta |
+| `avance2_mlp_tuning.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Comparativa de 7 ANN; Test solo para la variante seleccionada por Validation |
 | `avance2_fis_metrics.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Métricas FIS Puro A, B, C en la libreta |
+| `avance2_fis_mfs_B_7variables.png` | `02_avance2_mlp_fis_anfis.ipynb` | MFs del Sistema B en rejilla 2x4 con las 7 variables |
 | `avance2_anfis_metrics.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Métricas ANFIS sin GA A, B, C en la libreta |
+| `avance2_ga_metrics.json` | `02_avance2_mlp_fis_anfis.ipynb` | Métricas de la corrida PyGAD y del reentrenamiento final |
+| `avance2_ga_state.npz` | `02_avance2_mlp_fis_anfis.ipynb` | Mejor cromosoma persistido para reutilizar PyGAD sin repetir la búsqueda |
 | `avance2_consolidado.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Tabla comparativa consolidada de todos los modelos |
 | `avance2_auditoria_sobreajuste.csv` | `02_avance2_mlp_fis_anfis.ipynb` | F1 Train vs Validation y brecha por sistema A, B, C |
 
@@ -200,6 +204,8 @@ mlp_standalone.py ────────────────────�
 | `avance2_mlp_curvas.png` | `02_avance2_mlp_fis_anfis.ipynb` | Pérdida y Macro F1 del MLP por época |
 | `avance2_mlp_cm.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test MLP |
 | `avance2_mlp_shap.png` | `02_avance2_mlp_fis_anfis.ipynb` | Importancia global SHAP MLP |
+| `avance2_ann_tuning.png` | `02_avance2_mlp_fis_anfis.ipynb` | Curvas de Validation y desempeño de las 7 ANN |
+| `avance2_ann_optimizada_cm.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test de la MLP Optimizada |
 | `avance2_fis_mfs_sys_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | Funciones de membresía iniciales FIS Puro |
 | `avance2_fis_cm_sys_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test FIS Puro |
 | `avance2_anfis_mfs_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | MFs antes y después de Adam (ANFIS) |
@@ -307,16 +313,16 @@ uv run jupyter nbconvert --to notebook --execute --inplace 02_avance2_mlp_fis_an
 ```
 
 **Entrada:** la libreta con celdas de código sin ejecutar y los datos en `data/`.
-**Proceso:** nbconvert ejecuta cada celda de arriba a abajo, carga o genera las particiones 60/20/20, entrena el MLP 30 épocas, construye y evalúa los FIS Puro A/B/C, entrena los ANFIS sin GA A/B/C 30 épocas cada uno, ejecuta PyGAD sobre el Sistema B (15 individuos, 15 generaciones, fitness solo en Validation), reentrena el mejor cromosoma 30 épocas, ejecuta la auditoría de integridad (Sección 7) y genera todas las figuras.
-**Salida:** la misma libreta con salidas y figuras embebidas, más los archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_extracted_rules_B.txt` y 21 figuras en `figures/avance2_*.png`.
+**Proceso:** nbconvert ejecuta cada celda de arriba a abajo, carga o genera las particiones 60/20/20, entrena la MLP Base y seis variantes ANN (selección solo por Validation), construye y evalúa los FIS Puro A/B/C, entrena los ANFIS sin GA A/B/C 30 épocas cada uno, ejecuta PyGAD sobre el Sistema B (15 individuos, 15 generaciones, fitness solo en Validation) o reutiliza `results/avance2_ga_state.npz` si ya existe, reentrena el mejor cromosoma 30 épocas, ejecuta la auditoría de integridad (Sección 7) y genera todas las figuras.
+**Salida:** la misma libreta con salidas y figuras embebidas, más los archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_ga_state.npz`, `results/avance2_extracted_rules_B.txt` y 23 figuras en `figures/avance2_*.png`.
 
 ### Paso 7.2: Verificar que todas las celdas corrieron sin errores
 
 Después de ejecutar, abrir la libreta y confirmar que:
 - Ninguna celda tiene etiqueta de error rojo.
 - Los contadores de ejecución (`[1]`, `[2]`, ...) aparecen en orden en las celdas de código.
-- Hay 21 figuras en `figures/` con el prefijo `avance2_`.
-- Hay 8 archivos en `results/` con el prefijo `avance2_`.
+- Hay 23 figuras en `figures/` con el prefijo `avance2_`.
+- Hay 11 archivos en `results/` con el prefijo `avance2_`.
 
 ### Paso 7.3: Requisitos de reproducción
 
@@ -327,4 +333,4 @@ Después de ejecutar, abrir la libreta y confirmar que:
 
 ---
 
-El siguiente documento (`08_diccionario_analogias.md`) traduce cada concepto técnico a situaciones cotidianas.
+El siguiente documento (`08_diccionario_analogias.md`) traduce cada concepto técnico a situaciones cotidianas. La decisión de mantener PyTorch/NumPy y no migrar a `scikit-fuzzy` se documenta en `docs/12_decision_skfuzzy_vs_pytorch.md`.

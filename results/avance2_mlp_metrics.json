@@ -7,6 +7,6 @@
   "Macro Recall Test": 0.959090909090909,
   "Macro F1 Test": 0.9587480276883941,
   "Parámetros": 3318,
-  "Tiempo entrenamiento (s)": 0.7955,
-  "Inferencia (ms/muestra)": 0.000249
+  "Tiempo entrenamiento (s)": 0.9328,
+  "Inferencia (ms/muestra)": 0.000247
 }

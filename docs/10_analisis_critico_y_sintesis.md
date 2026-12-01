@@ -8,7 +8,7 @@ Este documento contiene dos partes: una Parte A con 18 preguntas de reflexión y
 
 ### 1. ¿Por qué elegir un modelo con menos reglas aunque tenga 0.5% menos de exactitud?
 
-**Respuesta:** Porque el objetivo del proyecto no es solo acertar, sino también explicar. Un sistema con 45 reglas puede leerse y validarse por un agrónomo; un sistema con 110 reglas es demasiado largo para revisar en el campo. Perder 0.5% de precisión (por ejemplo, pasar de 0.9840 a 0.9615 en Macro F1) es un precio razonable a cambio de una regla setenta veces más corta y fácil de auditar.
+**Respuesta:** Porque el objetivo del proyecto no es solo acertar, sino también explicar. Un sistema con 45 reglas puede leerse y validarse por un agrónomo; un sistema con 110 reglas es demasiado largo para revisar en el campo. Perder 0.5% de precisión (por ejemplo, pasar de 0.9840 a 0.9615 en Macro F1 en el modo rápido de src/) es un precio razonable a cambio de una regla setenta veces más corta y fácil de auditar. En la libreta final del Avance 2 se llegó a 43 reglas con pérdida de solo 1.37 puntos (F1 0.9703).
 
 **Pregunta para el lector:** ¿Prefieres un médico que acierte el 99% pero no te explique por qué, o uno que acierte el 96% y te muestre la regla exacta que usó?
 
@@ -58,7 +58,7 @@ Este documento contiene dos partes: una Parte A con 18 preguntas de reflexión y
 
 ### 10. ¿Qué es la poda de reglas y cómo afecta al tamaño del modelo?
 
-**Respuesta:** La poda apaga reglas innecesarias mediante interruptores 0/1 en el cromosoma del algoritmo genético. No cambia el tamaño del cromosoma, pero reduce el número de reglas activas. En el modo rápido del Sistema B, pasó de 110 reglas a 45 (reducción del 59.09%). Esto también reduce los parámetros entrenables (de 19,430 a 7,990).
+**Respuesta:** La poda apaga reglas innecesarias mediante interruptores 0/1 en el cromosoma del algoritmo genético. No cambia el tamaño del cromosoma, pero reduce el número de reglas activas. En el modo rápido de src/ del Sistema B, pasó de 110 reglas a 45 (reducción del 59.09%). Esto también reduce los parámetros entrenables (de 19,430 a 7,990). En la libreta final del Avance 2 se llegó a 43 reglas (reducción del 60.91%) con 7,638 parámetros.
 
 ### 11. ¿Qué es SHAP y para qué se usa en este proyecto?
 
@@ -92,7 +92,7 @@ Este documento contiene dos partes: una Parte A con 18 preguntas de reflexión y
 
 ### 18. ¿Cuál es la hipótesis H1 y se cumple?
 
-**Respuesta:** H1 dice: reducir al menos 40% de reglas activas perdiendo menos de 2% en Macro F1. En el modo rápido del Sistema B, se redujo 59.09% de reglas (cumple el 40%) pero la pérdida de F1 fue de 2.25 puntos (ligeramente por encima del 2%). Las 5 corridas completas darán el resultado definitivo con μ ± σ.
+**Respuesta:** H1 dice: reducir al menos 40% de reglas activas perdiendo menos de 2% en Macro F1. En el modo rápido de src/ del Sistema B, se redujo 59.09% de reglas (cumple el 40%) pero la pérdida de F1 fue de 2.25 puntos (ligeramente por encima del 2%). En la libreta final del Avance 2 se redujo 60.91% de reglas con una pérdida de solo 1.37 puntos (F1 0.9703), cumpliendo plenamente H1. Las 5 corridas completas darán el resultado definitivo con μ ± σ.
 
 ### 19. Si el Sistema C tiene más reglas (154) y más parámetros (27,202) que el Sistema B (110 reglas, 19,430 parámetros), ¿por qué obtuvo peor desempeño en Test y qué evidencia demuestra que sufrió sobreajuste?
 
@@ -156,7 +156,7 @@ El proyecto sigue un protocolo estricto que garantiza resultados confiables:
 El Frente de Pareto muestra que no hay un único "mejor modelo", sino una gama de opciones según qué se valore más:
 
 - **Máxima precisión:** Random Forest (F1 0.9977) y ANFIS sin GA Sistema B (F1 0.9840), pero son modelos complejos y de caja negra o con muchas reglas.
-- **Mejor equilibrio:** ANFIS + PyGAD reduce drásticamente el número de reglas (de 110 a 45 en el modo rápido) con una pérdida moderada de precisión (de 0.9840 a 0.9615 en Macro F1).
+- **Mejor equilibrio:** ANFIS + PyGAD reduce drásticamente el número de reglas (de 110 a 45 en el modo rápido de src/, y de 110 a 43 en la libreta final del Avance 2) con una pérdida moderada de precisión (de 0.9840 a 0.9615 en el modo rápido, y de 0.9840 a 0.9703 en la libreta final, solo 1.37 puntos).
 - **Referencia de simplicidad:** El Árbol de Decisión con 34 hojas y F1 0.9862 marca la cota de complejidad aceptable.
 
 **Pregunta para el lector:** ¿En qué punto del frente de Pareto se ubicaría una aplicación agrícola real en un dispositivo móvil con poca memoria y conexión a internet limitada?
@@ -177,8 +177,8 @@ Un agricultor puede preguntar "¿por qué recomienda arroz y no maíz?" y obtene
 
 ### 4. Limitaciones identificadas
 
-1. **Pérdida de precisión al podar:** El modo rápido muestra una pérdida de 2.25 puntos en Macro F1 al reducir reglas del 110 al 45. Las 5 corridas completas definirán si esta pérdida es aceptable.
-2. **Tiempo de optimización:** El modo rápido toma 110.78 segundos. Las 5 corridas completas con 50 generaciones cada una tomarán considerablemente más tiempo.
+1. **Pérdida de precisión al podar:** El modo rápido de src/ muestra una pérdida de 2.25 puntos en Macro F1 al reducir reglas del 110 al 45. En la libreta final del Avance 2 la pérdida es de solo 1.37 puntos (de 0.9840 a 0.9703 al pasar de 110 a 43 reglas). Las 5 corridas completas definirán si esta pérdida es aceptable.
+2. **Tiempo de optimización:** El modo rápido de src/ toma 110.78 segundos. Las 5 corridas completas con 50 generaciones cada una tomarán considerablemente más tiempo.
 3. **Dependencia de Validation:** La calidad del resultado depende de que Validation sea representativa de Test. Si la partición no es buena, el mejor cromosoma seleccionado podría no ser el mejor en Test.
 4. **Interpretabilidad limitada de SHAP:** SHAP explica el MLP después de entrenar, pero no ofrece reglas tan claras como las difusas nativas de ANFIS.
 

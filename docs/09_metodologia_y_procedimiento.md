@@ -10,13 +10,18 @@ Este documento explica paso a paso cómo se diseñó y construyó el proyecto co
 
 En palabras cotidianas: Queremos que el sistema use menos reglas (para que sea más simple y fácil de leer) sin que pierda casi precisión. Si el sistema original usa 110 reglas y acierta el 98.4%, queremos que después de podar use como máximo 66 reglas (40% menos) y aún acierte al menos el 96.4% (menos del 2% de pérdida).
 
-**Resultado preliminar (modo rápido, Sistema B):**
+**Resultado preliminar (modo rápido de src/, Sistema B):**
 - Reglas iniciales: 110
 - Reglas activas después de GA: 45
 - Reducción: 59.09% (supera el objetivo del 40%)
 - Macro F1 Test: 0.9615 (frente a 0.9840 sin GA, una pérdida de 2.25 puntos porcentuales, ligeramente por encima del umbral del 2% en este modo rápido)
 
-Este resultado es preliminar. Las 5 corridas completas con semillas {10, 20, 30, 40, 50} darán el valor definitivo con μ ± σ.
+**Resultado en la libreta final del Avance 2:**
+- Reglas activas después de GA: 43
+- Reducción: 60.91%
+- Macro F1 Test: 0.9703 (pérdida de 1.37 puntos, dentro del umbral del 2%)
+
+Este resultado es preliminar respecto al Bloque 4. Las 5 corridas completas con semillas {10, 20, 30, 40, 50} darán el valor definitivo con μ ± σ.
 
 **Pregunta de reflexión:** ¿Vale la pena perder un poco de precisión para tener un sistema mucho más simple y legible? Para un agricultor que necesita entender por qué se recomienda un cultivo, la respuesta suele ser sí.
 
@@ -86,7 +91,7 @@ En lugar de escribir un único archivo gigante con todo el código, el proyecto 
 | Fase 1 | EDA, universos U, modelos base | `01_entrega1_EDA_modelos_base.ipynb` | Completado |
 | Bloque 1 | Carga de datos + MLP + SHAP | `data_loader.py`, `mlp_standalone.py` | Completado |
 | Bloque 2 | FIS Puro + ANFIS sin GA | `fis_sugeno.py`, `anfis_pytorch.py` | Completado |
-| Bloque 3 | PyGAD + reentrenamiento + evaluación Test | `ga_optimizer.py`, `explainability.py` | Completado (modo rápido) |
+| Bloque 3 | PyGAD + reentrenamiento + evaluación Test | `ga_optimizer.py`, `explainability.py` | Completado (Avance 2 ejecutado) |
 | Bloque 4 | 5 semillas, barrido Pareto, .ipynb final | Corridas completas pendientes | Pendiente (meta final) |
 
 ---
@@ -121,8 +126,8 @@ En lugar de escribir un único archivo gigante con todo el código, el proyecto 
 El Avance 2 se consolidó en una sola libreta ejecutable: `02_avance2_mlp_fis_anfis.ipynb`, ubicada en la raíz del proyecto. Esta libreta embebe el código completo de `load_data`, `CropMLP`, `PureSugenoFIS`, `ANFISNetwork`, `build_uniform_mfs`, `generate_rules_by_clustering`, `train_anfis` y todas las funciones de gráfica. No importa nada de `src.*`.
 
 **Entrada:** los datos en `data/` y la libreta con celdas sin ejecutar.
-**Proceso:** nbconvert ejecuta cada celda de arriba a fondo, entrena el MLP, construye los FIS Puro, entrena los ANFIS sin GA, ejecuta PyGAD sobre el Sistema B y la auditoría de la Sección 7, y genera todas las figuras.
-**Salida:** la libreta con salidas y figuras embebidas, más archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_extracted_rules_B.txt` y 21 figuras en `figures/avance2_*.png`.
+**Proceso:** nbconvert ejecuta cada celda de arriba a fondo, entrena la MLP Base y seis variantes ANN (selección solo por Validation), construye los FIS Puro, entrena los ANFIS sin GA, ejecuta o reutiliza PyGAD sobre el Sistema B, corre la auditoría de la Sección 7 y genera todas las figuras.
+**Salida:** la libreta con salidas y figuras embebidas, más archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_ga_state.npz`, `results/avance2_extracted_rules_B.txt` y 23 figuras en `figures/avance2_*.png`.
 
 **Razón de ser:** Tener un único archivo compartible que un evaluador puede ejecutar sin instalar el paquete `src` ni rastrear dependencias entre módulos. Todo lo necesario viaja dentro de la libreta.
 

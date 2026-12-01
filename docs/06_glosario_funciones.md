@@ -1,6 +1,6 @@
 # 06. Glosario de Funciones y Módulos (src/)
 
-Este documento inventaria los 6 archivos en `src/` y documenta cada clase y función relevante con exactitud: qué hace, qué recibe (entradas), qué devuelve (salidas) y por qué existe en el sistema. Todos los nombres, firmas y rutas coinciden con la implementación real.
+Este documento inventaria los 6 archivos en `src/` y documenta cada clase y función relevante con exactitud: qué hace, qué recibe (entradas), qué devuelve (salidas) y por qué existe en el sistema. Todos los nombres, firmas y rutas coinciden con la implementación real. El motor difuso se implementa directamente sobre PyTorch/NumPy; no se usa `scikit-fuzzy` (justificación en `docs/12_decision_skfuzzy_vs_pytorch.md`).
 
 No se asume conocimiento previo.
 
