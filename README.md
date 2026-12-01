@@ -1,33 +1,32 @@
-# Recomendación Interpretable de Cultivos mediante ANFIS + PyGAD
+# Recomendación Interpretable de Cultivos (ANFIS + PyGAD)
 
-Sistema híbrido de **Computación Flexible** que integra **Redes Neuronales**, **Lógica Difusa (Takagi-Sugeno-Kang)** y **Algoritmos Genéticos (`pygad`)** para recomendación interpretable de cultivos sobre el *Crop Recommendation Dataset* (2,200 registros, 7 variables agronómicas en unidades físicas originales, 22 clases).
-
----
-
-## Arquitectura del Repositorio
-
-- `src/`: Módulos principales en PyTorch (CPU) y PyGAD:
-  - `data_loader.py`: Partición estratificada `60/20/20` (`Train` 1,320 / `Validation` 440 / `Test` 440, `random_state=42`), universos de discurso $U$ y `MinMaxScaler` exclusivo para el MLP.
-  - `mlp_standalone.py`: MLP independiente (`64 -> 32 -> 22`) con análisis SHAP (`DeepExplainer`).
-  - `fis_sugeno.py`: Sistemas difusos puros A (`66`), B (`110`) y C (`154` reglas) inicializados por clustering por clase.
-  - `anfis_pytorch.py`: ANFIS TSK vectorizado en CPU con fuerzas de disparo en espacio logarítmico y máscara de poda binaria.
-  - `ga_optimizer.py`: Optimización evolutiva de 3 bloques (hiperparámetros, geometría MF con reparación monotónica y poda de reglas) evaluada en `Validation`.
-  - `explainability.py`: Curvas de convergencia, MFs antes/después, extracción de reglas legibles y Frente de Pareto.
-- `docs/`: Documentación técnica detallada:
-  - [Arquitectura Matemática y Decisiones de Diseño](docs/arquitectura_y_decisiones.md)
-  - [Guía de Ejecución Manual en Terminal](docs/guia_ejecucion.md)
-- `data/`: Dataset original y particiones fijas (`train.csv`, `val.csv`, `test.csv`).
-- `results/` y `figures/`: Métricas (`.csv`, `.json`), reglas extraídas (`.txt`), matrices de confusión, curvas de convergencia, MFs, SHAP y Frente de Pareto.
+Sistema híbrido de **Computación Flexible** que integra **Redes Neuronales**, **Sistemas Difusos (Takagi-Sugeno-Kang)** y **Algoritmos Genéticos (`pygad`)** para recomendar el cultivo agrícola óptimo entre **22 especies** a partir de **7 variables edafoclimáticas** en sus unidades físicas reales (`N`, `P`, `K`, `temperature`, `humidity`, `ph`, `rainfall`), combinando alta precisión predictiva con reglas agronómicas legibles (`SI ... ENTONCES ...`).
 
 ---
 
-## Estado Actual y Comparativa de Métricas
+## Estructura del Repositorio
+
+- `src/`: Implementación modular en PyTorch (CPU) y PyGAD:
+  - `data_loader.py` — Partición estratificada `60/20/20` (`Train` 1,320 / `Val` 440 / `Test` 440), universos $U$ y escalado exclusivo para MLP.
+  - `mlp_standalone.py` — Red neuronal `CropMLP` + explicabilidad *post-hoc* con `SHAP`.
+  - `fis_sugeno.py` — Sistemas difusos puros A (`66`), B (`110`) y C (`154` reglas) por clustering por clase.
+  - `anfis_pytorch.py` — Red neuro-difusa `ANFISNetwork` vectorizada en espacio logarítmico.
+  - `ga_optimizer.py` — Optimizador evolutivo `pygad` de 3 bloques, reparación monotónica y poda de reglas.
+  - `explainability.py` — Curvas de convergencia, MFs antes/después, extracción de reglas y Frente de Pareto.
+- `docs/`: Documentación pedagógica y técnica (ver índice abajo).
+- `data/`: Dataset original (`Crop_recommendation.csv`) y particiones fijas (`train.csv`, `val.csv`, `test.csv`).
+- `results/` y `figures/`: Métricas (`.csv`, `.json`), reglas extraídas (`.txt`), SHAP, matrices de confusión y gráficas.
+- `01_entrega1_EDA_modelos_base.ipynb`: Libreta completada de la Fase 1 (EDA, universos $U$ y baselines).
+
+---
+
+## Comparativa de Métricas Obtenidas (`Test`)
 
 | Modelo | Granularidad | Reglas Activas | Accuracy Test | Macro F1 Test | Parámetros (TP) | Inferencia (ms/muestra) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| DT Baseline | N/A | 34 hojas | - | 0.9860 | - | - |
-| RF Baseline | N/A | - | - | 0.9980 | - | - |
-| MLP Standalone | N/A | N/A | 0.9591 | 0.9587 | 3,318 | 0.000383 |
+| Árbol de Decisión (Baseline) | N/A | 34 hojas | 0.9864 | 0.9862 | - | 0.0004 |
+| Random Forest (Baseline) | N/A | - | 0.9977 | 0.9977 | - | 0.1985 |
+| MLP Standalone (`CropMLP`) | N/A | N/A | 0.9591 | 0.9587 | 3,318 | 0.000383 |
 | FIS Puro (A) | 3 términos | 66 | 0.6705 | 0.6372 | 0 | 0.003403 |
 | FIS Puro (B) | 5 términos | 110 | 0.9227 | 0.9214 | 0 | 0.007127 |
 | FIS Puro (C) | 7 términos | 154 | 0.9455 | 0.9442 | 0 | 0.011157 |
@@ -36,3 +35,92 @@ Sistema híbrido de **Computación Flexible** que integra **Redes Neuronales**, 
 | ANFIS sin GA (C) | 7 términos | 154 | 0.9682 | 0.9682 | 27,202 | 0.002062 |
 | ANFIS + PyGAD (B, `--quick`) | 5 términos | **45 / 110 (-59.1%)** | 0.9614 | 0.9615 | 7,990 | 0.000794 |
 | ANFIS + PyGAD (A/B/C, 5 seeds) | 3 / 5 / 7 | Pendiente (Bloque 4) | Pendiente | Pendiente | Pendiente | Pendiente |
+
+---
+
+## Guía Rápida con `uv` (CPU)
+
+```bash
+# 1. Instalar / sincronizar entorno ligero CPU desde pyproject.toml
+uv sync
+
+# 2. Verificar partición de datos y ejecutar prueba rápida de PyGAD (~111 s)
+uv run python -m src.data_loader
+uv run python -m src.ga_optimizer --quick
+```
+
+## Ejecución completa del Avance 2 (Fase 2 — 3 y 4 de diciembre de 2026)
+
+El Avance 2 requiere demostrar los tres pilares de forma independiente y los resultados preliminares comparativos. Ejecute los comandos en orden desde la raíz del proyecto:
+
+```bash
+# 0. Sincronizar entorno
+uv sync
+
+# 1. Verificar partición de datos (Train 1320 / Val 440 / Test 440, 22 clases)
+uv run python -m src.data_loader
+
+# 2. Red Neuronal — MLP standalone (30 épocas + SHAP)
+uv run python -m src.mlp_standalone
+# Genera: results/mlp_metrics.json, results/mlp_shap_importance.csv,
+#         figures/mlp_loss_curve.png, figures/mlp_confusion_matrix.png,
+#         figures/mlp_shap_summary.png
+
+# 3. Sistema Difuso — FIS Puro (sistemas A, B, C sin entrenamiento)
+uv run python -m src.fis_sugeno
+# Genera: results/fis_metrics.json, figures/fis_cm_sys_A.png, ..._B.png, ..._C.png
+
+# 4. Sistema Híbrido sin GA — ANFIS (30 épocas, Adam)
+uv run python -m src.anfis_pytorch
+# Genera: results/anfis_no_ga_metrics.json, figures/anfis_loss_sys_*.png,
+#         figures/anfis_cm_sys_*.png
+
+# 5. Algoritmo Genético — PyGAD (modo rápido: Sistema B, 1 semilla, ~111 s)
+uv run python -m src.ga_optimizer --quick
+# Genera: results/ga_results_B_quick.json, results/ga_summary_B_quick.json,
+#         results/extracted_rules_sys_B_seed_10_w_0.75_0.15_0.10_quick.txt,
+#         figures/ga_convergence_*.png, figures/ga_mfs_*.png, figures/ga_cm_*.png
+
+# 6. Explicabilidad y Frente de Pareto (agrega todos los resultados guardados)
+uv run python -m src.explainability
+# Genera: figures/pareto_front.png
+```
+
+### Modo completo (para Bloque 4 / entrega final)
+
+Para ejecutar las 5 semillas (`10 20 30 40 50`) en los 3 sistemas (A, B, C) con barrido de pesos de Pareto:
+
+```bash
+uv run python -m src.ga_optimizer \
+  --systems A B C \
+  --seeds 10 20 30 40 50 \
+  --pop 30 \
+  --gen 50 \
+  --pareto-weights 0.75,0.15,0.10
+```
+
+Esto genera archivos `ga_results_*.json`, `ga_results_*.csv`, `ga_summary_*.json` en `results/` y las gráficas correspondientes en `figures/`.
+
+### Requisitos del Avance 2 (según requerimientos.md)
+
+- [x] Red Neuronal: arquitectura, hiperparámetros, entrenamiento, resultados (MLP standalone).
+- [x] Sistema Difuso: variables lingüísticas, funciones de membresía, base de reglas, ejemplos de inferencia (FIS Puro A, B, C).
+- [x] Algoritmo Genético: cromosoma de 3 bloques, función de aptitud multiobjetivo, operadores genéticos, justificación de qué se optimiza (PyGAD).
+- [x] Interpretabilidad preliminar: reglas difusas extraídas, gráficas de MFs antes/después, SHAP del MLP.
+- [x] Resultados preliminares comparativos: métricas en Test para modelo base, MLP, FIS, ANFIS sin GA, ANFIS + PyGAD (modo rápido).
+- [ ] Evidencia Fase 2: código funcional, experimentos, gráficas de entrenamiento, evolución del fitness, evidencia de interpretabilidad (pendiente corridas completas de 5 semillas).
+
+---
+
+## Índice de Documentación (`docs/`)
+
+0. [00 — Mapa del Proyecto, Hipótesis H1 y Rutas de Lectura](docs/00_README_y_mapa_del_proyecto.md)
+1. [01 — Machine Learning y Modelos Base: Empezando desde Cero](docs/01_machine_learning_y_modelos_base.md)
+2. [02 — Lógica Difusa y ANFIS: De Reglas Agronómicas a las 5 Capas](docs/02_logica_difusa_y_anfis.md)
+3. [03 — Algoritmos Genéticos con PyGAD](docs/03_algoritmos_geneticos_pygad.md)
+4. [04 — Diccionario de Analogías Cotidianas](docs/04_diccionario_de_analogias.md)
+5. [05 — Glosario de Parámetros e Hiperparámetros](docs/05_glosario_parametros_e_hiperparametros.md)
+6. [06 — Flujo del Código, Pipeline y Comandos Manuales](docs/06_flujo_del_codigo_y_pipeline.md)
+7. [07 — Glosario de Funciones y Módulos (`src/`)](docs/07_glosario_de_funciones.md)
+8. [08 — Explicabilidad (XAI) y Frente de Pareto](docs/08_explicabilidad_xai_y_pareto.md)
+9. [09 — Guía del Notebook de Fase 1 y Catálogo de Artefactos](docs/09_guia_notebook_fase1_y_resultados.md)
