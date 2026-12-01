@@ -114,4 +114,40 @@ En lugar de escribir un único archivo gigante con todo el código, el proyecto 
 
 ---
 
+## 7. Libreta autocontenida del Avance 2 y por qué se audita el resultado
+
+### 7.1 ¿Qué es la libreta autocontenida y por qué existe
+
+El Avance 2 se consolidó en una sola libreta ejecutable: `02_avance2_mlp_fis_anfis.ipynb`, ubicada en la raíz del proyecto. Esta libreta embebe el código completo de `load_data`, `CropMLP`, `PureSugenoFIS`, `ANFISNetwork`, `build_uniform_mfs`, `generate_rules_by_clustering`, `train_anfis` y todas las funciones de gráfica. No importa nada de `src.*`.
+
+**Entrada:** los datos en `data/` y la libreta con celdas sin ejecutar.
+**Proceso:** nbconvert ejecuta cada celda de arriba a fondo, entrena el MLP, construye los FIS Puro, entrena los ANFIS sin GA, ejecuta PyGAD sobre el Sistema B y la auditoría de la Sección 7, y genera todas las figuras.
+**Salida:** la libreta con salidas y figuras embebidas, más archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_extracted_rules_B.txt` y 21 figuras en `figures/avance2_*.png`.
+
+**Razón de ser:** Tener un único archivo compartible que un evaluador puede ejecutar sin instalar el paquete `src` ni rastrear dependencias entre módulos. Todo lo necesario viaja dentro de la libreta.
+
+### 7.2 Verificación de que el código embebido coincide con src/
+
+Antes de confiar en los números de la libreta, se comparó el código embebido contra los archivos de `src/` a nivel de árbol de sintaxis abstracta (AST), ignorando anotaciones de tipo y docstrings. Las únicas diferencias encontradas son cambios de nombre de variables y el registro adicional de F1 de Train (necesario para dibujar curvas de aprendizaje). La lógica matemática de cada función es idéntica.
+
+**Por qué importa:** Si el código embebido se hubiera desviado de `src/`, los números de la libreta no serían los mismos que los del proyecto y no serían reproducibles.
+
+### 7.3 Por qué auditar resultados altos es tan importante como entrenar
+
+ANFIS B obtuvo Macro F1 0.9840 en Test, un número alto que puede generar desconfianza. Auditar no es opcional: un resultado alto puede venir de una fuga de datos (el modelo vio Test durante el entrenamiento), de duplicados entre particiones o de un error de código que infla las métricas.
+
+La libreta incluye una Sección 7 de auditoría que aplica cinco pruebas:
+
+1. **Cero filas duplicadas:** verifica que no hay registros repetidos dentro ni entre Train, Validation y Test.
+2. **Techo del problema (1-NN):** compara contra un modelo trivial de vecino más cercano para confirmar que el problema es separable por naturaleza.
+3. **Errores con sentido agronómico:** revisa que los fallos ocurren entre cultivos parecidos, no al azar.
+4. **Ruido de muestreo:** explica que la diferencia entre Validation y Test se debe a que cada cultivo tiene solo 20 muestras por conjunto.
+5. **Equivalencia en frío:** comprueba que ANFIS sin entrenar replica exactamente al FIS Puro, validando la arquitectura.
+
+**Analogía de la vida diaria:** Es como revisar una factura larga línea por línea antes de pagar. Que el total sea alto no significa que esté bien; hay que confirmar que cada cobro corresponde a un servicio real.
+
+**Conclusión metodológica:** Auditar resultados altos es tan importante como entrenar los modelos, porque un número bonito sin verificación no es evidencia científica, es solo una cifra.
+
+---
+
 El siguiente documento (`10_analisis_critico_y_sintesis.md`) presenta un cuestionario de reflexión y una síntesis analítica del proyecto.

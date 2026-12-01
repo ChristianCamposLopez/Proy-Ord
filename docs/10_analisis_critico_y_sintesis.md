@@ -94,6 +94,49 @@ Este documento contiene dos partes: una Parte A con 18 preguntas de reflexión y
 
 **Respuesta:** H1 dice: reducir al menos 40% de reglas activas perdiendo menos de 2% en Macro F1. En el modo rápido del Sistema B, se redujo 59.09% de reglas (cumple el 40%) pero la pérdida de F1 fue de 2.25 puntos (ligeramente por encima del 2%). Las 5 corridas completas darán el resultado definitivo con μ ± σ.
 
+### 19. Si el Sistema C tiene más reglas (154) y más parámetros (27,202) que el Sistema B (110 reglas, 19,430 parámetros), ¿por qué obtuvo peor desempeño en Test y qué evidencia demuestra que sufrió sobreajuste?
+
+**Respuesta:** Más reglas dan más capacidad para memorizar detalles específicos del entrenamiento, incluido el ruido, lo que puede mejorar Train pero empeorar Test (sobreajuste). La evidencia real en los archivos de resultados es:
+
+- F1 en Train (epoca 30): Sistema C = 0.9735, Sistema B = 0.9749 (similares)
+- F1 en Validation (epoca 30): Sistema C = 0.9364, Sistema B = 0.9583 (C es peor)
+- Brecha Train-Val: Sistema C = 3.71 pp, Sistema B = 1.65 pp (la brecha de C es más del doble)
+- Mejor F1 en Validation: Sistema C lo alcanza en la epoca 3 y luego cae; Sistema B lo alcanza en la epoca 22
+
+**Analogía cotidiana:** Es como un estudiante que se aprende de memoria los exámenes de práctica del año pasado. En esos exámenes saca 100, pero en el examen oficial con preguntas nuevas no sabe responder porque no entendió el tema, solo memorizó.
+
+**Pregunta para el lector:** ¿Más complejidad siempre significa mejor precisión? ¿Por qué o por qué no?
+
+### 20. Cuando un modelo obtiene 98.4 % de exactitud en Test, ¿cómo podemos demostrar científicamente que ese resultado es legítimo y no producto de una fuga de datos (data leakage)?
+
+**Respuesta:** Se aplican cinco pruebas de auditoría documentadas en `docs/11_hallazgos_auditoria_avance2.md`:
+
+1. **Cero filas duplicadas:** 0 registros repetidos dentro de Train, Validation y Test, y 0 coincidencias exactas entre particiones.
+2. **Techo del problema (1-NN):** un modelo trivial de vecino más cercano acierta 0.9864 en Test, demostrando que las fronteras entre cultivos están bien definidas en los datos.
+3. **Errores con sentido agronómico:** los 7 errores de ANFIS B en Test ocurren entre cultivos parecidos (`rice`/`jute`, `watermelon`/`muskmelon`, legumbres entre sí), no al azar.
+4. **Ruido de muestreo:** cada cultivo tiene solo 20 muestras en Validation y 20 en Test; unos pocos casos difíciles concentrados por azar en Validation mueven el promedio sin sesgo real.
+5. **Equivalencia en frío:** ANFIS sin entrenar replica al FIS Puro con una diferencia máxima de puntajes de 0.0000003, validando que la arquitectura es correcta.
+
+**Analogía cotidiana:** Es como revisar una factura larga línea por línea antes de pagar. Que el total sea alto no significa que esté bien; hay que confirmar que cada cobro corresponde a un servicio real.
+
+**Pregunta para el lector:** Si un modelo acierta el 100% en Test pero no pasa ninguna de estas cinco pruebas, ¿confiaría en su resultado para decisiones reales?
+
+### 21. ¿Por qué ANFIS B obtuvo 0.9591 en Validation y 0.9841 en Test si ambos conjuntos tienen la misma dificultad promedio?
+
+**Respuesta:** Ambos conjuntos tienen 440 parcelas con 20 muestras por cada uno de los 22 cultivos, y su distribución de dificultad es casi idéntica (la distancia promedio al vecino más cercano de Train es 0.0859 en Validation y 0.0866 en Test). La diferencia de 2.57 puntos en Macro F1 se explica por ruido de muestreo en muestras pequeñas: en Validation, algunos cultivos difíciles concentraron más errores (`jute` con recall 0.80, `mothbeans` con 0.75, `watermelon` con 0.75), mientras que en Test esos mismos cultivos mejoraron (`jute` 1.00, `mothbeans` 0.90, `watermelon` 0.90). Con solo 20 muestras por cultivo, unos pocos aciertos o errores mueven el promedio global.
+
+**Analogía cotidiana:** Es como lanzar una moneda 20 veces. Puede salir cara 12 veces y cruz 8 por azar, aunque la moneda sea justa. Con 1000 lanzamientos el resultado se acerca más al 50-50.
+
+**Pregunta para el lector:** ¿Por qué no es raro que Validation y Test den resultados diferentes aunque tengan la misma dificultad promedio?
+
+### 22. Si Random Forest alcanza 0.9977 y ANFIS B alcanza 0.9840, ¿por qué seguimos prefiriendo evolucionar ANFIS B con PyGAD en lugar de quedarnos con Random Forest?
+
+**Respuesta:** Porque el objetivo del proyecto no es solo acertar, sino también explicar. Random Forest es una caja negra: acierta el 99.77% pero no puede decirle a un agrónomo "por qué recomienda arroz y no maíz". ANFIS B conserva reglas escritas en lenguaje humano ("SI el Nitrógeno es Alto Y la Humedad es Alta ENTONCES Arroz") que un agricultor puede leer y validar en el campo. Además, el siguiente paso del proyecto es aplicar PyGAD para reducir al menos el 40% de las 110 reglas activas, acercándose a la simplicidad del Árbol de Decisión (34 hojas) sin destruir la precisión.
+
+**Analogía cotidiana:** Prefieres un médico que acierte el 96% y te muestre la regla exacta que usó, a uno que acierte el 99% pero no te explique por qué.
+
+**Pregunta para el lector:** ¿Confiaría más en un sistema que dice "planta arroz" sin explicar, o en uno que dice "planta arroz porque el nitrógeno y la humedad son altos"?
+
 ---
 
 ## Parte B. Sintesis Analítica e Implicaciones Prácticas

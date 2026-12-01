@@ -202,4 +202,46 @@ Este documento traduce cada concepto técnico del proyecto a situaciones de la v
 
 ---
 
+## Bloque 5: Auditoría y resultados del Avance 2
+
+### Ruido de muestreo en muestras pequeñas
+
+**Concepto técnico:** Cuando un conjunto de datos es pequeño, el promedio de sus resultados puede moverse mucho por azar, sin que haya un cambio real en la calidad del modelo.
+
+**Analogía de la vida diaria:** Lanzar una moneda 20 veces puede dar 12 caras y 8 cruces solo por azar, aunque la moneda sea justa. Con 1000 lanzamientos el resultado se acerca más al 50-50.
+
+**Por qué aplica:** Cada cultivo tiene solo 20 muestras en Validation y 20 en Test. Unos pocos casos difíciles concentrados por azar en Validation mueven el Macro F1 global sin que exista un problema real.
+
+---
+
+### Brecha de generalización (Train vs. Validation)
+
+**Concepto técnico:** La diferencia entre el desempeño del modelo en los datos de entrenamiento y en los datos de validación. Una brecha grande indica que el modelo memorizó el entrenamiento en lugar de aprender patrones generales (sobreajuste).
+
+**Analogía de la vida diaria:** Un estudiante que saca 100 en los exámenes de práctica (que ya vio) pero solo 70 en el examen oficial (preguntas nuevas). La brecha de 30 puntos indica que memorizó en lugar de entender.
+
+**Por qué aplica:** El Sistema C de ANFIS tiene una brecha de 3.71 puntos entre Train y Validation, la mayor de los tres sistemas, lo cual confirma sobreajuste.
+
+---
+
+### Cultivos hermanos (solapamiento físico)
+
+**Concepto técnico:** Errores del modelo que ocurren entre cultivos con necesidades de suelo y clima casi idénticas, en lugar de errores al azar entre clases distintas.
+
+**Analogía de la vida diaria:** Confundir dos gemelos idénticos es más comprensible que confundir a un adulto con un bebé.
+
+**Por qué aplica:** Los 7 errores de ANFIS B en Test ocurren entre cultivos parecidos: `rice` confundido con `jute`, `watermelon` con `muskmelon`, y legumbres (`mothbeans` con `blackgram` y `lentil`) entre sí.
+
+---
+
+### Prueba de equivalencia en frío (ANFIS sin entrenar vs. FIS Puro)
+
+**Concepto técnico:** Evaluar una instancia de ANFIS antes de cualquier entrenamiento y comparar sus predicciones con las del FIS Puro. Si coinciden, la arquitectura está bien construida y cualquier mejora posterior se atribuye únicamente al aprendizaje, no a una distorsión del código.
+
+**Analogía de la vida diaria:** Construir un reloj de pared y comprobar que marca la hora correcta antes de ponerle pilas. Si ya marca bien sin pilas, el mecanismo está bien armado.
+
+**Por qué aplica:** En el Avance 2, ANFIS sin entrenar replica al FIS Puro con una diferencia máxima de puntajes de 0.0000003 en Test, demostrando que la arquitectura es correcta.
+
+---
+
 Este documento completa las analogías del proyecto. El siguiente documento (`09_metodologia_y_procedimiento.md`) explica cómo se diseñó y construyó el proyecto con enfoque de ingeniería modular.

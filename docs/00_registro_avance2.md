@@ -8,11 +8,11 @@ Este documento registra los resultados obtenidos en el Avance 2 (3 y 4 de diciem
 
 | Pilar | Archivo en `src/` | Estado | Resultado clave (Test) |
 |-------|------------------|--------|------------------------|
-| Red Neuronal | `src/mlp_standalone.py` | ✅ Implementado | Accuracy 0.9591, Macro F1 0.9587, 3,318 TP |
-| Sistema Difuso | `src/fis_sugeno.py` | ✅ Implementado | Sistema B: Accuracy 0.9227, Macro F1 0.9214, 110 reglas, 0 TP |
-| Sistema Híbrido sin GA | `src/anfis_pytorch.py` | ✅ Implementado | Sistema B: Accuracy 0.9841, Macro F1 0.9840, 110 reglas, 19,430 TP |
-| Algoritmo Genético | `src/ga_optimizer.py` | ✅ Implementado | Sistema B (--quick): 45 reglas activas de 110 (-59.09%), Macro F1 0.9615, 7,990 TP |
-| Explicabilidad | `src/explainability.py` | ✅ Implementado | Reglas extraídas, MFs antes/después, Frente de Pareto |
+| Red Neuronal | `src/mlp_standalone.py` | Implementado | Accuracy 0.9591, Macro F1 0.9587, 3,318 TP |
+| Sistema Difuso | `src/fis_sugeno.py` | Implementado | Sistema B: Accuracy 0.9227, Macro F1 0.9214, 110 reglas, 0 TP |
+| Sistema Híbrido sin GA | `src/anfis_pytorch.py` | Implementado | Sistema B: Accuracy 0.9841, Macro F1 0.9840, 110 reglas, 19,430 TP |
+| Algoritmo Genético | `src/ga_optimizer.py` | Implementado | Sistema B (--quick): 45 reglas activas de 110 (-59.09%), Macro F1 0.9615, 7,990 TP |
+| Explicabilidad | `src/explainability.py` | Implementado | Reglas extraídas, MFs antes/después, Frente de Pareto |
 
 ---
 
@@ -70,12 +70,12 @@ Este documento registra los resultados obtenidos en el Avance 2 (3 y 4 de diciem
 
 | Requerimiento | Estado | Evidencia |
 |---------------|--------|-----------|
-| Red Neuronal: arquitectura, hiperparámetros, entrenamiento, resultados | ✅ | `src/mlp_standalone.py`, `results/mlp_metrics.json` |
-| Sistema Difuso: variables lingüísticas, funciones de membresía, base de reglas, ejemplos de inferencia | ✅ | `src/fis_sugeno.py`, `results/fis_metrics.json` |
-| Algoritmo Genético: cromosoma, función de aptitud, operadores genéticos, justificación | ✅ | `src/ga_optimizer.py`, `results/ga_results_B_quick.json` |
-| Interpretabilidad preliminar: importancia de variables, reglas difusas, visualizaciones | ✅ | `results/mlp_shap_importance.csv`, `results/extracted_rules_*.txt` |
-| Resultados preliminares comparativos: contraste de métricas | ✅ | Tabla en sección 2 de este documento |
-| Evidencia Fase 2: código funcional, experimentos, gráficas, evolución del fitness | ✅ | `src/`, `results/`, `figures/` |
+| Red Neuronal: arquitectura, hiperparámetros, entrenamiento, resultados | Cumplido | `src/mlp_standalone.py`, `results/mlp_metrics.json` |
+| Sistema Difuso: variables lingüísticas, funciones de membresía, base de reglas, ejemplos de inferencia | Cumplido | `src/fis_sugeno.py`, `results/fis_metrics.json` |
+| Algoritmo Genético: cromosoma, función de aptitud, operadores genéticos, justificación | Cumplido | `src/ga_optimizer.py`, `results/ga_results_B_quick.json` |
+| Interpretabilidad preliminar: importancia de variables, reglas difusas, visualizaciones | Cumplido | `results/mlp_shap_importance.csv`, `results/extracted_rules_*.txt` |
+| Resultados preliminares comparativos: contraste de métricas | Cumplido | Tabla en sección 2 de este documento |
+| Evidencia Fase 2: código funcional, experimentos, gráficas, evolución del fitness | Cumplido | `src/`, `results/`, `figures/` |
 
 ---
 
