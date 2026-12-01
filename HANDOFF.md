@@ -1,0 +1,110 @@
+# HANDOFF.md — Ficha Operativa
+
+## 1. Progreso por Hitos
+
+- [x] **Fase 1 (26–27 Nov):** EDA, universos $U$ y baselines (DT 34 hojas `F1=0.9862`, RF `F1=0.9977`).
+- [x] **Bloque 1:** `src/data_loader.py` (60/20/20) y `src/mlp_standalone.py` (30 épocas + SHAP).
+- [x] **Bloque 2:** `src/fis_sugeno.py` (A=66, B=110, C=154) y `src/anfis_pytorch.py` (ANFIS sin GA).
+- [x] **Bloque 3 (Avance 2):** `src/ga_optimizer.py`, `src/explainability.py`, PyGAD sobre Sistema B (pop=15, gen=15, 6 épocas rápidas + 30 finales) y documentación en `docs/`.
+- [x] **Entregables Avance 2 (1 Dic):** Cuaderno autocontenido ejecutado con **0 errores**, 13 celdas de código, 23 figuras y 11 artefactos en `results/`. **Avance 2: 100% terminado.**
+- [ ] **Bloque 4 (Meta Final — 9/10 Dic):** Corridas completas 5 semillas (`10, 20, 30, 40, 50`), barrido de Pareto ($\mu \pm \sigma$) y `.ipynb` final.
+
+## 2. Métricas Actuales (Test)
+
+| Modelo | Reglas Activas | Accuracy Test | Macro F1 Test | TP | Cómo se obtuvo |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| Regresión Logística | - | 0.9705 | 0.9703 | - | baseline_metrics.csv |
+| Árbol de Decisión | 34 hojas | 0.9864 | 0.9862 | - | baseline_metrics.csv |
+| Random Forest | - | 0.9977 | 0.9977 | - | baseline_metrics.csv |
+| k-NN (k=5) | - | 0.9659 | 0.9658 | - | baseline_metrics.csv |
+| SVM (RBF) | - | 0.9841 | 0.9840 | - | baseline_metrics.csv |
+| **MLP Standalone** | N/A | 0.9591 | 0.9587 | 3,318 | `02_avance2_mlp_fis_anfis.ipynb` + `results/avance2_mlp_metrics.json` |
+| **MLP Optimizada (ANN-3)** | N/A | 0.9864 | 0.9863 | 12,534 | Selección por Validation; Test 1 sola vez + `results/avance2_mlp_tuning.csv` |
+| FIS Puro (A) | 66 | 0.6705 | 0.6372 | 0 | `results/avance2_fis_metrics.csv` |
+| FIS Puro (B) | 110 | 0.9227 | 0.9214 | 0 | `results/avance2_fis_metrics.csv` |
+| FIS Puro (C) | 154 | 0.9455 | 0.9442 | 0 | `results/avance2_fis_metrics.csv` |
+| ANFIS sin GA (A) | 66 | 0.9045 | 0.9018 | 11,658 | `results/avance2_anfis_metrics.csv` |
+| ANFIS sin GA (B) | 110 | 0.9841 | 0.9840 | 19,430 | `results/avance2_anfis_metrics.csv` |
+| ANFIS sin GA (C) | 154 | 0.9682 | 0.9682 | 27,202 | `results/avance2_anfis_metrics.csv` |
+| **ANFIS + PyGAD (B)** | **43 / 110** | **0.9705** | **0.9703** | **7,638** | `results/avance2_ga_metrics.json` (ga_state reutilizado) |
+
+## 3. Checklist de Entregables Avance 2
+
+### Entregable 1 — Red neuronal (ANN)
+
+| Requisito | Estado | Evidencia |
+| :--- | :--- | :--- |
+| Arquitectura implementada | [x] | `CropMLP` y `FlexibleANN` en notebook (celdas 5 y 7) |
+| Hiperparámetros | [x] | `train_mlp(lr=1e-3, batch_size=32, epochs=30)` + tabla de 7 ANN en `results/avance2_mlp_tuning.csv` |
+| Estrategia de entrenamiento | [x] | 30 épocas, Adam, ReduceLROnPlateau sobre val_loss, selección solo por Validation, Test 1 sola vez |
+| Resultados obtenidos | [x] | MLP Base `F1=0.9587`; ANN-3 `F1=0.9863` en Test; `results/avance2_mlp_metrics.json`, `avance2_mlp_tuning.csv`, `avance2_consolidado.csv` |
+
+### Entregable 2 — Sistema difuso
+
+| Requisito | Estado | Evidencia |
+| :--- | :--- | :--- |
+| Variables lingüísticas | [x] | Tabla Markdown en notebook (celda 8): 7 variables, unidades, rangos `UNIVERSES`, etiquetas A/B/C |
+| Funciones de membresía | [x] | Gaussianas uniformes iniciales; `PureSugenoFIS.predict_scores` con log-space; figuras `avance2_fis_mfs_sys_{A,B,C}.png` y `avance2_fis_mfs_B_7variables.png` (7 vars) |
+| Reglas difusas | [x] | 66/110/154 reglas por K-Means por cultivo; `results/avance2_extracted_rules_B.txt` con 43 reglas activas legibles |
+| Ejemplos de inferencia | [x] | 2 muestras de Test (alta confianza + caso frontera), con grados de pertenencia, 5 reglas top y vector de 22 logits (celda 11) |
+
+### Entregable 3 — Algoritmo genético
+
+| Requisito | Estado | Evidencia |
+| :--- | :--- | :--- |
+| Representación cromosómica | [x] | 183 genes: 3 hiperparámetros + 70 membresías + 110 máscaras; `ChromosomeCodec` |
+| Función de aptitud | [x] | `0.75·F1_val + 0.15·ahorro_reglas + 0.10·ahorro_params − 100·P_invalid`; fitness solo en Validation |
+| Operadores genéticos | [x] | Torneo K=3, elitismo 2, cruce uniforme, mutación adaptativa 25→5%, reparación monótona |
+| Parámetros evolutivos | [x] | pop=15, gen=15, seed=42, 6 épocas rápidas, 30 finales, pesos 0.75/0.15/0.10 |
+
+### Entregable 4 — Interpretabilidad
+
+| Requisito | Estado | Evidencia |
+| :--- | :--- | :--- |
+| Importancia de variables | [x] | SHAP `DeepExplainer` MLP; `results/avance2_mlp_shap_importance.csv` + `avance2_mlp_shap.png` |
+| Reglas difusas | [x] | `results/avance2_extracted_rules_B.txt` (reglas activas por cultivo) |
+| Visualizaciones | [x] | 23 figuras `avance2_*.png` (MFs, curvas, CM, convergencia, comparativa) |
+| Métodos de explicación seleccionados | [x] | Párrafo 6.1: SHAP post-hoc para ANN vs. reglas/MFs intrínsecas para FIS/ANFIS |
+
+### Entregable 5 — Resultados preliminares
+
+| Requisito | Estado | Evidencia |
+| :--- | :--- | :--- |
+| Comparación 4 familias | [x] | `results/avance2_consolidado.csv` con modelos base, ANN, FIS, ANFIS, ANFIS+PyGAD |
+| Código funcional | [x] | Notebook ejecutado: EXIT=0, 0 errores, 0 celdas sin salida, `nbformat.validate` limpio |
+| Experimentos preliminares | [x] | 7 ANN entrenadas + 5 modelos base + 3 FIS + 3 ANFIS + 1 PyGAD |
+| Gráficas de entrenamiento | [x] | `avance2_mlp_curvas.png`, `avance2_ann_tuning.png`, `avance2_anfis_learning_curves.png` |
+| Gráficas de evolución fitness | [x] | `avance2_ga_convergence.png` (mejor y medio por generación) |
+| Evidencia de interpretabilidad | [x] | SHAP, reglas extraídas, MFs antes/después |
+
+## 4. Artefactos Generados en `results/` (prefijo `avance2_`)
+
+| Archivo | Contenido |
+| :--- | :--- |
+| `avance2_mlp_tuning.csv` | Tabla de las 7 ANN probadas (Val Macro F1, parámetros, tiempo; Test solo para la seleccionada) |
+| `avance2_mlp_metrics.json` | Métricas MLP Base |
+| `avance2_mlp_shap_importance.csv` | Importancia SHAP MLP |
+| `avance2_fis_metrics.csv` | Métricas FIS Puro A/B/C |
+| `avance2_fis_mfs_B_7variables.png` | MFs Sistema B en rejilla 2×4 con las 7 variables |
+| `avance2_anfis_metrics.csv` | Métricas ANFIS sin GA A/B/C |
+| `avance2_ga_metrics.json` | Métricas PyGAD (43/110 reglas, F1 Test 0.9703) |
+| `avance2_ga_state.npz` | Mejor cromosoma persistido (reutilizable sin repetir búsqueda) |
+| `avance2_consolidado.csv` | Tabla comparativa final en Test |
+| `avance2_extracted_rules_B.txt` | Reglas difusas legibles por cultivo (43 activas) |
+| `avance2_auditoria_sobreajuste.csv` | F1 Train vs Val y brecha por sistema |
+
+## 5. Figuras Generadas en `figures/` (prefijo `avance2_*`, 23 en total)
+
+`avance2_anfis_cm_sys_{A,B,C}.png`, `avance2_anfis_learning_curves.png`, `avance2_anfis_mfs_{A,B,C}.png`, `avance2_ann_optimizada_cm.png`, `avance2_ann_tuning.png`, `avance2_auditoria.png`, `avance2_comparativa_consolidada.png`, `avance2_fis_cm_sys_{A,B,C}.png`, `avance2_fis_mfs_sys_{A,B,C}.png`, `avance2_ga_convergence.png`, `avance2_ga_mfs.png`, `avance2_mlp_cm.png`, `avance2_mlp_curvas.png`, `avance2_mlp_shap.png`, `avance2_pareto_reglas_f1.png`.
+
+## 6. Documentación y Referencias
+
+- Especificación base (NO modificar): `CONTEXT.md`
+- Decisión `scikit-fuzzy` vs. PyTorch/NumPy: `docs/12_decision_skfuzzy_vs_pytorch.md`
+- Guías técnicas y pedagógicas: `docs/01_*.md` a `docs/12_*.md` (índice en `README.md`)
+- Ejecución: `uv run jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 02_avance2_mlp_fis_anfis.ipynb`
+
+## 7. Siguiente Acción Exacta (Bloque 4)
+
+1. Ejecutar manualmente las corridas completas de **5 semillas (`10 20 30 40 50`)** en `A, B, C` y el **barrido de pesos de Pareto** (`docs/06_flujo_codigo_y_notebook.md`).
+2. Regenerar el frente de Pareto (`uv run python -m src.explainability`), consolidar tablas $\mu \pm \sigma$ en `results/` y construir el `.ipynb` final ejecutable.

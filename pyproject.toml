@@ -1,0 +1,23 @@
+[project]
+name = "proy-ord"
+version = "0.1.0"
+description = "Sistema Hibrido Neuro-Difuso (ANFIS + PyGAD) para Recomendacion de Cultivos"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "matplotlib>=3.9.0",
+    "numpy>=2.0.0",
+    "pandas>=2.2.0",
+    "pygad>=3.3.1",
+    "scikit-learn>=1.5.0",
+    "scipy>=1.14.0",
+    "shap>=0.46.0",
+    "torch>=2.5.0",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

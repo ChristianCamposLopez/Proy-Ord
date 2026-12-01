@@ -1,0 +1,17 @@
+[
+  {
+    "system": "B",
+    "weights_tag": "0.75/0.15/0.10",
+    "n_seeds": 1,
+    "active_rules_mean": 45.0,
+    "active_rules_std": 0.0,
+    "rule_reduction_pct_mean": 59.09,
+    "trainable_params_mean": 7990.0,
+    "test_accuracy_mean": 0.9614,
+    "test_accuracy_std": 0.0,
+    "test_macro_f1_mean": 0.9615,
+    "test_macro_f1_std": 0.0,
+    "ga_time_s_mean": 110.78,
+    "inference_ms_mean": 0.000794
+  }
+]
