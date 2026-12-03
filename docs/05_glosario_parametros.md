@@ -36,7 +36,9 @@ Cada capa `Dense` tiene pesos y bias. El conteo es:
 | 32 → 22 neuronas | 32 × 22 = 704 | 22 | 726 |
 | **Total** | | | **3,318** |
 
-El valor real reportado en `results/mlp_metrics.json` es **3,318 parámetros entrenables**.
+El valor real reportado en `results/avance2_mlp_metrics.json` es **3,318 parámetros entrenables**.
+
+**Forma del kernel denso y memoria.** En una capa `Linear`, la matriz de pesos (kernel denso) tiene forma `entrada × salida`. Para la MLP Base: `7×64`, `64×32` y `32×22`. No existe un kernel espacial como en una CNN. La memoria aproximada se calcula como `(parámetros + buffers) × 4 bytes / 1024`, porque cada valor `float32` ocupa 4 bytes; para la MLP Base son ≈ 13 KB.
 
 ### 2.2 ANFIS (Red Neuro-Difusa)
 

@@ -54,6 +54,14 @@ Este documento traduce cada concepto técnico del proyecto a situaciones de la v
 
 **Analogía de la vida diaria:** En un equipo de fútbol, el entrenador le da más peso a la opinión del capitán que a la de un jugador nuevo. Los pesos son esas importancias relativas.
 
+### Matriz de pesos (kernel denso)
+
+**Concepto técnico:** En una capa densa, la matriz que conecta cada neurona de entrada con cada neurona de salida. Su forma es `entrada × salida`. No es un kernel espacial como el de una CNN.
+
+**Analogía de la vida diaria:** Es una tabla de conexiones entre dos filas de personas: cada persona de la fila A le pasa un valor a cada persona de la fila B, con un peso distinto. Si hay 7 personas en A y 64 en B, la tabla tiene 7×64 casillas.
+
+**Por qué importa:** Permite describir el tamaño real de una capa densa sin confundirlo con una ventana de convolución 3×3, que no existe en una MLP.
+
 ### Épocas
 
 **Concepto técnico:** Una pasada completa por todos los datos de entrenamiento. El MLP usa 30 épocas.
@@ -65,6 +73,14 @@ Este documento traduce cada concepto técnico del proyecto a situaciones de la v
 **Concepto técnico:** Cuántas parcelas se procesan a la vez antes de ajustar los pesos. El MLP usa 32.
 
 **Analogía de la vida diaria:** Un profesor corrige exámenes de 32 en 32. Después de cada lote, ajusta su criterio de calificación antes de seguir con el siguiente lote.
+
+### Costo computacional (memoria, entrenamiento e inferencia)
+
+**Concepto técnico:** Medidas del precio de un modelo: cuántos valores guarda (memoria), cuánto tarda en entrenar y cuánto tarda en predecir una muestra.
+
+**Analogía de la vida diaria:** Un auto no se elige solo por su velocidad máxima; también importan el consumo, el espacio que ocupa y el tiempo de respuesta. Un modelo con 0,9863 de F1 pero 50 MB puede no caber en un dispositivo pequeño; uno de 51 KB sí.
+
+**Por qué importa:** El proyecto busca un sistema desplegable y explicable, no solo el número más alto. ANN-3 es un buen equilibrio: precisión alta con un costo pequeño.
 
 ### Tasa de aprendizaje (learning rate)
 

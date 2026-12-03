@@ -61,7 +61,7 @@ Los datos viajan desde el archivo original hasta los resultados finales siguiend
                       - Ejecuta MLP, FIS Puro, ANFIS sin GA y PyGAD de principio a fin
                       - Incluye Sección 5 (GA), Sección 6 (tabla) y Sección 7 (auditoría)
                       - Guarda resultados en results/avance2_*.csv y json
-                      - Guarda 23 figuras en figures/avance2_*.png
+                      - Guarda 27 figuras en figures/avance2_*.png
                                 │
                                 ▼
                       [results/ y figures/]
@@ -176,7 +176,8 @@ mlp_standalone.py ────────────────────�
 | `estadisticas_descriptivas.csv` | Fase 1 (notebook) | Estadísticas del dataset |
 | `avance2_mlp_metrics.json` | `02_avance2_mlp_fis_anfis.ipynb` | Métricas del MLP en la libreta autocontenida |
 | `avance2_mlp_shap_importance.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Importancia SHAP por variable en la libreta |
-| `avance2_mlp_tuning.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Comparativa de 7 ANN; Test solo para la variante seleccionada por Validation |
+| `avance2_mlp_tuning.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Comparativa oficial de 7 ANN; Test solo para la variante seleccionada por Validation |
+| `avance2_mlp_tuning_exploratorio.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Test descriptivo de las 7 ANN (no se usa para seleccionar) |
 | `avance2_fis_metrics.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Métricas FIS Puro A, B, C en la libreta |
 | `avance2_fis_mfs_B_7variables.png` | `02_avance2_mlp_fis_anfis.ipynb` | MFs del Sistema B en rejilla 2x4 con las 7 variables |
 | `avance2_anfis_metrics.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Métricas ANFIS sin GA A, B, C en la libreta |
@@ -201,10 +202,14 @@ mlp_standalone.py ────────────────────�
 | `pareto_front.png` | `explainability.py` | Frente de Pareto (F1 vs Reglas activas) |
 | `baseline_confusion_rf.png`, `baseline_f1.png`, `baseline_perm_importance.png` | Fase 1 | Gráficas modelos base |
 | `eda_*.png` | Fase 1 | Gráficas EDA |
-| `avance2_mlp_curvas.png` | `02_avance2_mlp_fis_anfis.ipynb` | Pérdida y Macro F1 del MLP por época |
+| `avance2_mlp_curvas.png` | `02_avance2_mlp_fis_anfis.ipynb` | Pérdida y Macro F1 del MLP por época (Train sin dropout vs Validation) |
+| `avance2_mlp_learning_curves.png` | `02_avance2_mlp_fis_anfis.ipynb` | Curvas de aprendizaje MLP Base: pérdida, accuracy y Macro F1 (Train sin dropout vs Validation) |
 | `avance2_mlp_cm.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test MLP |
 | `avance2_mlp_shap.png` | `02_avance2_mlp_fis_anfis.ipynb` | Importancia global SHAP MLP |
 | `avance2_ann_tuning.png` | `02_avance2_mlp_fis_anfis.ipynb` | Curvas de Validation y desempeño de las 7 ANN |
+| `avance2_ann_best_learning_curves.png` | `02_avance2_mlp_fis_anfis.ipynb` | Curvas de aprendizaje de ANN-3 (Train sin dropout vs Validation) |
+| `avance2_ann_accuracy_vs_params.png` | `02_avance2_mlp_fis_anfis.ipynb` | Accuracy/F1 vs parámetros y F1 vs tiempo de entrenamiento |
+| `avance2_ann_vs_base.png` | `02_avance2_mlp_fis_anfis.ipynb` | Mejora de cada variante frente a la MLP Base (puntos porcentuales) y costo en parámetros |
 | `avance2_ann_optimizada_cm.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test de la MLP Optimizada |
 | `avance2_fis_mfs_sys_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | Funciones de membresía iniciales FIS Puro |
 | `avance2_fis_cm_sys_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test FIS Puro |
@@ -314,15 +319,15 @@ uv run jupyter nbconvert --to notebook --execute --inplace 02_avance2_mlp_fis_an
 
 **Entrada:** la libreta con celdas de código sin ejecutar y los datos en `data/`.
 **Proceso:** nbconvert ejecuta cada celda de arriba a abajo, carga o genera las particiones 60/20/20, entrena la MLP Base y seis variantes ANN (selección solo por Validation), construye y evalúa los FIS Puro A/B/C, entrena los ANFIS sin GA A/B/C 30 épocas cada uno, ejecuta PyGAD sobre el Sistema B (15 individuos, 15 generaciones, fitness solo en Validation) o reutiliza `results/avance2_ga_state.npz` si ya existe, reentrena el mejor cromosoma 30 épocas, ejecuta la auditoría de integridad (Sección 7) y genera todas las figuras.
-**Salida:** la misma libreta con salidas y figuras embebidas, más los archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_ga_state.npz`, `results/avance2_extracted_rules_B.txt` y 23 figuras en `figures/avance2_*.png`.
+**Salida:** la misma libreta con salidas y figuras embebidas, más los archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_ga_state.npz`, `results/avance2_extracted_rules_B.txt` y 27 figuras en `figures/avance2_*.png`.
 
 ### Paso 7.2: Verificar que todas las celdas corrieron sin errores
 
 Después de ejecutar, abrir la libreta y confirmar que:
 - Ninguna celda tiene etiqueta de error rojo.
 - Los contadores de ejecución (`[1]`, `[2]`, ...) aparecen en orden en las celdas de código.
-- Hay 23 figuras en `figures/` con el prefijo `avance2_`.
-- Hay 11 archivos en `results/` con el prefijo `avance2_`.
+- Hay 27 figuras en `figures/` con el prefijo `avance2_`.
+- Hay 12 archivos en `results/` con el prefijo `avance2_` (incluye la tabla exploratoria `avance2_mlp_tuning_exploratorio.csv`).
 
 ### Paso 7.3: Requisitos de reproducción
 

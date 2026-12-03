@@ -6,7 +6,7 @@
 - [x] **Bloque 1:** `src/data_loader.py` (60/20/20) y `src/mlp_standalone.py` (30 épocas + SHAP).
 - [x] **Bloque 2:** `src/fis_sugeno.py` (A=66, B=110, C=154) y `src/anfis_pytorch.py` (ANFIS sin GA).
 - [x] **Bloque 3 (Avance 2):** `src/ga_optimizer.py`, `src/explainability.py`, PyGAD sobre Sistema B (pop=15, gen=15, 6 épocas rápidas + 30 finales) y documentación en `docs/`.
-- [x] **Entregables Avance 2 (1 Dic):** Cuaderno autocontenido ejecutado con **0 errores**, 13 celdas de código, 23 figuras y 11 artefactos en `results/`. **Avance 2: 100% terminado.**
+- [x] **Entregables Avance 2 (1 Dic):** Cuaderno autocontenido ejecutado con **0 errores**, 15 celdas de código, 27 figuras y 12 artefactos en `results/`. **Avance 2: 100% terminado.**
 - [ ] **Bloque 4 (Meta Final — 9/10 Dic):** Corridas completas 5 semillas (`10, 20, 30, 40, 50`), barrido de Pareto ($\mu \pm \sigma$) y `.ipynb` final.
 
 ## 2. Métricas Actuales (Test)
@@ -27,6 +27,8 @@
 | ANFIS sin GA (B) | 110 | 0.9841 | 0.9840 | 19,430 | `results/avance2_anfis_metrics.csv` |
 | ANFIS sin GA (C) | 154 | 0.9682 | 0.9682 | 27,202 | `results/avance2_anfis_metrics.csv` |
 | **ANFIS + PyGAD (B)** | **43 / 110** | **0.9705** | **0.9703** | **7,638** | `results/avance2_ga_metrics.json` (ga_state reutilizado) |
+
+> **Nota sobre las 7 ANN:** la tabla oficial `results/avance2_mlp_tuning.csv` deja Test vacío para las variantes no seleccionadas. `results/avance2_mlp_tuning_exploratorio.csv` contiene un Test descriptivo para las siete, calculado después de la selección y **no usado para elegir**. La selección oficial fue por Validation (ANN-3).
 
 ## 3. Checklist de Entregables Avance 2
 
@@ -63,7 +65,7 @@
 | :--- | :--- | :--- |
 | Importancia de variables | [x] | SHAP `DeepExplainer` MLP; `results/avance2_mlp_shap_importance.csv` + `avance2_mlp_shap.png` |
 | Reglas difusas | [x] | `results/avance2_extracted_rules_B.txt` (reglas activas por cultivo) |
-| Visualizaciones | [x] | 23 figuras `avance2_*.png` (MFs, curvas, CM, convergencia, comparativa) |
+| Visualizaciones | [x] | 27 figuras `avance2_*.png` (MFs, curvas, CM, convergencia, comparativa, comparativa vs base, costo computacional) |
 | Métodos de explicación seleccionados | [x] | Párrafo 6.1: SHAP post-hoc para ANN vs. reglas/MFs intrínsecas para FIS/ANFIS |
 
 ### Entregable 5 — Resultados preliminares
@@ -73,7 +75,7 @@
 | Comparación 4 familias | [x] | `results/avance2_consolidado.csv` con modelos base, ANN, FIS, ANFIS, ANFIS+PyGAD |
 | Código funcional | [x] | Notebook ejecutado: EXIT=0, 0 errores, 0 celdas sin salida, `nbformat.validate` limpio |
 | Experimentos preliminares | [x] | 7 ANN entrenadas + 5 modelos base + 3 FIS + 3 ANFIS + 1 PyGAD |
-| Gráficas de entrenamiento | [x] | `avance2_mlp_curvas.png`, `avance2_ann_tuning.png`, `avance2_anfis_learning_curves.png` |
+| Gráficas de entrenamiento | [x] | `avance2_mlp_curvas.png`, `avance2_mlp_learning_curves.png`, `avance2_ann_best_learning_curves.png`, `avance2_ann_accuracy_vs_params.png`, `avance2_ann_tuning.png`, `avance2_anfis_learning_curves.png` |
 | Gráficas de evolución fitness | [x] | `avance2_ga_convergence.png` (mejor y medio por generación) |
 | Evidencia de interpretabilidad | [x] | SHAP, reglas extraídas, MFs antes/después |
 
@@ -81,7 +83,8 @@
 
 | Archivo | Contenido |
 | :--- | :--- |
-| `avance2_mlp_tuning.csv` | Tabla de las 7 ANN probadas (Val Macro F1, parámetros, tiempo; Test solo para la seleccionada) |
+| `avance2_mlp_tuning.csv` | Tabla oficial de las 7 ANN (Val Macro F1, neuronas, kernel denso, parámetros, memoria, tiempo e inferencia; Test solo para la seleccionada) |
+| `avance2_mlp_tuning_exploratorio.csv` | Tabla exploratoria con Test para las 7 ANN (no se usa para seleccionar) |
 | `avance2_mlp_metrics.json` | Métricas MLP Base |
 | `avance2_mlp_shap_importance.csv` | Importancia SHAP MLP |
 | `avance2_fis_metrics.csv` | Métricas FIS Puro A/B/C |
@@ -93,9 +96,9 @@
 | `avance2_extracted_rules_B.txt` | Reglas difusas legibles por cultivo (43 activas) |
 | `avance2_auditoria_sobreajuste.csv` | F1 Train vs Val y brecha por sistema |
 
-## 5. Figuras Generadas en `figures/` (prefijo `avance2_*`, 23 en total)
+## 5. Figuras Generadas en `figures/` (prefijo `avance2_*`, 26 en total)
 
-`avance2_anfis_cm_sys_{A,B,C}.png`, `avance2_anfis_learning_curves.png`, `avance2_anfis_mfs_{A,B,C}.png`, `avance2_ann_optimizada_cm.png`, `avance2_ann_tuning.png`, `avance2_auditoria.png`, `avance2_comparativa_consolidada.png`, `avance2_fis_cm_sys_{A,B,C}.png`, `avance2_fis_mfs_sys_{A,B,C}.png`, `avance2_ga_convergence.png`, `avance2_ga_mfs.png`, `avance2_mlp_cm.png`, `avance2_mlp_curvas.png`, `avance2_mlp_shap.png`, `avance2_pareto_reglas_f1.png`.
+`avance2_anfis_cm_sys_{A,B,C}.png`, `avance2_anfis_learning_curves.png`, `avance2_anfis_mfs_{A,B,C}.png`, `avance2_ann_accuracy_vs_params.png`, `avance2_ann_best_learning_curves.png`, `avance2_ann_optimizada_cm.png`, `avance2_ann_tuning.png`, `avance2_auditoria.png`, `avance2_comparativa_consolidada.png`, `avance2_fis_cm_sys_{A,B,C}.png`, `avance2_fis_mfs_sys_{A,B,C}.png`, `avance2_ga_convergence.png`, `avance2_ga_mfs.png`, `avance2_mlp_cm.png`, `avance2_mlp_curvas.png`, `avance2_mlp_learning_curves.png`, `avance2_mlp_shap.png`, `avance2_pareto_reglas_f1.png`.
 
 ## 6. Documentación y Referencias
 
