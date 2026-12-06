@@ -35,10 +35,34 @@ Definidos en `src/mlp_standalone.py`, función `train_and_evaluate`.
 | Batch size | Cuántas parcelas se procesan a la vez antes de ajustar pesos | 32 | Más estable por paso, más memoria | Más rápido por paso, menos estable |
 | Tasa de aprendizaje (lr) | Qué tan grande es cada paso de ajuste de los pesos | 0.001 (1e-3) | Aprende más rápido pero puede saltarse la solución óptima | Aprende más lento, más estable |
 | Optimizador | Algoritmo que ajusta los pesos | Adam | N/A (fijado) | N/A |
+| Función de activación | Transforma la salida de cada neurona (ReLU, GELU, LeakyReLU) | ReLU (MLP Base) | ReLU es estándar y estable; GELU y LeakyReLU pueden capturar patrones diferentes | N/A |
+| Normalización (BatchNorm1d) | Estabiliza las activaciones de cada capa para que aprendan más estable | No (MLP Base) | Ayuda a entrenar más profundo y con tasas de aprendizaje más altas | Más simple, pero puede ser menos estable en redes profundas |
 | Función de pérdida | Mide qué tan lejos está la predicción de la realidad | CrossEntropyLoss | N/A | N/A |
 | weight_decay | Castigo a pesos grandes para evitar overfitting | 1e-4 | Menos overfitting, puede aprender más lento | Más overfitting, aprende más rápido |
 
 **Pregunta de reflexion:** ¿Por qué usar 30 épocas y no 100? Porque con 30 el modelo ya converge bien y entrenar más tiempo no mejora significativamente, solo gasta más tiempo.
+
+### 2.1 Métricas de costo computacional de la MLP
+
+Además de la calidad de la predicción, el proyecto reporta el costo de cada arquitectura. Estas métricas **no son hiperparámetros**: se miden después de entrenar y sirven para comparar el precio de cada diseño.
+
+| Métrica | Qué es (cotidiano) | Cómo se obtiene | Ejemplo MLP Base |
+|---------|-------------------|-----------------|------------------|
+| Neuronas por capa densa | Cuántas neuronas hay en cada capa, de la entrada a la salida | Se lee la arquitectura | `7 → 64 → 32 → 22` |
+| Kernel denso (forma) | Forma de la matriz de pesos de cada capa `Linear` | Se multiplica entrada × salida de cada capa | `7×64 · 64×32 · 32×22` |
+| Parámetros | Número total de valores que el modelo aprende | Pesos + biases | 3,318 |
+| Memoria modelo (KB) | Espacio aproximado que ocupan pesos y buffers | valores × 4 bytes / 1024 | ≈ 13 KB |
+| Tiempo de entrenamiento (s) | Segundos que tarda en completar las 30 épocas | `time.perf_counter()` | ≈ 0.9 s (varía según la máquina) |
+| Inferencia (ms/muestra) | Tiempo medio para predecir una parcela | Medición repetida sobre Test | ≈ 0.0004 ms |
+
+> **Aclaración importante sobre el “kernel”.** En una red convolucional (CNN) el kernel es una ventana espacial (por ejemplo, 3×3). En una MLP **no hay convolución**: el “kernel” de una capa densa es simplemente su **matriz de pesos**. Por eso aquí se reporta su forma (`7×64`), no un tamaño de ventana.
+
+> **Nota sobre la pérdida de Train.** Durante el entrenamiento el dropout está activo, así que la pérdida por lotes puede verse más alta que la de Validation. Para comparar curvas de aprendizaje, el proyecto evalúa Train también en **modo inferencia (sin dropout)**. Por eso las gráficas muestran “Train (sin dropout) vs Validation”.
+
+**Pregunta de reflexion:** ¿Por qué ANN-3 tiene más parámetros que ANN-1 pero se elige igual? Porque su mejora en Validation (0.9797 vs 0.9682) compensa el costo: sigue siendo un modelo pequeño (≈51 KB) y entrena en pocos segundos. El criterio no es “el más barato”, sino el mejor equilibrio entre calidad y costo.
+
+#### Hallazgo sobre Dropout
+Durante el Avance 2 se encontró que el **Dropout 0.2** (20 % de neuronas apagadas) de la MLP Base era demasiado restrictivo para este problema tabular. Al reducirlo a **0.10** (ANN-3) o eliminarlo por completo (ANN-1), la red aprendió patrones más ricos y el Macro F1 en Test subió de **0.9587 a 0.9863**. En conjuntos de datos pequeños y limpios, menos dropout permite que la red aprenda mejor sin memorizar en exceso.
 
 ---
 
@@ -69,8 +93,8 @@ Definidos en `src/ga_optimizer.py`, función `main`.
 
 | Hiperparámetro | Qué es (cotidiano) | Valor usado | Impacto si se sube | Impacto si se baja |
 |----------------|-------------------|-------------|--------------------|--------------------|
-| sol_per_pop | Cuántos diseños compiten en cada generación | 30 (estándar), 15 (rápido) | Más variedad, más lento por generación | Menos variedad, más rápido |
-| num_generations | Cuántas veces se repite el ciclo evolutivo | 50 (estándar), 15 (rápido) | Más tiempo de búsqueda, mejor resultado potencial | Menos tiempo, puede no convergir |
+| sol_per_pop | Cuántos diseños compiten en cada generación | 30 (estándar), 15 (rápido y libreta) | Más variedad, más lento por generación | Menos variedad, más rápido |
+| num_generations | Cuántas veces se repite el ciclo evolutivo | 50 (estándar), 15 (rápido y libreta) | Más tiempo de búsqueda, mejor resultado potencial | Menos tiempo, puede no convergir |
 | num_parents_mating | Cuántos padres se seleccionan para reproducir | pop_size // 2 | Más cruce, más combinación de ideas | Menos cruce, menos diversidad |
 | K_tournament | Cuántos individuos compiten en cada torneo de selección | 3 | Más presión hacia los mejores, menos diversidad | Menos presión, más diversidad |
 | keep_elitism | Cuántos mejores pasan intactos a la siguiente generación | 2 | El mejor nunca se pierde | El mejor podría perderse por mutación |
@@ -80,7 +104,7 @@ Definidos en `src/ga_optimizer.py`, función `main`.
 | mutation_by_replacement | Si el gen mutado se reemplaza por un valor nuevo | True | N/A | N/A |
 | epochs_fast | Épocas rápidas para evaluar cada candidato en evolución | 6 | Evaluación más precisa pero más lenta | Evaluación más rápida pero menos precisa |
 | epochs_final | Épocas completas para reentrenar el mejor cromosoma | 30 | Mejor precisión final, más tiempo | Menor precisión final, más rápido |
-| semillas | Corridas independientes para verificar estabilidad | {10, 20, 30, 40, 50} | Más corridas, más confianza en el promedio | Menos corridas, resultado puede ser por azar |
+| semillas | Corridas independientes para verificar estabilidad | {10, 20, 30, 40, 50} (barrido); 42 (libreta) | Más corridas, más confianza en el promedio | Menos corridas, resultado puede ser por azar |
 | w1 (peso F1 en fitness) | Importancia del acierto en la función de aptitud | 0.75 | Más énfasis en precisión | Menos énfasis en precisión |
 | w2 (peso ahorro de reglas) | Importancia de apagar reglas en el fitness | 0.15 | Más reglas apagadas, más simple | Menos reglas apagadas |
 | w3 (peso ahorro de parámetros) | Importancia de reducir parámetros en el fitness | 0.10 | Modelo más ligero | Modelo más pesado |

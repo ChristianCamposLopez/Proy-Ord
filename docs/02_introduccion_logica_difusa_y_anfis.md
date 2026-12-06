@@ -173,13 +173,16 @@ En este proyecto, la clase `PureSugenoFIS` (en `src/fis_sugeno.py`) implementa u
 **Cómo funciona (resumen):**
 1. **Fuzzificación:** Convierte cada valor de entrada en grados de membresía para los términos de su variable.
 2. **Evaluación de reglas:** Para cada regla, multiplica los grados de membresía de sus 7 condiciones (fuerza de disparo).
-3. **Normalización:** Reparte proporcionalmente la fuerza entre todas las reglas activas.
-4. **Veredicto:** Suma las consecuencias ponderadas por su fuerza normalizada y elige el cultivo con mayor puntaje.
+3. **Normalización y agregación:** Reparte proporcionalmente la fuerza entre todas las reglas activas y suma los puntajes por cultivo.
+4. **Veredicto:** Elige el cultivo con mayor puntaje acumulado.
 
 **Entrada:** 7 valores físicos de una parcela.
 **Proceso:** Aplica las reglas difusas sin aprender (los centros y anchos de las campanas son fijos desde el inicio).
 **Salida:** Un puntaje por cada uno de los 22 cultivos; se elige el de mayor puntaje.
 **Por qué existe:** Es la línea de base de lógica difusa pura. Muestra qué tan bien funciona un sistema difuso sin ningún entrenamiento neuronal.
+
+#### Nota importante: no hay desfuzzificación
+Como este es un sistema **Sugeno** (no Mamdani), cada regla ya entrega un puntaje numérico directo por cultivo. **No hay paso de desfuzzificación** (no hay que convertir un conjunto difuso borroso en un número único). Se habla de **inferencia** o **agregación ponderada**, no de desfuzzificación.
 
 ### 4.2 Resultado del FIS Puro en Test
 

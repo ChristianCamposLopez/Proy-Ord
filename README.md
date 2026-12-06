@@ -33,6 +33,7 @@ Sistema híbrido de **Computación Flexible** que integra **Redes Neuronales**, 
 | ANFIS sin GA (A) | 3 términos | 66 | 0.9045 | 0.9018 | 11,658 | 0.001052 |
 | ANFIS sin GA (B) | 5 términos | 110 | **0.9841** | **0.9840** | 19,430 | 0.001076 |
 | ANFIS sin GA (C) | 7 términos | 154 | 0.9682 | 0.9682 | 27,202 | 0.002062 |
+| ANFIS + PyGAD (B, libreta Avance 2) | 5 términos | **43 / 110 (-60.9%)** | 0.9705 | 0.9703 | 7,638 | 0.00133 |
 | ANFIS + PyGAD (B, `--quick`) | 5 términos | **45 / 110 (-59.1%)** | 0.9614 | 0.9615 | 7,990 | 0.000794 |
 | ANFIS + PyGAD (A/B/C, 5 seeds) | 3 / 5 / 7 | Pendiente (Bloque 4) | Pendiente | Pendiente | Pendiente | Pendiente |
 
@@ -127,3 +128,4 @@ Esto genera archivos `ga_results_*.json`, `ga_results_*.csv`, `ga_summary_*.json
 10. [10 — Análisis Crítico y Síntesis](docs/10_analisis_critico_y_sintesis.md)
 11. [11 — Hallazgos y Auditoría del Avance 2](docs/11_hallazgos_auditoria_avance2.md)
 12. [12 — Decisión técnica: por qué no se usa `scikit-fuzzy`](docs/12_decision_skfuzzy_vs_pytorch.md)
+13. [13 — Origen de las reglas difusas: K-Means paso a paso](docs/13_origen_reglas_kmeans.md)

@@ -417,7 +417,9 @@ Archivo: `src/ga_optimizer.py`
 **Salida:** Diccionario con claves: `model`, `system`, `num_terms`, `seed`, `weights_tag`, `pop_size`, `num_generations`, `best_fitness_val`, `best_lr`, `best_batch_size`, `best_weight_decay`, `initial_rules`, `active_rules`, `rule_reduction_pct`, `trainable_params`, `total_params_unpruned`, `val_accuracy`, `val_macro_f1`, `test_accuracy`, `test_macro_f1`, `ga_time_s`, `final_retrain_s`, `inference_ms_per_sample`, `best_fitness_history`, `mean_fitness_history`.
 **Por qué existe:** Es el núcleo del optimizador evolutivo. Aísla Test de la evolución y garantiza evaluación honesta.
 
-### Resultado real modo rápido (`--quick`, Sistema B, seed 10)
+### Resultado real del modo rápido (`--quick`, Sistema B, seed 10)
+
+> Este modo es una **prueba de humo**: sirve para verificar que el optimizador corre, no para reportar resultados. El resultado que se presenta en el Avance 2 es el de la libreta (tabla siguiente).
 
 | Métrica | Valor |
 |---------|-------|
@@ -428,6 +430,22 @@ Archivo: `src/ga_optimizer.py`
 | test_macro_f1 | 0.9615 |
 | ga_time_s | 110.78 |
 | inference_ms_per_sample | 0.000794 |
+
+### Resultado real de la libreta (`02_avance2_mlp_fis_anfis.ipynb`, Sistema B, seed 42)
+
+| Métrica | Valor |
+|---------|-------|
+| Configuración | pop=15, gen=15, 6 épocas rápidas + 30 finales |
+| active_rules | 43 de 110 |
+| rule_reduction_pct | 60.91 |
+| trainable_params | 7,638 (incluye 70 premisas congeladas; 7,568 consecuentes ajustados) |
+| total_params_unpruned | 19,430 |
+| val_macro_f1 | 0.9705 |
+| test_accuracy | 0.9705 |
+| test_macro_f1 | 0.9703 |
+| best_fitness_val | 0.8538 (evaluación rápida, no es el F1) |
+| ga_time_s | 141.41 |
+| inference_ms_per_sample | 0.00133 |
 
 ### Función `summarize_runs(runs)`
 
@@ -495,7 +513,7 @@ Mapea nombres técnicos a nombres en español: `N`→`N`, `P`→`P`, `K`→`K`, 
 **Salida:** Archivo TXT en `results/` con formato:
 ```
 === REGLAS DIFUSAS EXTRAÍDAS — ANFIS + PyGAD (Sistema B) ===
-Reglas activas sobrevivientes: 45 / 110
+Reglas activas sobrevivientes: 43 / 110
 
 [Arroz] (reglas asociadas activas: 3)
   - Regla #045 (w_bar=0.8234, clase_consecuente=Arroz): SI N es Alto (95.0) Y Humedad es Alta (80.0) ... ENTONCES Arroz

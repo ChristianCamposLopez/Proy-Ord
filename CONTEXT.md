@@ -82,3 +82,28 @@ Implementar un ANFIS Takagi-Sugeno-Kang vectorizado en CPU con 22 salidas parale
    - MFs antes y después de la optimización genética (verificando solapamiento y no *overfitting*).
    - `SHAP Summary Plot` del MLP y matrices de confusión.
 3. **Extracción de Conocimiento:** Imprimir en texto legible las reglas difusas activas sobrevivientes más relevantes por cultivo (ej. `SI N es Alto Y Humedad es Alta Y Precipitación es Muy Alta ENTONCES Arroz`).
+
+---
+
+## 5. Aclaraciones Técnicas del Avance 2 (resumen de hallazgos)
+
+### 5.1 Origen de ANFIS
+ANFIS **no se construye sobre la red neuronal MLP seleccionada (ANN-3)**. Se construye sobre el **FIS Puro generado con K-Means por cultivo**: las reglas difusas iniciales y sus campanas Gaussianas provienen de `src/fis_sugeno.py`; ANFIS las envuelve en una red de 5 capas para entrenar centros, anchos y consecuencias con `Adam`.
+
+### 5.2 Funciones de activación usadas
+- **MLP Base:** `ReLU` en capas ocultas, `Softmax` en salida (22 cultivos).
+- **Variante ganadora (ANN-3 / MLP Optimizada):** `LeakyReLU` en capas ocultas, `BatchNorm1d`, `Softmax` en salida.
+- Otras variantes probadas: `GELU`, `ReLU`, `ELU` implícitas según arquitectura.
+
+### 5.3 Hallazgo del Dropout
+La MLP Base usa `Dropout(0.2)` (20 % de neuronas apagadas). Durante el Avance 2 se encontró que este valor era **demasiado restrictivo** y limitaba la capacidad de aprendizaje. Al reducirlo a **0.10** (o eliminarlo en ANN-1), el Macro F1 en Test subió de **0.9587 a 0.9863** (ANN-3). Para problemas tabulares pequeños y limpios, menos dropout permite que la red aprenda patrones más ricos.
+
+### 5.4 Ausencia de desfuzzificación en Sugeno
+El proyecto usa sistemas **Takagi-Sugeno (Sugeno)**, no Mamdani. Cada regla entrega un puntaje numérico directo por cultivo. Por lo tanto **no hay paso de desfuzzificación** (no hay conjuntos difusos que convertir a un número único): se suman los puntajes de las reglas activas y se elige el cultivo con mayor puntaje. Se habla de **inferencia** o **agregación ponderada**, no de desfuzzificación.
+
+### 5.5 Origen de los rangos $U$
+Los universos de discurso (rangos $U$) son fijos y provienen del análisis del dataset de 2,200 parcelas: mínimo y máximo observado por variable, expresados en unidades físicas reales (kg/ha, °C, %, pH, mm). No se normalizan ni escalan para FIS/ANFIS, para mantener la interprétabilidad agronómica.
+
+### 5.5 Parámetros vs Hiperparámetros
+- **Parámetros:** valores que el modelo aprende durante el entrenamiento (pesos de la red, centros y anchos de campanas, consecuencias de reglas).
+- **Hiperparámetros:** ajustes configurados por el humano antes de entrenar (tasa de aprendizaje, número de reglas, épocas, tamaño de lote, pesos del fitness).

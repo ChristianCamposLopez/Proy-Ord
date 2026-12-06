@@ -36,7 +36,9 @@ Cada capa `Dense` tiene pesos y bias. El conteo es:
 | 32 → 22 neuronas | 32 × 22 = 704 | 22 | 726 |
 | **Total** | | | **3,318** |
 
-El valor real reportado en `results/mlp_metrics.json` es **3,318 parámetros entrenables**.
+El valor real reportado en `results/avance2_mlp_metrics.json` es **3,318 parámetros entrenables**.
+
+**Forma del kernel denso y memoria.** En una capa `Linear`, la matriz de pesos (kernel denso) tiene forma `entrada × salida`. Para la MLP Base: `7×64`, `64×32` y `32×22`. No existe un kernel espacial como en una CNN. La memoria aproximada se calcula como `(parámetros + buffers) × 4 bytes / 1024`, porque cada valor `float32` ocupa 4 bytes; para la MLP Base son ≈ 13 KB.
 
 ### 2.2 ANFIS (Red Neuro-Difusa)
 
@@ -62,7 +64,9 @@ Estos valores coinciden exactamente con los reportados en `results/anfis_no_ga_m
 | ANFIS sin GA (B) | 110 | 19,430 |
 | ANFIS sin GA (C) | 154 | 27,202 |
 
-Cuando el algoritmo genético poda reglas (apaga algunas), los parámetros consecuentes de esas reglas dejan de contar. Por ejemplo, ANFIS + PyGAD en Sistema B con 45 reglas activas reportó 7,990 parámetros.
+Cuando el algoritmo genético poda reglas (apaga algunas), los parámetros consecuentes de esas reglas dejan de contar. En la corrida de la libreta del Avance 2, ANFIS + PyGAD en Sistema B con 43 reglas activas reportó 7,638 parámetros (frente a 19,430 sin podar). La corrida de humo `--quick` de `src/` reportó 45 reglas y 7,990 parámetros; no es el resultado que se presenta.
+
+**Matiz importante:** esos 7,638 se descomponen en **70 parámetros de premisas** (7 variables × 5 términos × 2) más **7,568 consecuentes** (43 reglas × 22 clases × 8 coeficientes). Durante el GA las premisas están congeladas (`freeze_premises=True`), así que Adam solo ajusta los 7,568 consecuentes. El proyecto mantiene 7,638 como conteo estructural para comparar con ANFIS sin GA, que usa la misma fórmula.
 
 **Pregunta de reflexión:** ¿Por qué ANFIS tiene tantos más parámetros que el MLP (19,430 vs 3,318 en Sistema B)? Porque ANFIS guarda un conjunto de pesos por cada regla activa, y hay 110 reglas. A pesar de tener más parámetros, ANFIS sigue siendo interpretable porque sus reglas se pueden leer en lenguaje humano.
 

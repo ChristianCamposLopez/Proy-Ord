@@ -22,7 +22,9 @@ En el examen final (Test), compiten cuatro familias de modelos:
 Entrada: 7 variables. Proceso: red densa de 7 entradas, 64 neuronas, apagado aleatorio del 20%, 32 neuronas y 22 salidas (una por cultivo), entrenada 30 epocas con el optimizador Adam. Salida: una probabilidad por cultivo y el cultivo con mayor puntaje.
 Resultado en Test de la MLP Base: Accuracy 0.9591, Macro F1 0.9587, 3,318 parametros entrenables. Funciona como "caja negra": acierta pero no explica por qué.
 
-Sobre esa base se probaron seis arquitecturas adicionales (ANN-1 a ANN-6) con distintas profundidades, activaciones, BatchNorm, dropout y optimizadores. La selección se hizo exclusivamente por Macro F1 en Validation y solo la ganadora se evaluó en Test. La mejor fue **ANN-3** (`[128, 64, 32]`, LeakyReLU, BatchNorm1d, AdamW): Validation Macro F1 0.9797 y Test Macro F1 0.9863 con 12,534 parámetros, en línea con el Árbol de Decisión.
+Sobre esa base se probaron seis arquitecturas adicionales (ANN-1 a ANN-6) con distintas profundidades, activaciones, BatchNorm, dropout y optimizadores. La selección se hizo exclusivamente por Macro F1 en Validation y solo la ganadora se evaluó en Test para la estimación oficial. La mejor fue **ANN-3** (`[128, 64, 32]`, LeakyReLU, BatchNorm1d, AdamW): Validation Macro F1 0.9797 y Test Macro F1 0.9863 con 12,534 parámetros, en línea con el Árbol de Decisión.
+
+Además de la calidad, se midió el costo computacional de cada arquitectura: neuronas por capa densa, forma de la matriz de pesos (kernel denso), memoria del modelo, tiempo de entrenamiento e inferencia por muestra. ANN-3 ocupa ≈50.72 KB, entrena en ≈2.70 s (varía según la máquina) y predice en ≈0.00032 ms por parcela. La tabla oficial está en `results/avance2_mlp_tuning.csv`; la tabla con Test exploratorio para las siete arquitecturas está en `results/avance2_mlp_tuning_exploratorio.csv` y **no se usó para seleccionar**. La figura `figures/avance2_ann_vs_base.png` muestra la mejora de cada variante frente a la MLP Base: ANN-3 gana ≈+3.45 pp en Validation y ≈+2.76 pp en Test, a cambio de ≈9,216 parámetros adicionales.
 
 **Familia 2: Sistemas Difusos Puros (PureSugenoFIS, orden 0)**
 Entrada: las 7 variables en unidades físicas reales (kg/ha, °C, %, pH, mm). Proceso: se generan reglas difusas con K-Means por cultivo y se evalúan sin entrenamiento. Cada regla dice "SI ... ENTONCES ..." con campanas Gaussianas.
@@ -31,6 +33,8 @@ Resultados en Test:
 - Sistema A: 66 reglas, 3 términos, Accuracy 0.6705, Macro F1 0.6372
 - Sistema B: 110 reglas, 5 términos, Accuracy 0.9227, Macro F1 0.9214
 - Sistema C: 154 reglas, 7 términos, Accuracy 0.9455, Macro F1 0.9442
+
+**Origen de las reglas:** cada cultivo se agrupa con K-Means en `K` clústeres sobre Train; cada centroide se traduce al término lingüístico más cercano de cada variable. No se usa la rejilla completa. El Sistema B tiene 110 reglas, pero solo **86 patrones únicos** de antecedente (21.8 % duplicados); A tiene 28 de 66 y C, 128 de 154. Las figuras por cultivo `avance2_fis_kmeans_{apple,coffee,rice,watermelon}.png`, junto con `avance2_fis_rule_base.png` y `avance2_fis_rule_terms.png`, muestran el proceso y la base completa. Detalle en `docs/13_origen_reglas_kmeans.md`.
 
 **Familia 3: Sistemas Neuro-Difusos (ANFISNetwork sin GA, orden 1)**
 Entrada: las mismas reglas difusas que la familia 2. Proceso: una red de 5 capas ajusta los centros y anchos de las campanas y las salidas lineales de cada regla con el optimizador Adam durante 30 epocas.
@@ -42,7 +46,7 @@ Resultados en Test:
 
 **Familia 4: Optimización Evolutiva (PyGAD sobre el Sistema B)**
 Entrada: el Sistema B con 110 reglas y un cromosoma de 183 genes (3 hiperparámetros, 70 parámetros de membresía y 110 interruptores). Proceso: 15 individuos y 15 generaciones; el fitness se calcula solo en Validation y combina precisión, ahorro de reglas y ahorro de parámetros. El mejor cromosoma se reentrena 30 épocas.
-Resultado en Test: 43 reglas activas de 110 (−60.91%), 7,638 parámetros, Accuracy 0.9705, Macro F1 0.9703.
+Resultado en Test: 43 reglas activas de 110 (−60.91%), 7,638 parámetros (70 de premisas congeladas + 7,568 consecuentes ajustados), Accuracy 0.9705, Macro F1 0.9703. El mejor fitness registrado (0.8538) es el puntaje ponderado de la evaluación rápida de 6 épocas; **no es el F1 final**.
 
 **Modelos clasicos de la Fase 1 (para referencia, en Test):**
 - Regresion Logistica: Accuracy 0.9705, Macro F1 0.9703
