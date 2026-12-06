@@ -45,7 +45,7 @@ Un interruptor `0` o `1` por cada regla inicial:
 - `1` = la regla está activa.
 - `0` = la regla está apagada (podada).
 
-Para el Sistema B (110 reglas), el bloque 3 tiene 110 interruptores.
+Para el Sistema B (110 reglas), el bloque 3 tiene 110 interruptores. En total, el cromosoma del Sistema B tiene **3 + 70 + 110 = 183 genes**.
 
 **Analogia de la vida diaria:** El cromosoma es como una receta completa: el bloque 1 dice a qué fuego cocinar y por cuánto tiempo, el bloque 2 dice cuánto de cada ingrediente usar, y el bloque 3 dice qué ingredientes dejar fuera porque sobran.
 
@@ -132,7 +132,7 @@ La reparación está en `src/ga_optimizer.py`, función `repair_monotonic_center
 
 El bloque 3 del cromosoma tiene un interruptor 0/1 por cada regla. Cuando un interruptor es 0, esa regla no participa en la predicción. Esto reduce el número de reglas activas sin cambiar el tamaño del cromosoma.
 
-Por ejemplo, en el Sistema B de 110 reglas, una corrida rápida (`--quick`) dejó solo **45 reglas activas de 110**, una reducción del 59.09 por ciento.
+Por ejemplo, en el Sistema B de 110 reglas, la corrida de la libreta del Avance 2 dejó **43 reglas activas de 110**, una reducción del 60.91 por ciento. La corrida de humo `--quick` de `src/` dejó 45 reglas (59.09 por ciento); se usa solo para comprobar que el código corre, no para reportar resultados.
 
 **Entrada:** Cromosoma crudo con posibles valores absurdos.
 **Proceso:** Reordena centros, limita sigmas, asegura al menos una regla activa.
@@ -170,7 +170,42 @@ Para asegurar que los resultados no sean por azar, se ejecutan 5 corridas con se
 
 ### 5.4 Modo rápido (--quick)
 
-Para pruebas de humo, existe un modo `--quick` que usa solo el Sistema B, 1 semilla (10), población de 15 y 15 generaciones. Resultado obtenido: 45 reglas activas de 110 (reducción 59.09 por ciento), F1 de 0.9615 en Test, 110.78 segundos de tiempo GA.
+Para pruebas de humo, existe un modo `--quick` que usa solo el Sistema B, 1 semilla (10), población de 15 y 15 generaciones. Resultado obtenido: 45 reglas activas de 110 (reducción 59.09 por ciento), F1 de 0.9615 en Test, 110.78 segundos de tiempo GA. **Este modo solo verifica que el código funciona**; el resultado que se reporta en el Avance 2 es el de la corrida de la libreta (sección 5.5).
+
+### 5.5 Resultado de la corrida de la libreta (Avance 2)
+
+La libreta `02_avance2_mlp_fis_anfis.ipynb` ejecuta el GA con `pop=15`, `gen=15`, `seed=42`, 6 épocas rápidas y 30 épocas finales. Para no repetir la búsqueda en cada ejecución, guarda el mejor cromosoma en `results/avance2_ga_state.npz`. Si ese archivo y `results/avance2_ga_metrics.json` existen, la libreta **reutiliza la corrida** y solo reentrena el mejor cromosoma; si se borran, la búsqueda se ejecuta de nuevo.
+
+| Métrica | Valor |
+|---------|-------|
+| Mejor fitness (evaluación rápida de 6 épocas) | 0.8538 |
+| Fitness inicial de la población | 0.7909 |
+| Reglas activas | 43 / 110 (−60.91%) |
+| Parámetros (conteo estructural) | 7,638 (antes 19,430; −60.69%) |
+| Macro F1 Validation | 0.9705 |
+| Accuracy Test | 0.9705 |
+| Macro F1 Test | 0.9703 |
+| Tiempo de la búsqueda GA | 141.41 s |
+| Mejores hiperparámetros | lr = 0.008135, batch = 16, weight_decay = 3.3e-6 |
+
+**Cómo se leen estos números:**
+
+- El **fitness 0.8538 no es el F1**. Es el puntaje ponderado que combina F1 de Validation, ahorro de reglas y ahorro de parámetros, medido con el modelo rápido de 6 épocas. El F1 final (0.9703) sale del reentrenamiento de 30 épocas, así que no deben compararse directamente.
+- La **curva de convergencia** muestra el mejor fitness subiendo de 0.7909 a 0.8538 y estancándose en las generaciones 14 y 15. Con 15 individuos y 15 generaciones la búsqueda llegó a su meseta; no significa que el modelo no pueda mejorar con más presupuesto.
+- El **fitness medio** oscila entre 0.73 y 0.81 porque el elitismo solo conserva 2 individuos; el resto se regenera por torneo, cruce y mutación.
+- El conteo de **7,638 parámetros es estructural**: incluye 70 parámetros de premisas congeladas. Los consecuentes que Adam ajusta son 7,568 (43 reglas × 22 clases × 8 coeficientes).
+
+**Qué se gana y qué se pierde:** frente al ANFIS B completo (110 reglas, 19,430 parámetros, Macro F1 Test 0.9840), la poda deja 43 reglas y 7,638 parámetros, pero baja 1.37 puntos de F1 Test. Ese es el intercambio que busca H1: mucha menos complejidad con una pérdida menor a 2 puntos.
+
+**Artefactos de la corrida:**
+
+- `results/avance2_ga_state.npz`: centros, sigmas, máscara y fitness del mejor cromosoma.
+- `results/avance2_ga_metrics.json`: métricas, hiperparámetros e historial de fitness.
+- `results/avance2_extracted_rules_B.txt`: 43 reglas legibles por cultivo.
+- `figures/avance2_ga_convergence.png`: mejor fitness y fitness medio por generación.
+- `figures/avance2_ga_mfs.png`: campanas antes y después de PyGAD.
+
+**Para repetir la búsqueda desde cero:** borrar `avance2_ga_state.npz` y `avance2_ga_metrics.json`, y volver a ejecutar la libreta; o lanzar `uv run python -m src.ga_optimizer --systems B --seeds 42 --pop 15 --gen 15`.
 
 ---
 
@@ -180,8 +215,8 @@ Para pruebas de humo, existe un modo `--quick` que usa solo el Sistema B, 1 semi
 |----------|---------------------|
 | Librería | PyGAD |
 | Cromosoma | 3 bloques: hiperparámetros, geometría MF, máscara de reglas 0/1 |
-| Población | 30 (estándar), 15 (modo rápido) |
-| Generaciones | 50 (estándar), 15 (modo rápido) |
+| Población | 30 (estándar), 15 (modo rápido y libreta del Avance 2) |
+| Generaciones | 50 (estándar), 15 (modo rápido y libreta del Avance 2) |
 | Selección | Torneo K=3 |
 | Elitismo | 2 mejores intactos |
 | Cruce | Uniforme |
@@ -190,7 +225,8 @@ Para pruebas de humo, existe un modo `--quick` que usa solo el Sistema B, 1 semi
 | Evaluación fitness | Solo en Validation (nunca Test) |
 | Épocas rápidas en evolución | 6 |
 | Épocas finales de reentrenamiento | 30 |
-| Semillas | 10, 20, 30, 40, 50 |
+| Semillas | 10, 20, 30, 40, 50 (barrido); 42 (libreta del Avance 2) |
+| Resultado reportado (Sistema B) | 43/110 reglas, 7,638 parámetros, F1 Test 0.9703 |
 
 ---
 

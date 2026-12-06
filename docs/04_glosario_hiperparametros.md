@@ -61,6 +61,9 @@ Además de la calidad de la predicción, el proyecto reporta el costo de cada ar
 
 **Pregunta de reflexion:** ¿Por qué ANN-3 tiene más parámetros que ANN-1 pero se elige igual? Porque su mejora en Validation (0.9797 vs 0.9682) compensa el costo: sigue siendo un modelo pequeño (≈51 KB) y entrena en pocos segundos. El criterio no es “el más barato”, sino el mejor equilibrio entre calidad y costo.
 
+#### Hallazgo sobre Dropout
+Durante el Avance 2 se encontró que el **Dropout 0.2** (20 % de neuronas apagadas) de la MLP Base era demasiado restrictivo para este problema tabular. Al reducirlo a **0.10** (ANN-3) o eliminarlo por completo (ANN-1), la red aprendió patrones más ricos y el Macro F1 en Test subió de **0.9587 a 0.9863**. En conjuntos de datos pequeños y limpios, menos dropout permite que la red aprenda mejor sin memorizar en exceso.
+
 ---
 
 ## 3. Hiperparámetros del FIS Puro y ANFIS
@@ -90,8 +93,8 @@ Definidos en `src/ga_optimizer.py`, función `main`.
 
 | Hiperparámetro | Qué es (cotidiano) | Valor usado | Impacto si se sube | Impacto si se baja |
 |----------------|-------------------|-------------|--------------------|--------------------|
-| sol_per_pop | Cuántos diseños compiten en cada generación | 30 (estándar), 15 (rápido) | Más variedad, más lento por generación | Menos variedad, más rápido |
-| num_generations | Cuántas veces se repite el ciclo evolutivo | 50 (estándar), 15 (rápido) | Más tiempo de búsqueda, mejor resultado potencial | Menos tiempo, puede no convergir |
+| sol_per_pop | Cuántos diseños compiten en cada generación | 30 (estándar), 15 (rápido y libreta) | Más variedad, más lento por generación | Menos variedad, más rápido |
+| num_generations | Cuántas veces se repite el ciclo evolutivo | 50 (estándar), 15 (rápido y libreta) | Más tiempo de búsqueda, mejor resultado potencial | Menos tiempo, puede no convergir |
 | num_parents_mating | Cuántos padres se seleccionan para reproducir | pop_size // 2 | Más cruce, más combinación de ideas | Menos cruce, menos diversidad |
 | K_tournament | Cuántos individuos compiten en cada torneo de selección | 3 | Más presión hacia los mejores, menos diversidad | Menos presión, más diversidad |
 | keep_elitism | Cuántos mejores pasan intactos a la siguiente generación | 2 | El mejor nunca se pierde | El mejor podría perderse por mutación |
@@ -101,7 +104,7 @@ Definidos en `src/ga_optimizer.py`, función `main`.
 | mutation_by_replacement | Si el gen mutado se reemplaza por un valor nuevo | True | N/A | N/A |
 | epochs_fast | Épocas rápidas para evaluar cada candidato en evolución | 6 | Evaluación más precisa pero más lenta | Evaluación más rápida pero menos precisa |
 | epochs_final | Épocas completas para reentrenar el mejor cromosoma | 30 | Mejor precisión final, más tiempo | Menor precisión final, más rápido |
-| semillas | Corridas independientes para verificar estabilidad | {10, 20, 30, 40, 50} | Más corridas, más confianza en el promedio | Menos corridas, resultado puede ser por azar |
+| semillas | Corridas independientes para verificar estabilidad | {10, 20, 30, 40, 50} (barrido); 42 (libreta) | Más corridas, más confianza en el promedio | Menos corridas, resultado puede ser por azar |
 | w1 (peso F1 en fitness) | Importancia del acierto en la función de aptitud | 0.75 | Más énfasis en precisión | Menos énfasis en precisión |
 | w2 (peso ahorro de reglas) | Importancia de apagar reglas en el fitness | 0.15 | Más reglas apagadas, más simple | Menos reglas apagadas |
 | w3 (peso ahorro de parámetros) | Importancia de reducir parámetros en el fitness | 0.10 | Modelo más ligero | Modelo más pesado |

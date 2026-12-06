@@ -34,6 +34,8 @@ Resultados en Test:
 - Sistema B: 110 reglas, 5 términos, Accuracy 0.9227, Macro F1 0.9214
 - Sistema C: 154 reglas, 7 términos, Accuracy 0.9455, Macro F1 0.9442
 
+**Origen de las reglas:** cada cultivo se agrupa con K-Means en `K` clústeres sobre Train; cada centroide se traduce al término lingüístico más cercano de cada variable. No se usa la rejilla completa. El Sistema B tiene 110 reglas, pero solo **86 patrones únicos** de antecedente (21.8 % duplicados); A tiene 28 de 66 y C, 128 de 154. Las figuras por cultivo `avance2_fis_kmeans_{apple,coffee,rice,watermelon}.png`, junto con `avance2_fis_rule_base.png` y `avance2_fis_rule_terms.png`, muestran el proceso y la base completa. Detalle en `docs/13_origen_reglas_kmeans.md`.
+
 **Familia 3: Sistemas Neuro-Difusos (ANFISNetwork sin GA, orden 1)**
 Entrada: las mismas reglas difusas que la familia 2. Proceso: una red de 5 capas ajusta los centros y anchos de las campanas y las salidas lineales de cada regla con el optimizador Adam durante 30 epocas.
 Salida: los mismos 3 sistemas, pero ahora entrenables.
@@ -44,7 +46,7 @@ Resultados en Test:
 
 **Familia 4: Optimización Evolutiva (PyGAD sobre el Sistema B)**
 Entrada: el Sistema B con 110 reglas y un cromosoma de 183 genes (3 hiperparámetros, 70 parámetros de membresía y 110 interruptores). Proceso: 15 individuos y 15 generaciones; el fitness se calcula solo en Validation y combina precisión, ahorro de reglas y ahorro de parámetros. El mejor cromosoma se reentrena 30 épocas.
-Resultado en Test: 43 reglas activas de 110 (−60.91%), 7,638 parámetros, Accuracy 0.9705, Macro F1 0.9703.
+Resultado en Test: 43 reglas activas de 110 (−60.91%), 7,638 parámetros (70 de premisas congeladas + 7,568 consecuentes ajustados), Accuracy 0.9705, Macro F1 0.9703. El mejor fitness registrado (0.8538) es el puntaje ponderado de la evaluación rápida de 6 épocas; **no es el F1 final**.
 
 **Modelos clasicos de la Fase 1 (para referencia, en Test):**
 - Regresion Logistica: Accuracy 0.9705, Macro F1 0.9703

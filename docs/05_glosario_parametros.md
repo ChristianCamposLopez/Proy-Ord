@@ -64,7 +64,9 @@ Estos valores coinciden exactamente con los reportados en `results/anfis_no_ga_m
 | ANFIS sin GA (B) | 110 | 19,430 |
 | ANFIS sin GA (C) | 154 | 27,202 |
 
-Cuando el algoritmo genético poda reglas (apaga algunas), los parámetros consecuentes de esas reglas dejan de contar. Por ejemplo, ANFIS + PyGAD en Sistema B con 45 reglas activas reportó 7,990 parámetros.
+Cuando el algoritmo genético poda reglas (apaga algunas), los parámetros consecuentes de esas reglas dejan de contar. En la corrida de la libreta del Avance 2, ANFIS + PyGAD en Sistema B con 43 reglas activas reportó 7,638 parámetros (frente a 19,430 sin podar). La corrida de humo `--quick` de `src/` reportó 45 reglas y 7,990 parámetros; no es el resultado que se presenta.
+
+**Matiz importante:** esos 7,638 se descomponen en **70 parámetros de premisas** (7 variables × 5 términos × 2) más **7,568 consecuentes** (43 reglas × 22 clases × 8 coeficientes). Durante el GA las premisas están congeladas (`freeze_premises=True`), así que Adam solo ajusta los 7,568 consecuentes. El proyecto mantiene 7,638 como conteo estructural para comparar con ANFIS sin GA, que usa la misma fórmula.
 
 **Pregunta de reflexión:** ¿Por qué ANFIS tiene tantos más parámetros que el MLP (19,430 vs 3,318 en Sistema B)? Porque ANFIS guarda un conjunto de pesos por cada regla activa, y hay 110 reglas. A pesar de tener más parámetros, ANFIS sigue siendo interpretable porque sus reglas se pueden leer en lenguaje humano.
 

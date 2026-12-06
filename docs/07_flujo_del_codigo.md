@@ -61,7 +61,7 @@ Los datos viajan desde el archivo original hasta los resultados finales siguiend
                       - Ejecuta MLP, FIS Puro, ANFIS sin GA y PyGAD de principio a fin
                       - Incluye Sección 5 (GA), Sección 6 (tabla) y Sección 7 (auditoría)
                       - Guarda resultados en results/avance2_*.csv y json
-                      - Guarda 27 figuras en figures/avance2_*.png
+                      - Guarda 33 figuras en figures/avance2_*.png
                                 │
                                 ▼
                       [results/ y figures/]
@@ -90,9 +90,10 @@ Los datos viajan desde el archivo original hasta los resultados finales siguiend
 ### Bloque 2: FIS Puro + ANFIS sin GA
 
 1. Ejecutar `src/fis_sugeno.py`:
-   - Construye sistemas A (66 reglas), B (110 reglas), C (154 reglas).
+   - Construye sistemas A (66 reglas), B (110 reglas), C (154 reglas) con K-Means por cultivo sobre Train.
    - Evalúa en Test sin entrenamiento.
    - Genera `results/fis_metrics.json`, `figures/fis_cm_sys_{A,B,C}.png`.
+   - En la libreta, la sección 3.0 genera una figura por cultivo (`avance2_fis_kmeans_{apple,coffee,rice,watermelon}.png`), además de `avance2_fis_rule_base.png` y `avance2_fis_rule_terms.png`, y exporta `results/avance2_fis_centroids_B.csv` con los 110 centroides y sus reglas.
 2. Ejecutar `src/anfis_pytorch.py`:
    - Entrena ANFIS 30 épocas con Adam lr=0.01.
    - Evalúa en Test. Mejor resultado: Sistema B con F1 0.9840, 110 reglas, 19,430 parámetros.
@@ -179,6 +180,7 @@ mlp_standalone.py ────────────────────�
 | `avance2_mlp_tuning.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Comparativa oficial de 7 ANN; Test solo para la variante seleccionada por Validation |
 | `avance2_mlp_tuning_exploratorio.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Test descriptivo de las 7 ANN (no se usa para seleccionar) |
 | `avance2_fis_metrics.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Métricas FIS Puro A, B, C en la libreta |
+| `avance2_fis_centroids_B.csv` | `02_avance2_mlp_fis_anfis.ipynb` | 110 centroides K-Means del Sistema B con valores físicos, términos y regla completa |
 | `avance2_fis_mfs_B_7variables.png` | `02_avance2_mlp_fis_anfis.ipynb` | MFs del Sistema B en rejilla 2x4 con las 7 variables |
 | `avance2_anfis_metrics.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Métricas ANFIS sin GA A, B, C en la libreta |
 | `avance2_ga_metrics.json` | `02_avance2_mlp_fis_anfis.ipynb` | Métricas de la corrida PyGAD y del reentrenamiento final |
@@ -213,9 +215,17 @@ mlp_standalone.py ────────────────────�
 | `avance2_ann_optimizada_cm.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test de la MLP Optimizada |
 | `avance2_fis_mfs_sys_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | Funciones de membresía iniciales FIS Puro |
 | `avance2_fis_cm_sys_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test FIS Puro |
+| `avance2_fis_kmeans_apple.png` | `02_avance2_mlp_fis_anfis.ipynb` | Tabla 5×7 de términos por centroide del cultivo apple |
+| `avance2_fis_kmeans_coffee.png` | `02_avance2_mlp_fis_anfis.ipynb` | Tabla 5×7 de términos por centroide del cultivo coffee |
+| `avance2_fis_kmeans_rice.png` | `02_avance2_mlp_fis_anfis.ipynb` | Tabla 5×7 de términos por centroide del cultivo rice |
+| `avance2_fis_kmeans_watermelon.png` | `02_avance2_mlp_fis_anfis.ipynb` | Tabla 5×7 de términos por centroide del cultivo watermelon |
+| `avance2_fis_rule_base.png` | `02_avance2_mlp_fis_anfis.ipynb` | Base completa de 110 reglas del Sistema B |
+| `avance2_fis_rule_terms.png` | `02_avance2_mlp_fis_anfis.ipynb` | Frecuencia de términos lingüísticos por variable |
 | `avance2_anfis_mfs_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | MFs antes y después de Adam (ANFIS) |
 | `avance2_anfis_cm_sys_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test ANFIS sin GA |
 | `avance2_anfis_learning_curves.png` | `02_avance2_mlp_fis_anfis.ipynb` | Pérdida y F1 de ANFIS por época (A, B, C) |
+| `avance2_ga_convergence.png` | `02_avance2_mlp_fis_anfis.ipynb` | Mejor fitness y fitness medio por generación (PyGAD) |
+| `avance2_ga_mfs.png` | `02_avance2_mlp_fis_anfis.ipynb` | Campanas antes vs después de PyGAD (Sistema B) |
 | `avance2_comparativa_consolidada.png` | `02_avance2_mlp_fis_anfis.ipynb` | Barra comparativa de F1, Accuracy, Reglas y Parámetros |
 | `avance2_auditoria.png` | `02_avance2_mlp_fis_anfis.ipynb` | Recall por cultivo y F1 de Validación por época |
 
@@ -319,15 +329,15 @@ uv run jupyter nbconvert --to notebook --execute --inplace 02_avance2_mlp_fis_an
 
 **Entrada:** la libreta con celdas de código sin ejecutar y los datos en `data/`.
 **Proceso:** nbconvert ejecuta cada celda de arriba a abajo, carga o genera las particiones 60/20/20, entrena la MLP Base y seis variantes ANN (selección solo por Validation), construye y evalúa los FIS Puro A/B/C, entrena los ANFIS sin GA A/B/C 30 épocas cada uno, ejecuta PyGAD sobre el Sistema B (15 individuos, 15 generaciones, fitness solo en Validation) o reutiliza `results/avance2_ga_state.npz` si ya existe, reentrena el mejor cromosoma 30 épocas, ejecuta la auditoría de integridad (Sección 7) y genera todas las figuras.
-**Salida:** la misma libreta con salidas y figuras embebidas, más los archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_ga_state.npz`, `results/avance2_extracted_rules_B.txt` y 27 figuras en `figures/avance2_*.png`.
+**Salida:** la misma libreta con salidas y figuras embebidas, más los archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_ga_state.npz`, `results/avance2_extracted_rules_B.txt` y 33 figuras en `figures/avance2_*.png`.
 
 ### Paso 7.2: Verificar que todas las celdas corrieron sin errores
 
 Después de ejecutar, abrir la libreta y confirmar que:
 - Ninguna celda tiene etiqueta de error rojo.
 - Los contadores de ejecución (`[1]`, `[2]`, ...) aparecen en orden en las celdas de código.
-- Hay 27 figuras en `figures/` con el prefijo `avance2_`.
-- Hay 12 archivos en `results/` con el prefijo `avance2_` (incluye la tabla exploratoria `avance2_mlp_tuning_exploratorio.csv`).
+- Hay 33 figuras en `figures/` con el prefijo `avance2_`.
+- Hay 13 archivos en `results/` con el prefijo `avance2_` (incluye la tabla exploratoria `avance2_mlp_tuning_exploratorio.csv` y la tabla de centroides `avance2_fis_centroids_B.csv`).
 
 ### Paso 7.3: Requisitos de reproducción
 

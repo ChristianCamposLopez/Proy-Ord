@@ -5,7 +5,7 @@
 *Proyecto Final — Computación Flexible*
 *Borrador en Markdown — refinar antes de usar*
 
-**Cuaderno fuente:** `02_avance2_mlp_fis_anfis.ipynb` (libreta autocontenida, 15 celdas de código, ejecución sin errores)
+**Cuaderno fuente:** `02_avance2_mlp_fis_anfis.ipynb` (libreta autocontenida, 16 celdas de código, ejecución sin errores)
 
 **Paleta visual sugerida (Gruvbox claro):**
 - Fondo: `#fbf1c7`
@@ -152,6 +152,8 @@ Todas se entrenaron 30 épocas con `ReduceLROnPlateau` sobre `val_loss`. La sele
 - Sistema A: 66 reglas (3 términos × 22 cultivos)
 - Sistema B: 110 reglas (5 términos × 22 cultivos)
 - Sistema C: 154 reglas (7 términos × 22 cultivos)
+- **Origen:** K-Means por cultivo sobre Train (60 muestras), `K` clústeres → centroide → término lingüístico más cercano
+- **Duplicados:** el Sistema B tiene 86 patrones únicos de 110 (21,8 % duplicados); A tiene 28 de 66 y C, 128 de 154
 - Formato: `SI N es Alto Y Humedad es Alta ENTONCES Arroz`
 
 **Ejemplos de inferencia (Sistema B):**
@@ -173,6 +175,12 @@ Todas se entrenaron 30 épocas con `ReduceLROnPlateau` sobre `val_loss`. La sele
 - `results/avance2_anfis_metrics.csv` — métricas ANFIS sin GA
 - `results/avance2_fis_mfs_B_7variables.png` — MFs del Sistema B (7 variables)
 - `figures/avance2_fis_mfs_sys_{A,B,C}.png` — MFs iniciales
+- `figures/avance2_fis_kmeans_apple.png` — tabla 5×7 de términos por centroide de apple
+- `figures/avance2_fis_kmeans_coffee.png` — tabla 5×7 de términos por centroide de coffee
+- `figures/avance2_fis_kmeans_rice.png` — tabla 5×7 de términos por centroide de rice
+- `figures/avance2_fis_kmeans_watermelon.png` — tabla 5×7 de términos por centroide de watermelon
+- `figures/avance2_fis_rule_base.png` — base completa de 110 reglas del Sistema B
+- `figures/avance2_fis_rule_terms.png` — frecuencia de términos por variable
 - `figures/avance2_anfis_mfs_{A,B,C}.png` — campanas antes y después de Adam
 
 ---
@@ -296,7 +304,7 @@ $$\text{fitness} = 0,75 \cdot F1_{\text{validación}} + 0,15 \cdot (1 - \frac{\t
 - 1 optimización evolutiva PyGAD sobre Sistema B (pop=15, gen=15, 1 semilla)
 - 5 pruebas de auditoría de integridad (fugas, techo 1-NN, errores agronómicos, ruido de muestreo, equivalencia en frío)
 
-**Artefactos guardados en `results/` (12 archivos con prefijo `avance2_`):**
+**Artefactos guardados en `results/` (13 archivos con prefijo `avance2_`):**
 | Archivo | Contenido |
 |---------|-----------|
 | `avance2_mlp_tuning.csv` | Comparativa oficial de las 7 ANN (Test solo para la seleccionada por Validation) |
@@ -304,6 +312,7 @@ $$\text{fitness} = 0,75 \cdot F1_{\text{validación}} + 0,15 \cdot (1 - \frac{\t
 | `avance2_mlp_metrics.json` | Métricas MLP Base |
 | `avance2_mlp_shap_importance.csv` | Importancia SHAP por variable |
 | `avance2_fis_metrics.csv` | Métricas FIS Puro A/B/C |
+| `avance2_fis_centroids_B.csv` | 110 centroides K-Means del Sistema B: valores físicos, términos y regla completa |
 | `avance2_fis_mfs_B_7variables.png` | MFs del Sistema B (7 variables) |
 | `avance2_anfis_metrics.csv` | Métricas ANFIS sin GA A/B/C |
 | `avance2_ga_metrics.json` | Métricas PyGAD (43/110 reglas, F1 Test 0,9703) |
@@ -328,7 +337,7 @@ $$\text{fitness} = 0,75 \cdot F1_{\text{validación}} + 0,15 \cdot (1 - \frac{\t
 - `figures/avance2_anfis_learning_curves.png` — pérdida y F1 de ANFIS por época (sistemas A, B, C)
 
 **Gráficas de evolución del fitness (algoritmo genético):**
-- `figures/avance2_ga_convergence.png` — mejor fitness y fitness medio de la población por generación (15 generaciones). Muestra cómo el mejor fitness sube de 0,7909 a 0,8538 y se estabiliza.
+- `figures/avance2_ga_convergence.png` — mejor fitness y fitness medio de la población por generación (15 generaciones). Muestra cómo el mejor fitness sube de 0,7909 a 0,8538 y se estabiliza. Ese fitness es el puntaje ponderado de la evaluación rápida de 6 épocas; **no es el F1** (el F1 final es 0,9703 tras reentrenar 30 épocas).
 
 **Evidencia de interpretabilidad:**
 - `figures/avance2_mlp_shap.png` — importancia global SHAP del MLP
@@ -340,7 +349,7 @@ $$\text{fitness} = 0,75 \cdot F1_{\text{validación}} + 0,15 \cdot (1 - \frac{\t
 - `figures/avance2_fis_cm_sys_{A,B,C}.png` — matrices de confusión FIS Puro
 - `figures/avance2_anfis_cm_sys_{A,B,C}.png` — matrices de confusión ANFIS sin GA
 
-**Todas las 27 figuras tienen fondo blanco y paleta de colores Gruvbox.**
+**Todas las 33 figuras tienen fondo blanco y paleta de colores Gruvbox.**
 
 ---
 
@@ -374,19 +383,19 @@ $$\text{fitness} = 0,75 \cdot F1_{\text{validación}} + 0,15 \cdot (1 - \frac{\t
 > La arquitectura base es un MLP con capas de 64 y 32 neuronas, dropout del 20 % y optimizador Adam con tasa de aprendizaje 0,001, entrenado 30 épocas. Obtiene un Macro F1 de 0,9587 en pruebas. Además exploramos seis arquitecturas adicionales; la mejor, ANN-3 con tres capas y BatchNorm, alcanzó 0,9863 en Test, igualando al Árbol de Decisión. No solo miramos la precisión: también medimos el costo. ANN-3 tiene 12,534 parámetros, ocupa unos 51 KB, entrena en unos 2,7 segundos y predice en menos de un microsegundo por parcela. Es un modelo pequeño y desplegable, no un gigante difícil de mantener. Todo el entrenamiento usa Validation para ajustar y Test solo una vez al final. Las métricas están en `results/avance2_mlp_metrics.json`, la comparativa en `results/avance2_mlp_tuning.csv` y las nuevas curvas de aprendizaje y de costo en `figures/avance2_mlp_learning_curves.png`, `figures/avance2_ann_best_learning_curves.png`, `figures/avance2_ann_accuracy_vs_params.png` y `figures/avance2_ann_vs_base.png`.
 
 ### Diapositiva 4 — Entregable 2: Sistema difuso
-> El sistema difuso trabaja con unidades físicas reales —kilogramos por hectárea, grados Celsius, porcentaje de humedad, pH y milímetros de lluvia— para que las reglas tengan sentido en el campo. Las funciones de membresía son campanas Gaussianas y las reglas se generan con K-Means por cultivo, dando 66, 110 o 154 reglas según la granularidad. Mostramos dos ejemplos de inferencia: una predicción con confianza total y un caso fronterizo entre dos leguminosas muy parecidas, donde el modelo dudó por una décima de punto. Las funciones de membresía están en `figures/avance2_fis_mfs_sys_{A,B,C}.png` y las métricas en `results/avance2_fis_metrics.csv` y `results/avance2_anfis_metrics.csv`.
+> El sistema difuso trabaja con unidades físicas reales —kilogramos por hectárea, grados Celsius, porcentaje de humedad, pH y milímetros de lluvia— para que las reglas tengan sentido en el campo. Las funciones de membresía son campanas Gaussianas y las reglas se generan con K-Means por cultivo, dando 66, 110 o 154 reglas según la granularidad. Mostramos dos ejemplos de inferencia: una predicción con confianza total y un caso fronterizo entre dos leguminosas muy parecidas, donde el modelo dudó por una décima de punto. Para que se vea de dónde salen las reglas, incluimos una figura independiente por cultivo —`apple`, `coffee`, `rice` y `watermelon`— con los centroides a la izquierda y su tabla de términos/reglas a la derecha, además de la base de 110 reglas del Sistema B. Las funciones de membresía están en `figures/avance2_fis_mfs_sys_{A,B,C}.png`, el origen de las reglas en `figures/avance2_fis_kmeans_{apple,coffee,rice,watermelon}.png`, `figures/avance2_fis_rule_base.png` y `figures/avance2_fis_rule_terms.png`, los 110 centroides en `results/avance2_fis_centroids_B.csv`, y las métricas en `results/avance2_fis_metrics.csv` y `results/avance2_anfis_metrics.csv`.
 
 ### Diapositiva 5 — Entregable 3: Algoritmo genético
 > El algoritmo genético usa un cromosoma de 183 genes: tres para hiperparámetros, setenta para la geometría de las campanas y ciento diez interruptores para apagar o encender reglas. Su función de aptitud prioriza el F1 en Validation, pero premia usar menos reglas y menos parámetros. En el sistema B, de 110 reglas originales quedan activas solo 43 —una reducción del 60,91 %— y la precisión en Test es 0,9703, perdiendo solo 1,37 puntos frente al sistema completo. Cumplimos la meta de reducir al menos el 40 % de reglas perdiendo menos de 2 puntos. Los resultados detallados están en `results/avance2_ga_metrics.json` y la curva de convergencia en `figures/avance2_ga_convergence.png`.
 
 ### Diapositiva 6 — Entregable 4: Interpretabilidad
-> Para la red neuronal usamos SHAP, que explica después del entrenamiento cuán influyó cada variable. Para los sistemas difusos la explicación es intrínseca: un agrónomo puede leer directamente la regla `SI Nitrógeno es Alto Y Humedad es Alta ENTONCES Arroz`. Generamos 27 figuras: funciones de membresía, curvas de entrenamiento, matrices de confusión, convergencia del algoritmo genético y la comparativa final. La importancia de variables está en `results/avance2_mlp_shap_importance.csv` y la figura en `figures/avance2_mlp_shap.png`. Las reglas extraídas están en `results/avance2_extracted_rules_B.txt`.
+> Para la red neuronal usamos SHAP, que explica después del entrenamiento cuán influyó cada variable. Para los sistemas difusos la explicación es intrínseca: un agrónomo puede leer directamente la regla `SI Nitrógeno es Alto Y Humedad es Alta ENTONCES Arroz`. Generamos 33 figuras: funciones de membresía, curvas de entrenamiento, matrices de confusión, convergencia del algoritmo genético y la comparativa final. La importancia de variables está en `results/avance2_mlp_shap_importance.csv` y la figura en `figures/avance2_mlp_shap.png`. Las reglas extraídas están en `results/avance2_extracted_rules_B.txt`.
 
 ### Diapositiva 7 — Entregable 5: Resultados preliminares
 > En la tabla comparativa vemos que Random Forest es el más preciso con 0,9977, pero es una caja negra. El MLP optimizado llega a 0,9863. ANFIS más algoritmo genético llega a 0,9703 con solo 43 reglas frente a las 110 originales. Es el mejor compromiso entre precisión y simplicidad para un sistema que debe ser explicable y auditable en el campo agrícola. La tabla completa está en `results/avance2_consolidado.csv` y la figura comparativa en `figures/avance2_comparativa_consolidada.png`.
 
 ### Diapositiva 8 — Evidencia: código y experimentos
-> El notebook está autocontenido: tiene 15 celdas de código, se ejecutó sin errores y no depende de módulos externos. Guardamos 12 archivos en `results/`, incluyendo la tabla de las 7 redes neuronales, las métricas de todos los modelos, las reglas extraídas y el mejor cromosoma del algoritmo genético, para que no sea necesario repetir la búsqueda genética.
+> El notebook está autocontenido: tiene 16 celdas de código, se ejecutó sin errores y no depende de módulos externos. Guardamos 13 archivos en `results/`, incluyendo la tabla de las 7 redes neuronales, las métricas de todos los modelos, los 110 centroides K-Means que originan las reglas, las reglas extraídas y el mejor cromosoma del algoritmo genético, para que no sea necesario repetir la búsqueda genética.
 
 ### Diapositiva 9 — Evidencia: gráficas y evolución
 > Tenemos gráficas de entrenamiento para la red neuronal y ANFIS, la curva de convergencia del algoritmo genético que muestra cómo el fitness mejora generación tras generación, y toda la evidencia de interpretabilidad: SHAP, reglas extraídas, funciones de membresía y matrices de confusión. Todas las figuras usan fondo blanco y una paleta de colores Gruvbox. Están en la carpeta `figures/` con prefijo `avance2_`.

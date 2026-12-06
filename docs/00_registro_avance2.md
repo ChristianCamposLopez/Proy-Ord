@@ -11,7 +11,7 @@ Este documento registra los resultados obtenidos en el Avance 2 (3 y 4 de diciem
 | Red Neuronal | `src/mlp_standalone.py` | Implementado | Accuracy 0.9591, Macro F1 0.9587, 3,318 TP |
 | Sistema Difuso | `src/fis_sugeno.py` | Implementado | Sistema B: Accuracy 0.9227, Macro F1 0.9214, 110 reglas, 0 TP |
 | Sistema Híbrido sin GA | `src/anfis_pytorch.py` | Implementado | Sistema B: Accuracy 0.9841, Macro F1 0.9840, 110 reglas, 19,430 TP |
-| Algoritmo Genético | `src/ga_optimizer.py` | Implementado | Sistema B (--quick): 45 reglas activas de 110 (-59.09%), Macro F1 0.9615, 7,990 TP |
+| Algoritmo Genético | `src/ga_optimizer.py` | Implementado | Sistema B (libreta): 43 reglas activas de 110 (-60.91%), Macro F1 0.9703, 7,638 TP. Modo `--quick`: 45 reglas, 0.9615, 7,990 TP |
 | Explicabilidad | `src/explainability.py` | Implementado | Reglas extraídas, MFs antes/después, Frente de Pareto |
 
 **Decisión de arquitectura del motor difuso:** se mantiene la implementación en PyTorch/NumPy y `scikit-fuzzy` **no** se incorpora como dependencia. Los motivos (ausencia de Takagi-Sugeno multiclase, incompatibilidad con `autograd`, riesgo de underflow, costo dentro de PyGAD y mantenibilidad frente a `src/`) están documentados en `docs/12_decision_skfuzzy_vs_pytorch.md`.
@@ -31,6 +31,7 @@ Este documento registra los resultados obtenidos en el Avance 2 (3 y 4 de diciem
 | ANFIS sin GA (A) | 66 | 0.9045 | 0.9018 | 11,658 | 0.001052 |
 | ANFIS sin GA (B) | 110 | 0.9841 | 0.9840 | 19,430 | 0.001076 |
 | ANFIS sin GA (C) | 154 | 0.9682 | 0.9682 | 27,202 | 0.002062 |
+| ANFIS + PyGAD (B, libreta Avance 2) | 43 / 110 | 0.9705 | 0.9703 | 7,638 | 0.00133 |
 | ANFIS + PyGAD (B, --quick) | 45 / 110 | 0.9614 | 0.9615 | 7,990 | 0.000794 |
 
 ---
@@ -65,6 +66,12 @@ Este documento registra los resultados obtenidos en el Avance 2 (3 y 4 de diciem
 | `ga_convergence_*.png` | Curva de convergencia PyGAD | `src.explainability` |
 | `ga_mfs_*.png` | MFs antes vs después de PyGAD | `src.explainability` |
 | `ga_cm_*.png` | Matriz de confusión ANFIS + PyGAD | `src.explainability` |
+| `avance2_fis_kmeans_apple.png` | Tabla 5×7 de términos por centroide del cultivo apple | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
+| `avance2_fis_kmeans_coffee.png` | Tabla 5×7 de términos por centroide del cultivo coffee | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
+| `avance2_fis_kmeans_rice.png` | Tabla 5×7 de términos por centroide del cultivo rice | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
+| `avance2_fis_kmeans_watermelon.png` | Tabla 5×7 de términos por centroide del cultivo watermelon | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
+| `avance2_fis_rule_base.png` | Base completa de 110 reglas del Sistema B | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
+| `avance2_fis_rule_terms.png` | Frecuencia de términos por variable | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
 
 ---
 
