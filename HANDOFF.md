@@ -8,6 +8,7 @@
 - [x] **Bloque 3 (Avance 2):** `src/ga_optimizer.py`, `src/explainability.py`, PyGAD sobre Sistema B (pop=15, gen=15, 6 épocas rápidas + 30 finales) y documentación en `docs/`.
 - [x] **Entregables Avance 2 (1 Dic):** Cuaderno autocontenido ejecutado con **0 errores**, 16 celdas de código, 53 figuras y 12 artefactos en `results/`. **Avance 2: 100% terminado.**
 - [x] **Bloque 4 (Meta Final — 9/10 Dic):** Pipeline K-Fold, multi-semilla y Pareto implementado; cuaderno `03` ejecutado con 0 errores en modo `standard` (5 folds, 1 semilla). El modo `full` (5 semillas, `pop=30`, `gen=50`) queda listo para la corrida oficial.
+- [x] **Libreta unificada de entrega:** `Proyecto_Final_Computacion_Flexible.ipynb` reúne las tres libretas (Partes I, II y III) en un solo recorrido reproducible. Ejecutada con **0 errores**, 84 celdas (45 de código) y 43 figuras.
 
 ## 2. Métricas Actuales (Test)
 

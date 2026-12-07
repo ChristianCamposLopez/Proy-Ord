@@ -24,6 +24,7 @@ Sistema híbrido de **Computación Flexible** que integra **Redes Neuronales**, 
 - `01_entrega1_EDA_modelos_base.ipynb`: Libreta completada de la Fase 1 (EDA, universos $U$ y baselines).
 - `02_avance2_mlp_fis_anfis.ipynb`: Libreta autocontenida del Avance 2 (MLP, FIS, ANFIS y PyGAD).
 - `03_entrega_final_kfold_multiseed.ipynb`: Libreta de la entrega final (K-Fold, multi-semilla, Pareto y tests estadísticos). Importa los módulos de `src/`.
+- `Proyecto_Final_Computacion_Flexible.ipynb`: **Libreta unificada de entrega**. Reúne las tres etapas en un solo recorrido reproducible (Parte I: EDA y modelos base; Parte II: MLP, FIS, ANFIS y primer GA; Parte III: cobertura, K-Fold, Pareto y tests). Ejecutada con 0 errores: 84 celdas (45 de código) y 43 figuras.
 
 ---
 
