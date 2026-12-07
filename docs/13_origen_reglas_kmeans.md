@@ -93,23 +93,25 @@ Hay una figura por cada uno de los 22 cultivos, con el patrón:
 
 `figures/avance2/avance2_fis_kmeans_<cultivo>.png`
 
-Además, `figures/avance2/avance2_fis_kmeans_all_crops.png` reúne los 22 cultivos en una sola imagen para compararlos de un golpe.
+Además, `figures/avance2/avance2_fis_kmeans_all_crops.png` reúne la proyección K-Means de los 22 cultivos en una sola imagen para compararlos de un golpe. Es la única figura de K-Means que se muestra dentro del cuaderno; las 22 individuales se generan en código.
 
-Cada cultivo tiene su propia figura con una sola tabla:
+Cada cultivo tiene su propia figura con dos paneles:
 
-- **Filas (`C1`–`C5`):** cada fila es un centroide y genera una regla.
-- **Columnas:** las 7 variables agronómicas.
-- **Celdas:** el término lingüístico que le corresponde a ese centroide en esa variable.
+- **Izquierda:** dispersión PCA de las 60 parcelas de Train, coloreadas por el clúster que les asignó K-Means; cada ★ marca el centroide proyectado.
+- **Derecha:** tabla de términos.
+  - **Filas (`C1`–`C5`):** cada fila es un centroide y genera una regla.
+  - **Columnas:** las 7 variables agronómicas.
+  - **Celdas:** el término lingüístico que le corresponde a ese centroide en esa variable.
 
-La figura solo muestra la tabla de términos. Los valores físicos de cada centroide están en `results/avance2_fis_centroids_B.csv`.
+La dispersión es una proyección 2D de las 7 variables, así que los clústeres pueden solaparse visualmente; el agrupamiento real ocurre en 7 dimensiones. Los valores físicos de cada centroide están en `results/avance2_fis_centroids_B.csv`.
 
-Así cada cultivo se lee de forma aislada y corresponde a las reglas de ese cultivo; la vista general sirve para detectar patrones entre cultivos.
+Así cada cultivo se lee de forma aislada y corresponde a las reglas de ese cultivo; la vista general sirve para comparar los 22 agrupamientos de un golpe.
 
 **¿Qué son `C1`–`C5`?** Son los **5 centroides** —también llamados clústeres o prototipos— que K-Means encontró dentro de las 60 parcelas de ese cultivo. No son cultivos ni muestras: son los 5 “perfiles típicos” de café, arroz, etc. El número es solo un identificador; `C1` no es mejor que `C5`. Cada centroide genera una regla con el mismo consecuente (el cultivo), pero con antecedentes distintos.
 
 ### 3.2 Cómo se lee la tabla de cada cultivo
 
-En `coffee`, por ejemplo, la figura muestra el término de cada centroide. El valor físico que lo respalda está en el CSV: `C1` tiene `N=Alto (108 kg/ha)`, `P=Bajo (31)`, `K=Bajo (30)`, `Temperatura=Medio (25)`, `Humedad=Medio (66)`, `pH=Medio (7)` y `Precipitación=Medio (174)`. Esa fila genera la regla `R1`.
+En `coffee`, por ejemplo, el panel izquierdo muestra sus 60 parcelas de Train agrupadas en 5 colores y los 5 centroides como ★; el panel derecho traduce esos centroides a términos. El valor físico que respalda cada término está en el CSV: `C1` tiene `N=Alto (108 kg/ha)`, `P=Bajo (31)`, `K=Bajo (30)`, `Temperatura=Medio (25)`, `Humedad=Medio (66)`, `pH=Medio (7)` y `Precipitación=Medio (174)`. Esa fila genera la regla `R1`.
 
 En `coffee`, `C1` y `C4` producen la misma regla, y `C2` y `C5` también; solo `C3` cambia `N` a `Medio`. Por eso `coffee` tiene 3 reglas únicas de 5.
 
@@ -213,8 +215,8 @@ Cada fila de `antecedentes` tiene 7 índices de término (0 a 4). Cada posición
 
 | Archivo | Contenido |
 |---|---|
-| `figures/avance2/avance2_fis_kmeans_<cultivo>.png` | Tabla 5×7 de términos por centroide (22 archivos, uno por cultivo) |
-| `figures/avance2/avance2_fis_kmeans_all_crops.png` | Vista general: los 22 cultivos en una sola imagen |
+| `figures/avance2/avance2_fis_kmeans_<cultivo>.png` | Dispersión PCA de K-Means (parcelas + centroides) y tabla 5×7 de términos (22 archivos, uno por cultivo) |
+| `figures/avance2/avance2_fis_kmeans_all_crops.png` | Vista general: proyección K-Means de los 22 cultivos en una sola imagen |
 | `figures/avance2/avance2_fis_rule_base.png` | Base completa de 110 reglas del Sistema B |
 | `figures/avance2/avance2_fis_rule_terms.png` | Frecuencia de términos por variable |
 | `results/avance2_fis_centroids_B.csv` | 110 centroides con valores físicos, términos y regla completa |

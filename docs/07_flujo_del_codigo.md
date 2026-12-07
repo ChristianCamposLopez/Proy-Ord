@@ -93,7 +93,7 @@ Los datos viajan desde el archivo original hasta los resultados finales siguiend
    - Construye sistemas A (66 reglas), B (110 reglas), C (154 reglas) con K-Means por cultivo sobre Train.
    - Evalúa en Test sin entrenamiento.
    - Genera `results/fis_metrics.json`, `figures/avance1/fis_cm_sys_{A,B,C}.png`.
-   - En la libreta, la sección 3.0 genera una figura por cultivo para los 22 cultivos (`avance2_fis_kmeans_<cultivo>.png`) y una vista general (`avance2_fis_kmeans_all_crops.png`), además de `avance2_fis_rule_base.png` y `avance2_fis_rule_terms.png`, y exporta `results/avance2_fis_centroids_B.csv` con los 110 centroides y sus reglas.
+   - En la libreta, la sección 3.0 genera una figura por cultivo para los 22 cultivos (`avance2_fis_kmeans_<cultivo>.png`) y una vista general (`avance2_fis_kmeans_all_crops.png`); cada figura individual combina la dispersión PCA de K-Means con la tabla de términos. Además genera `avance2_fis_rule_base.png` y `avance2_fis_rule_terms.png`, y exporta `results/avance2_fis_centroids_B.csv` con los 110 centroides y sus reglas.
 2. Ejecutar `src/anfis_pytorch.py`:
    - Entrena ANFIS 30 épocas con Adam lr=0.01.
    - Evalúa en Test. Mejor resultado: Sistema B con F1 0.9840, 110 reglas, 19,430 parámetros.
@@ -223,8 +223,8 @@ mlp_standalone.py ────────────────────�
 | `avance2_ann_optimizada_cm.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test de la MLP Optimizada |
 | `avance2_fis_mfs_sys_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | Funciones de membresía iniciales FIS Puro |
 | `avance2_fis_cm_sys_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test FIS Puro |
-| `avance2_fis_kmeans_<cultivo>.png` | `02_avance2_mlp_fis_anfis.ipynb` | Tabla 5×7 de términos por centroide (22 archivos, uno por cultivo) |
-| `avance2_fis_kmeans_all_crops.png` | `02_avance2_mlp_fis_anfis.ipynb` | Vista general con los 22 cultivos en una sola imagen |
+| `avance2_fis_kmeans_<cultivo>.png` | `02_avance2_mlp_fis_anfis.ipynb` | Dispersión PCA de K-Means (parcelas + centroides ★) y tabla 5×7 de términos (22 archivos, uno por cultivo) |
+| `avance2_fis_kmeans_all_crops.png` | `02_avance2_mlp_fis_anfis.ipynb` | Vista general: proyección K-Means de los 22 cultivos en una sola imagen |
 | `avance2_fis_rule_base.png` | `02_avance2_mlp_fis_anfis.ipynb` | Base completa de 110 reglas del Sistema B |
 | `avance2_fis_rule_terms.png` | `02_avance2_mlp_fis_anfis.ipynb` | Frecuencia de términos lingüísticos por variable |
 | `avance2_anfis_mfs_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | MFs antes y después de Adam (ANFIS) |
@@ -286,7 +286,7 @@ Genera métricas y matrices de confusión para sistemas A, B y C.
 uv run python -m src.kmeans_rules
 ```
 
-Exporta `results/avance2_fis_centroids_B.csv` y genera las 22 figuras 5×7 de los cultivos más la vista general en `figures/avance2/`.
+Exporta `results/avance2_fis_centroids_B.csv` y genera las 22 figuras de los cultivos (dispersión K-Means + tabla de términos) más la vista general en `figures/avance2/`.
 
 ### Paso 4: Ejecutar ANFIS sin GA
 

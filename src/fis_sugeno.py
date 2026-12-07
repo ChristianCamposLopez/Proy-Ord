@@ -53,6 +53,23 @@ def build_uniform_mfs(num_terms: int) -> Tuple[np.ndarray, np.ndarray]:
     return centers, sigmas
 
 
+def fit_crop_kmeans(
+    X_crop: np.ndarray,
+    num_terms: int,
+    seed: int,
+) -> Tuple[KMeans, np.ndarray]:
+    """Fit K-Means on one crop in the normalized universe.
+
+    Returns the fitted model and the normalized matrix so callers can recover
+    cluster assignments and draw the K-Means scatter without refitting.
+    """
+    u_min, u_max = get_universe_bounds()
+    widths = u_max - u_min
+    X_norm = (X_crop - u_min) / widths
+    km = KMeans(n_clusters=num_terms, n_init=10, random_state=seed).fit(X_norm)
+    return km, X_norm
+
+
 def cluster_crop_centroids(
     X_crop: np.ndarray,
     num_terms: int,
@@ -62,15 +79,12 @@ def cluster_crop_centroids(
 
     Distances are computed in the normalized universe [0, 1] so all 7 features
     contribute equally; the prototypes are mapped back to physical units. This
-    is the single place where the clustering lives: both the rule generation
-    and the explanatory figures call it.
+    is the single entry point for the rule generation; the explanatory figures
+    call ``fit_crop_kmeans`` when they also need the cluster assignments.
     """
+    km, _ = fit_crop_kmeans(X_crop, num_terms, seed)
     u_min, u_max = get_universe_bounds()
-    widths = u_max - u_min
-    km = KMeans(n_clusters=num_terms, n_init=10, random_state=seed).fit(
-        (X_crop - u_min) / widths
-    )
-    return u_min + km.cluster_centers_.astype(np.float32) * widths
+    return u_min + km.cluster_centers_.astype(np.float32) * (u_max - u_min)
 
 
 def generate_rules_by_clustering(

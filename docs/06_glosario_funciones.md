@@ -572,7 +572,7 @@ Reglas activas sobrevivientes: 43 / 110
 
 Archivo: `src/kmeans_rules.py`
 
-Módulo nuevo que hace visible el origen de las reglas: para los **22 cultivos** exporta los centroides con sus términos lingüísticos y genera una figura 5×7 por cultivo más una vista general.
+Módulo nuevo que hace visible el origen de las reglas: para los **22 cultivos** exporta los centroides con sus términos lingüísticos y genera una figura por cultivo (dispersión K-Means + tabla 5×7) más una vista general.
 
 ### Función `extract_crop_centroids(X_train_raw, y_train, label_encoder, num_terms, mf_centers, term_labels, feature_cols=FEATURE_COLS, feature_labels=None, seed=SEED)`
 
@@ -592,19 +592,26 @@ Módulo nuevo que hace visible el origen de las reglas: para los **22 cultivos**
 **Salida:** `DataFrame` con `cultivo`, `grupo`, los 7 valores físicos, los 7 `termino_*` y `regla`.
 **Por qué existe:** Deja trazable, fila por fila, de qué parcela típica sale cada regla.
 
-### Función `plot_crop_terms_table(df_crop, crop, feature_labels, term_labels, output_path, feature_cols=FEATURE_COLS, system_name="B", csv_name="avance2_fis_centroids_B.csv")`
+### Función `plot_crop_kmeans_figure(df_crop, crop, X_crop_raw, feature_labels, term_labels, output_path, num_terms, seed=SEED, feature_cols=FEATURE_COLS, system_name="B", csv_name="avance2_fis_centroids_B.csv")`
 
-**Qué hace:** Guarda la tabla 5×7 de términos de un cultivo (una fila por centroide).
+**Qué hace:** Guarda la figura de un cultivo con dos paneles: a la izquierda la dispersión PCA de sus parcelas de Train coloreadas por clúster y los centroides marcados con ★; a la derecha la tabla 5×7 de términos.
 
 **Salida:** Ruta del PNG `figures/avance2/avance2_fis_kmeans_<cultivo>.png`.
-**Por qué existe:** Permite leer las reglas de un cultivo sin abrir el CSV.
+**Por qué existe:** Muestra de dónde salen las reglas: el agrupamiento real y su traducción lingüística en una sola imagen.
 
-### Función `plot_all_crops_overview(df, feature_labels, term_labels, output_path, feature_cols=FEATURE_COLS, system_name="B", ncols=5)`
+### Función `plot_crop_terms_table(df_crop, crop, feature_labels, term_labels, output_path, feature_cols=FEATURE_COLS, system_name="B", csv_name="avance2_fis_centroids_B.csv")`
 
-**Qué hace:** Guarda una vista general con los 22 cultivos en una rejilla de paneles coloreados por término lingüístico.
+**Qué hace:** Guarda solo la tabla 5×7 de términos de un cultivo (una fila por centroide), sin dispersión.
+
+**Salida:** Ruta del PNG indicada en `output_path`.
+**Por qué existe:** Variante ligera para imprimir las reglas de un cultivo sin el panel de K-Means.
+
+### Función `plot_all_crops_overview(df, X_train_raw, y_train, label_encoder, term_labels, output_path, num_terms, seed=SEED, system_name="B", ncols=5)`
+
+**Qué hace:** Guarda una vista general con la proyección K-Means de los 22 cultivos en una rejilla; cada panel muestra las parcelas coloreadas por clúster y sus centroides como ★.
 
 **Salida:** Ruta del PNG `figures/avance2/avance2_fis_kmeans_all_crops.png`.
-**Por qué existe:** Compara los 22 cultivos de un golpe y detecta patrones entre ellos.
+**Por qué existe:** Es la única figura de K-Means que se muestra inline en el cuaderno; permite comparar los 22 agrupamientos de un golpe.
 
 ### Función `generate_kmeans_rule_artifacts(...)`
 

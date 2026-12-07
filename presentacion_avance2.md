@@ -175,8 +175,8 @@ Todas se entrenaron 30 épocas con `ReduceLROnPlateau` sobre `val_loss`. La sele
 - `results/avance2_anfis_metrics.csv` — métricas ANFIS sin GA
 - `figures/avance2/avance2_fis_mfs_sys_B.png` — MFs del Sistema B (7 variables)
 - `figures/avance2/avance2_fis_mfs_sys_{A,B,C}.png` — MFs iniciales
-- `figures/avance2/avance2_fis_kmeans_<cultivo>.png` — tabla 5×7 de términos por centroide (22 archivos, uno por cultivo)
-- `figures/avance2/avance2_fis_kmeans_all_crops.png` — vista general con los 22 cultivos
+- `figures/avance2/avance2_fis_kmeans_<cultivo>.png` — dispersión PCA de K-Means (parcelas + centroides ★) y tabla 5×7 de términos (22 archivos, uno por cultivo)
+- `figures/avance2/avance2_fis_kmeans_all_crops.png` — vista general: proyección K-Means de los 22 cultivos
 - `figures/avance2/avance2_fis_rule_base.png` — base completa de 110 reglas del Sistema B
 - `figures/avance2/avance2_fis_rule_terms.png` — frecuencia de términos por variable
 - `figures/avance2/avance2_anfis_mfs_{A,B,C}.png` — campanas antes y después de Adam

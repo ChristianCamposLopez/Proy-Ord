@@ -65,7 +65,7 @@
 | :--- | :--- | :--- |
 | Importancia de variables | [x] | SHAP `DeepExplainer` MLP; `results/avance2_mlp_shap_importance.csv` + `avance2_mlp_shap.png` |
 | Reglas difusas | [x] | `results/avance2_extracted_rules_B.txt` (reglas activas por cultivo) |
-| Visualizaciones | [x] | 52 figuras `avance2_*.png` (MFs, K-Means de los 22 cultivos + vista general, curvas, CM, convergencia, comparativa, comparativa vs base, costo computacional) |
+| Visualizaciones | [x] | 52 figuras `avance2_*.png` (MFs, K-Means de los 22 cultivos con dispersión + tabla y vista general, curvas, CM, convergencia, comparativa, comparativa vs base, costo computacional) |
 | Métodos de explicación seleccionados | [x] | Párrafo 6.1: SHAP post-hoc para ANN vs. reglas/MFs intrínsecas para FIS/ANFIS |
 
 ### Entregable 5 — Resultados preliminares
@@ -98,7 +98,7 @@
 ## 5. Figuras Generadas en `figures/avance2/` (prefijo `avance2_*`, 52 en total)
 
 - **Redes neuronales (9):** `avance2_mlp_cm.png`, `avance2_mlp_curvas.png`, `avance2_mlp_learning_curves.png`, `avance2_mlp_shap.png`, `avance2_ann_best_learning_curves.png`, `avance2_ann_tuning.png`, `avance2_ann_optimizada_cm.png`, `avance2_ann_accuracy_vs_params.png`, `avance2_ann_vs_base.png`.
-- **Difuso y ANFIS (38):** `avance2_fis_mfs_sys_{A,B,C}.png`, `avance2_fis_cm_sys_{A,B,C}.png`, `avance2_fis_kmeans_<cultivo>.png` (22 archivos), `avance2_fis_kmeans_all_crops.png`, `avance2_fis_rule_base.png`, `avance2_fis_rule_terms.png`, `avance2_anfis_mfs_{A,B,C}.png`, `avance2_anfis_cm_sys_{A,B,C}.png`, `avance2_anfis_learning_curves.png`.
+- **Difuso y ANFIS (38):** `avance2_fis_mfs_sys_{A,B,C}.png`, `avance2_fis_cm_sys_{A,B,C}.png`, `avance2_fis_kmeans_<cultivo>.png` (22 archivos con dispersión K-Means + tabla), `avance2_fis_kmeans_all_crops.png`, `avance2_fis_rule_base.png`, `avance2_fis_rule_terms.png`, `avance2_anfis_mfs_{A,B,C}.png`, `avance2_anfis_cm_sys_{A,B,C}.png`, `avance2_anfis_learning_curves.png`.
 - **Genético y comparativa (4):** `avance2_ga_convergence.png`, `avance2_ga_mfs.png`, `avance2_pareto_reglas_f1.png`, `avance2_comparativa_consolidada.png`.
 - **Auditoría (1):** `avance2_auditoria.png`.
 
