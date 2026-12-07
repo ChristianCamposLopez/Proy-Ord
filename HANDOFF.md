@@ -107,12 +107,14 @@
 - Especificación base (NO modificar): `CONTEXT.md`
 - Decisión `scikit-fuzzy` vs. PyTorch/NumPy: `docs/12_decision_skfuzzy_vs_pytorch.md`
 - Guías técnicas y pedagógicas: `docs/01_*.md` a `docs/12_*.md` (índice en `README.md`)
-- Ejecución: `uv run jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 02_avance2_mlp_fis_anfis.ipynb`
+- Ejecución: `uv run jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 02_avance2_mlp_fis_anfis.ipynb` y `... 03_entrega_final_kfold_multiseed.ipynb`
 
-## 7. Siguiente Acción Exacta (Bloque 4)
+## 7. Acción pendiente (opcional): corrida oficial `full`
 
-1. Ejecutar manualmente las corridas completas de **5 semillas (`10 20 30 40 50`)** en `A, B, C` y el **barrido de pesos de Pareto** (`docs/07_flujo_del_codigo.md`).
-2. Regenerar el frente de Pareto (`uv run python -m src.explainability`), consolidar tablas $\mu \pm \sigma$ en `results/` y construir el `.ipynb` final ejecutable.
+El pipeline y el cuaderno ya están cerrados con el modo `standard`. Para la corrida oficial de la especificación:
+
+1. Ejecutar `uv run python run_final_experiments.py --mode full --tag full` (5 semillas, `pop=30`, `gen=50`). El checkpoint reanuda si se interrumpe.
+2. Para incrustar esa corrida en el cuaderno, cambiar `tag="final_standard"` por `tag="full"` en la celda del pipeline y volver a ejecutar `03_entrega_final_kfold_multiseed.ipynb`.
 
 ---
 
@@ -172,7 +174,7 @@ uv run jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor
 | GA+ANFIS (B) | 44.2 ± 4.6 | 0.9625 ± 0.0078 | 7,849 ± 813 |
 | GA+ANFIS (C) | 71.4 ± 9.2 | 0.9506 ± 0.0139 | 12,664 ± 1,615 |
 
-**Cobertura (caso real del Avance 2):** 43/110 reglas activas con `uncovered = 3` (`rice`, `jute`, `pomegranate`). Tras reparar: `uncovered = 0`, Macro F1 0.9720 → 0.9771, `rice` 0.8000 → 0.9744 y `jute` 0.7097 → 0.9756. Se reactivan las reglas 41, 97 y 104.
+**Cobertura (qué significa).** Cada cultivo tiene sus propias reglas. El GA puede apagar reglas, pero si apaga todas las de un cultivo, ese cultivo se queda sin ninguna regla que lo explique: está *sin cobertura*. En el Avance 2 quedaron 43/110 reglas activas y 3 cultivos sin ninguna: `rice`, `jute` y `pomegranate`. Tras reparar: `uncovered = 0`, Macro F1 0.9720 → 0.9771, `rice` 0.8000 → 0.9744 y `jute` 0.7097 → 0.9756. `pomegranate` ya acertaba por reglas de otros cultivos, así que su F1 no cambia; se reactivan las reglas 41, 97 y 104.
 
 **Pareto:** los 12 puntos (3 sistemas × 4 pesos) mantienen `uncovered = 0`; el peso por defecto `0.75/0.15/0.10` es no dominado en A y B.
 

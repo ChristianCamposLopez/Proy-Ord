@@ -7,7 +7,7 @@ Sistema híbrido de **Computación Flexible** que integra **Redes Neuronales**, 
 ## Estructura del Repositorio
 
 - `src/`: Implementación modular en PyTorch (CPU) y PyGAD:
-  - `data_loader.py` — Partición estratificada `60/20/20` (`Train` 1,320 / `Val` 440 / `Test` 440), universos $U$ y escalado exclusivo para MLP.
+  - `data_loader.py` — Partición estratificada `60/20/20` (`Train` 1,320 / `Val` 440 / `Test` 440), K-Fold estratificado (`FoldSplit`), universos $U$ y escalado exclusivo para MLP.
   - `mlp_standalone.py` — Red neuronal `CropMLP` + explicabilidad *post-hoc* con `SHAP`.
   - `fis_sugeno.py` — Sistemas difusos puros A (`66`), B (`110`) y C (`154` reglas) por clustering por clase.
   - `kmeans_rules.py` — K-Means por cultivo: exporta los 110 centroides y genera las figuras de los 22 cultivos (dispersión + tabla 5×7) más dos vistas generales: la proyección K-Means y la matriz de reglas.
@@ -16,7 +16,7 @@ Sistema híbrido de **Computación Flexible** que integra **Redes Neuronales**, 
   - `explainability.py` — Curvas de convergencia, MFs antes/después, extracción de reglas y Frente de Pareto.
   - `coverage.py` — Cobertura por cultivo: reglas activas por clase, clases sin cubrir y reparación con prioridad de clúster.
   - `final_experiments.py` — K-Fold estratificado, GA sobre ANN/FIS/ANFIS A/B/C, barrido Pareto y tests de Wilcoxon/Friedman.
-  - `final_figures.py` — Las cuatro figuras de la entrega final (boxplot, Pareto, cobertura y convergencia).
+  - `final_figures.py` — Las cuatro figuras de la entrega final en lenguaje llano: precisión por modelo, coste de simplificar, mapa de cobertura por cultivo y convergencia del GA.
   - `run_final_experiments.py` — Orquestador CLI con modos `fast`, `standard` y `full`, checkpoints reanudables y tablas `final_*`.
 - `docs/`: Documentación pedagógica y técnica (ver índice abajo).
 - `data/`: Dataset original (`Crop_recommendation.csv`) y particiones fijas (`train.csv`, `val.csv`, `test.csv`).
@@ -28,6 +28,8 @@ Sistema híbrido de **Computación Flexible** que integra **Redes Neuronales**, 
 ---
 
 ## Comparativa de Métricas Obtenidas (`Test`)
+
+> Esta tabla usa el protocolo anterior de una sola partición 60/20/20. La sección del Bloque 4 repite la comparación con K-Fold de 5 folds; por eso los valores cambian ligeramente. Son protocolos distintos, no correcciones.
 
 | Modelo | Granularidad | Reglas Activas | Accuracy Test | Macro F1 Test | Parámetros (TP) | Inferencia (ms/muestra) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -42,11 +44,24 @@ Sistema híbrido de **Computación Flexible** que integra **Redes Neuronales**, 
 | ANFIS sin GA (C) | 7 términos | 154 | 0.9682 | 0.9682 | 27,202 | 0.002062 |
 | ANFIS + PyGAD (B, libreta Avance 2) | 5 términos | **43 / 110 (-60.9%)** | 0.9705 | 0.9703 | 7,638 | 0.00133 |
 | ANFIS + PyGAD (B, `--quick`) | 5 términos | **45 / 110 (-59.1%)** | 0.9614 | 0.9615 | 7,990 | 0.000794 |
-| ANFIS + PyGAD (B, `--quick`) | 5 términos | **45 / 110 (-59.1%)** | 0.9614 | 0.9615 | 7,990 | 0.000794 |
 
 ### Resultados del Bloque 4 (K-Fold estratificado, 5 folds, semilla 10)
 
 Media ± desviación sobre los 5 folds. El Test de cada fold se evaluó una sola vez, después de elegir el modelo en Validation.
+
+#### ¿Qué significa "cobertura por cultivo"?
+
+Cada cultivo tiene sus propias reglas difusas. El GA puede apagar reglas para simplificar el modelo, pero si apaga **todas** las de un cultivo, ese cultivo se queda sin ninguna regla que lo explique: decimos que está *sin cobertura*.
+
+En el Avance 2, el mejor cromosoma conservó 43 de 110 reglas y dejó `rice`, `jute` y `pomegranate` con cero reglas. La reparación reactiva una regla por cultivo vacío:
+
+| Cultivo | Reglas antes | Reglas después | F1 antes | F1 después |
+| :--- | :---: | :---: | :---: | :---: |
+| `rice` (arroz) | 0 | 1 | 0.8000 | **0.9744** |
+| `jute` (yute) | 0 | 1 | 0.7097 | **0.9756** |
+| `pomegranate` (granada) | 0 | 1 | 1.0000 | 1.0000 |
+
+`pomegranate` ya acertaba gracias a reglas de otros cultivos, así que su F1 no cambia; la mejora visible está en `rice` y `jute`. El Macro F1 global sube de 0.9720 a 0.9771 y `uncovered_classes` pasa de 3 a 0.
 
 | Modelo | Granularidad | Reglas activas | Accuracy Test | Macro F1 Test | Parámetros | Inferencia (ms/muestra) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |

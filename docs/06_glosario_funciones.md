@@ -764,12 +764,12 @@ Como no tiene parámetros entrenados por gradiente, se reportan parámetros estr
 
 Archivo: `src/final_figures.py`
 
-- `plot_kfold_boxplot(runs_df, output_path)` — caja + puntos de Macro F1 por familia.
-- `plot_pareto_abc(pareto_df, dt_leaves, dt_f1, output_path)` — reglas activas vs F1 de Validation, frente no dominado y cota del árbol.
-- `plot_class_coverage(ablation, class_names, output_path)` — barras antes/después por cultivo y F1 de `rice`/`jute`.
+- `plot_kfold_boxplot(runs_df, output_path)` — media ± desviación de Macro F1 por familia, ordenada de peor a mejor.
+- `plot_pareto_abc(pareto_df, dt_leaves, dt_f1, output_path)` — reglas activas vs F1 de Validation, con el árbol como referencia.
+- `plot_class_coverage(ablation, class_names, output_path)` — mapa de cobertura: una fila por cultivo y un cuadrado por regla, antes y después de reparar; a la derecha, el F1 de los cultivos afectados.
 - `plot_convergence_multiseed(histories, output_path)` — media ± 1 desviación de la mejor aptitud por generación.
 
-Todas usan fondo blanco, cuadrícula tenue y la paleta Gruvbox del resto del proyecto.
+Las cuatro figuras usan títulos en lenguaje llano (por ejemplo, «¿Cuánta precisión cuesta simplificar?») y la paleta Gruvbox sobre fondo blanco.
 
 ---
 

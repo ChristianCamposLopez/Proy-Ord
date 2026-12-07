@@ -370,6 +370,16 @@ estratificado externo de 5 folds. En cada fold, el 80 % de desarrollo se parte
 otra vez 75/25, de modo que el modelo ve `1,320` parcelas de Train interno,
 `440` de Validation y `440` de Test que no toca hasta el final.
 
+### 8.0 Qué es la cobertura por cultivo
+
+Cada cultivo aporta sus propias reglas difusas. El GA apaga reglas para reducir
+complejidad; la cobertura exige que cada uno de los 22 cultivos conserve al menos
+una regla activa. `uncovered_classes` cuenta los cultivos que se quedaron a cero.
+El fitness resta `5.0 * uncovered_classes` y `repair_full_class_coverage` reactiva
+la regla de mayor prioridad de cada cultivo vacío. Sin esa garantía el modelo puede
+seguir acertando por reglas de otros cultivos, pero deja de tener una explicación
+propia para la clase afectada.
+
 ### 8.1 Orquestador y modos
 
 | Modo | Folds | Semillas | GA+ANN (pop/gen) | GA+FIS (pop/gen) | GA+ANFIS (pop/gen) | Uso |
