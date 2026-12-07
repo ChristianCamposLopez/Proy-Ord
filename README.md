@@ -14,10 +14,16 @@ Sistema híbrido de **Computación Flexible** que integra **Redes Neuronales**, 
   - `anfis_pytorch.py` — Red neuro-difusa `ANFISNetwork` vectorizada en espacio logarítmico.
   - `ga_optimizer.py` — Optimizador evolutivo `pygad` de 3 bloques, reparación monotónica y poda de reglas.
   - `explainability.py` — Curvas de convergencia, MFs antes/después, extracción de reglas y Frente de Pareto.
+  - `coverage.py` — Cobertura por cultivo: reglas activas por clase, clases sin cubrir y reparación con prioridad de clúster.
+  - `final_experiments.py` — K-Fold estratificado, GA sobre ANN/FIS/ANFIS A/B/C, barrido Pareto y tests de Wilcoxon/Friedman.
+  - `final_figures.py` — Las cuatro figuras de la entrega final (boxplot, Pareto, cobertura y convergencia).
+  - `run_final_experiments.py` — Orquestador CLI con modos `fast`, `standard` y `full`, checkpoints reanudables y tablas `final_*`.
 - `docs/`: Documentación pedagógica y técnica (ver índice abajo).
 - `data/`: Dataset original (`Crop_recommendation.csv`) y particiones fijas (`train.csv`, `val.csv`, `test.csv`).
 - `results/` y `figures/`: Métricas (`.csv`, `.json`), reglas extraídas (`.txt`), SHAP, matrices de confusión y gráficas. Las figuras se separan por entrega: `figures/avance1/` y `figures/avance2/`.
 - `01_entrega1_EDA_modelos_base.ipynb`: Libreta completada de la Fase 1 (EDA, universos $U$ y baselines).
+- `02_avance2_mlp_fis_anfis.ipynb`: Libreta autocontenida del Avance 2 (MLP, FIS, ANFIS y PyGAD).
+- `03_entrega_final_kfold_multiseed.ipynb`: Libreta de la entrega final (K-Fold, multi-semilla, Pareto y tests estadísticos). Importa los módulos de `src/`.
 
 ---
 
@@ -36,7 +42,30 @@ Sistema híbrido de **Computación Flexible** que integra **Redes Neuronales**, 
 | ANFIS sin GA (C) | 7 términos | 154 | 0.9682 | 0.9682 | 27,202 | 0.002062 |
 | ANFIS + PyGAD (B, libreta Avance 2) | 5 términos | **43 / 110 (-60.9%)** | 0.9705 | 0.9703 | 7,638 | 0.00133 |
 | ANFIS + PyGAD (B, `--quick`) | 5 términos | **45 / 110 (-59.1%)** | 0.9614 | 0.9615 | 7,990 | 0.000794 |
-| ANFIS + PyGAD (A/B/C, 5 seeds) | 3 / 5 / 7 | Pendiente (Bloque 4) | Pendiente | Pendiente | Pendiente | Pendiente |
+| ANFIS + PyGAD (B, `--quick`) | 5 términos | **45 / 110 (-59.1%)** | 0.9614 | 0.9615 | 7,990 | 0.000794 |
+
+### Resultados del Bloque 4 (K-Fold estratificado, 5 folds, semilla 10)
+
+Media ± desviación sobre los 5 folds. El Test de cada fold se evaluó una sola vez, después de elegir el modelo en Validation.
+
+| Modelo | Granularidad | Reglas activas | Accuracy Test | Macro F1 Test | Parámetros | Inferencia (ms/muestra) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Árbol de Decisión | N/A | 34 hojas | 0.9813 ± 0.0049 | **0.9812 ± 0.0049** | 34 | 0.0003 |
+| MLP Base | N/A | N/A | 0.9546 ± 0.0109 | 0.9542 ± 0.0110 | 3,318 | 0.0004 |
+| GA+ANN | N/A | N/A | 0.9809 ± 0.0040 | 0.9809 ± 0.0040 | 4,867 ± 2,138 | 0.0006 |
+| FIS Puro (A) | 3 términos | 66 | 0.6964 ± 0.0108 | 0.6635 ± 0.0116 | 1,494 estructurales | 0.0030 |
+| FIS Puro (B) | 5 términos | 110 | 0.9341 ± 0.0048 | 0.9331 ± 0.0050 | 2,490 estructurales | 0.0044 |
+| FIS Puro (C) | 7 términos | 154 | 0.9445 ± 0.0060 | 0.9442 ± 0.0061 | 3,486 estructurales | 0.0066 |
+| ANFIS sin GA (B) | 5 términos | 110 | 0.9641 ± 0.0104 | 0.9638 ± 0.0106 | 19,430 | 0.0015 |
+| ANFIS sin GA (C) | 7 términos | 154 | 0.9705 ± 0.0032 | 0.9703 ± 0.0035 | 27,202 | 0.0017 |
+| GA+FIS (A) | 3 términos | 33.0 ± 1.5 | 0.6114 ± 0.0182 | 0.5700 ± 0.0235 | 768 ± 34 | 0.0013 |
+| GA+FIS (B) | 5 términos | 69.0 ± 8.2 | 0.8418 ± 0.0159 | 0.8368 ± 0.0165 | 1,588 ± 180 | 0.0029 |
+| GA+FIS (C) | 7 términos | 71.2 ± 18.3 | 0.8682 ± 0.0357 | 0.8634 ± 0.0381 | 1,664 ± 402 | 0.0032 |
+| GA+ANFIS (A) | 3 términos | 28.8 ± 2.3 | 0.9659 ± 0.0078 | 0.9655 ± 0.0080 | 5,111 ± 407 | 0.0008 |
+| GA+ANFIS (B) | 5 términos | 44.2 ± 4.6 | 0.9627 ± 0.0081 | 0.9625 ± 0.0078 | 7,849 ± 813 | 0.0010 |
+| GA+ANFIS (C) | 7 términos | 71.4 ± 9.2 | 0.9509 ± 0.0135 | 0.9506 ± 0.0139 | 12,664 ± 1,615 | 0.0012 |
+
+> El presupuesto oficial (`--mode full`: 5 semillas, `pop=30`, `gen=50`) está implementado y disponible; la tabla corresponde al modo `standard` (5 folds, 1 semilla, `pop/gen=15`) que ejecuta el cuaderno `03` para ser reproducible en un portátil. Los tests de Wilcoxon con 5 pares no alcanzan significancia (p = 0.0625); Friedman sí detecta diferencias globales (p = 0.000383).
 
 ---
 
@@ -95,20 +124,36 @@ uv run python -m src.explainability
 # Genera: figures/avance1/pareto_front.png
 ```
 
-### Modo completo (para Bloque 4 / entrega final)
+### Bloque 4 — Entrega final (K-Fold, multi-semilla y Pareto)
 
-Para ejecutar las 5 semillas (`10 20 30 40 50`) en los 3 sistemas (A, B, C) con barrido de pesos de Pareto:
+El bloque 4 se ejecuta con un único orquestador que guarda checkpoints y produce las tablas y figuras finales:
 
 ```bash
-uv run python -m src.ga_optimizer \
-  --systems A B C \
-  --seeds 10 20 30 40 50 \
-  --pop 30 \
-  --gen 50 \
-  --pareto-weights 0.75,0.15,0.10
+# Validación rápida (2 folds, 1 semilla, presupuesto mínimo)
+uv run python run_final_experiments.py --mode fast --folds 2 --tag smoke
+
+# Presupuesto del cuaderno reproducible (5 folds, 1 semilla, pop/gen 15)
+uv run python run_final_experiments.py --mode standard --tag final_standard
+
+# Presupuesto oficial del plan (5 folds, 5 semillas, pop=30, gen=50)
+uv run python run_final_experiments.py --mode full --tag full
 ```
 
-Esto genera archivos `ga_results_*.json`, `ga_results_*.csv`, `ga_summary_*.json` en `results/` y las gráficas correspondientes en `figures/avance1/`.
+Cada modelo se guarda en `results/final_runs_<tag>.json`; si el proceso se interrumpe, el mismo comando reanuda desde el último modelo completado (`--force` reinicia desde cero).
+
+Salidas principales:
+
+- `results/final_kfold_results_by_fold.csv` — métricas por fold y semilla.
+- `results/final_summary_mean_std.csv` — resumen $\mu \pm \sigma$.
+- `results/final_class_coverage_report.csv` — reglas activas y F1 por cultivo.
+- `results/final_pareto_front.csv` — barrido de pesos y puntos no dominados.
+- `results/final_statistical_tests.csv` — Wilcoxon pareado y Friedman global.
+- `figures/final/final_kfold_boxplot_f1.png`
+- `figures/final/final_pareto_front_ABC.png`
+- `figures/final/final_class_coverage_rice_jute.png`
+- `figures/final/final_ga_convergence_multiseed.png`
+
+El modo heredado `uv run python -m src.ga_optimizer --systems A B C --seeds 10 20 30 40 50 --pop 30 --gen 50` sigue disponible para reproducir la corrida del Avance 2.
 
 ### Requisitos del Avance 2 (según requerimientos.md)
 
@@ -118,6 +163,15 @@ Esto genera archivos `ga_results_*.json`, `ga_results_*.csv`, `ga_summary_*.json
 - [x] Interpretabilidad preliminar: reglas difusas extraídas, gráficas de MFs antes/después, SHAP del MLP.
 - [x] Resultados preliminares comparativos: métricas en Test para modelo base, MLP, FIS, ANFIS sin GA, ANFIS + PyGAD (modo rápido).
 - [ ] Evidencia Fase 2: código funcional, experimentos, gráficas de entrenamiento, evolución del fitness, evidencia de interpretabilidad (pendiente corridas completas de 5 semillas).
+
+### Requisitos del Bloque 4 (entrega final)
+
+- [x] Cobertura por cultivo: penalización `-5.0 * uncovered_classes` y reparación con `enforce_full_class_coverage=True` (`uncovered` 3 → 0; `rice` F1 0.8000 → 0.9744, `jute` 0.7097 → 0.9756).
+- [x] K-Fold estratificado 60/20/20 (1,320/440/440) con el Test de cada fold aislado.
+- [x] GA sobre ANN (8 genes), FIS puro (`14·M + R` genes) y ANFIS A/B/C (111/183/255 genes).
+- [x] Barrido Pareto con los cuatro juegos de pesos y tests de Wilcoxon/Friedman.
+- [x] Cuaderno `03_entrega_final_kfold_multiseed.ipynb` ejecutado con 0 errores y `nbformat.validate` limpio.
+- [x] Modo `full` implementado (`pop=30`, `gen=50`, semillas `10, 20, 30, 40, 50`) y reanudable por checkpoint.
 
 ---
 

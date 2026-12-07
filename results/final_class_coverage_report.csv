@@ -1,0 +1,1321 @@
+family,system,seed,fold,crop,active_rules,test_f1,uncovered
+FIS Puro,A,10,1,apple,3,1.0,0
+FIS Puro,A,10,1,banana,3,0.4255,0
+FIS Puro,A,10,1,blackgram,3,0.0741,0
+FIS Puro,A,10,1,chickpea,3,1.0,0
+FIS Puro,A,10,1,coconut,3,0.5479,0
+FIS Puro,A,10,1,coffee,3,0.9091,0
+FIS Puro,A,10,1,cotton,3,0.8421,0
+FIS Puro,A,10,1,grapes,3,1.0,0
+FIS Puro,A,10,1,jute,3,0.5,0
+FIS Puro,A,10,1,kidneybeans,3,0.9302,0
+FIS Puro,A,10,1,lentil,3,0.6667,0
+FIS Puro,A,10,1,maize,3,0.5306,0
+FIS Puro,A,10,1,mango,3,1.0,0
+FIS Puro,A,10,1,mothbeans,3,0.6207,0
+FIS Puro,A,10,1,mungbean,3,0.9524,0
+FIS Puro,A,10,1,muskmelon,3,0.4324,0
+FIS Puro,A,10,1,orange,3,0.5185,0
+FIS Puro,A,10,1,papaya,3,0.5714,0
+FIS Puro,A,10,1,pigeonpeas,3,0.9189,0
+FIS Puro,A,10,1,pomegranate,3,0.0,0
+FIS Puro,A,10,1,rice,3,0.6667,0
+FIS Puro,A,10,1,watermelon,3,0.5455,0
+ANFIS sin GA,A,10,1,apple,3,1.0,0
+ANFIS sin GA,A,10,1,banana,3,0.9091,0
+ANFIS sin GA,A,10,1,blackgram,3,0.8293,0
+ANFIS sin GA,A,10,1,chickpea,3,1.0,0
+ANFIS sin GA,A,10,1,coconut,3,0.9091,0
+ANFIS sin GA,A,10,1,coffee,3,0.9189,0
+ANFIS sin GA,A,10,1,cotton,3,0.8889,0
+ANFIS sin GA,A,10,1,grapes,3,1.0,0
+ANFIS sin GA,A,10,1,jute,3,0.7619,0
+ANFIS sin GA,A,10,1,kidneybeans,3,1.0,0
+ANFIS sin GA,A,10,1,lentil,3,0.8,0
+ANFIS sin GA,A,10,1,maize,3,0.8636,0
+ANFIS sin GA,A,10,1,mango,3,1.0,0
+ANFIS sin GA,A,10,1,mothbeans,3,0.7879,0
+ANFIS sin GA,A,10,1,mungbean,3,0.9524,0
+ANFIS sin GA,A,10,1,muskmelon,3,1.0,0
+ANFIS sin GA,A,10,1,orange,3,0.8889,0
+ANFIS sin GA,A,10,1,papaya,3,0.5714,0
+ANFIS sin GA,A,10,1,pigeonpeas,3,1.0,0
+ANFIS sin GA,A,10,1,pomegranate,3,1.0,0
+ANFIS sin GA,A,10,1,rice,3,0.75,0
+ANFIS sin GA,A,10,1,watermelon,3,1.0,0
+FIS Puro,B,10,1,apple,5,1.0,0
+FIS Puro,B,10,1,banana,5,0.9756,0
+FIS Puro,B,10,1,blackgram,5,0.8333,0
+FIS Puro,B,10,1,chickpea,5,1.0,0
+FIS Puro,B,10,1,coconut,5,1.0,0
+FIS Puro,B,10,1,coffee,5,0.9744,0
+FIS Puro,B,10,1,cotton,5,0.9756,0
+FIS Puro,B,10,1,grapes,5,1.0,0
+FIS Puro,B,10,1,jute,5,0.8511,0
+FIS Puro,B,10,1,kidneybeans,5,0.9756,0
+FIS Puro,B,10,1,lentil,5,0.95,0
+FIS Puro,B,10,1,maize,5,0.9474,0
+FIS Puro,B,10,1,mango,5,0.9302,0
+FIS Puro,B,10,1,mothbeans,5,0.9189,0
+FIS Puro,B,10,1,mungbean,5,0.9756,0
+FIS Puro,B,10,1,muskmelon,5,0.9302,0
+FIS Puro,B,10,1,orange,5,0.9524,0
+FIS Puro,B,10,1,papaya,5,0.9189,0
+FIS Puro,B,10,1,pigeonpeas,5,0.7097,0
+FIS Puro,B,10,1,pomegranate,5,0.9474,0
+FIS Puro,B,10,1,rice,5,0.8333,0
+FIS Puro,B,10,1,watermelon,5,0.9189,0
+ANFIS sin GA,B,10,1,apple,5,0.9474,0
+ANFIS sin GA,B,10,1,banana,5,1.0,0
+ANFIS sin GA,B,10,1,blackgram,5,0.9048,0
+ANFIS sin GA,B,10,1,chickpea,5,1.0,0
+ANFIS sin GA,B,10,1,coconut,5,1.0,0
+ANFIS sin GA,B,10,1,coffee,5,1.0,0
+ANFIS sin GA,B,10,1,cotton,5,1.0,0
+ANFIS sin GA,B,10,1,grapes,5,0.9524,0
+ANFIS sin GA,B,10,1,jute,5,0.9091,0
+ANFIS sin GA,B,10,1,kidneybeans,5,1.0,0
+ANFIS sin GA,B,10,1,lentil,5,0.9524,0
+ANFIS sin GA,B,10,1,maize,5,1.0,0
+ANFIS sin GA,B,10,1,mango,5,0.9756,0
+ANFIS sin GA,B,10,1,mothbeans,5,0.8649,0
+ANFIS sin GA,B,10,1,mungbean,5,1.0,0
+ANFIS sin GA,B,10,1,muskmelon,5,0.9302,0
+ANFIS sin GA,B,10,1,orange,5,1.0,0
+ANFIS sin GA,B,10,1,papaya,5,1.0,0
+ANFIS sin GA,B,10,1,pigeonpeas,5,0.9474,0
+ANFIS sin GA,B,10,1,pomegranate,5,1.0,0
+ANFIS sin GA,B,10,1,rice,5,0.8889,0
+ANFIS sin GA,B,10,1,watermelon,5,0.9189,0
+FIS Puro,C,10,1,apple,7,1.0,0
+FIS Puro,C,10,1,banana,7,0.9756,0
+FIS Puro,C,10,1,blackgram,7,0.8571,0
+FIS Puro,C,10,1,chickpea,7,1.0,0
+FIS Puro,C,10,1,coconut,7,1.0,0
+FIS Puro,C,10,1,coffee,7,0.9268,0
+FIS Puro,C,10,1,cotton,7,0.9474,0
+FIS Puro,C,10,1,grapes,7,1.0,0
+FIS Puro,C,10,1,jute,7,0.8085,0
+FIS Puro,C,10,1,kidneybeans,7,0.9524,0
+FIS Puro,C,10,1,lentil,7,0.7778,0
+FIS Puro,C,10,1,maize,7,0.9231,0
+FIS Puro,C,10,1,mango,7,1.0,0
+FIS Puro,C,10,1,mothbeans,7,0.8837,0
+FIS Puro,C,10,1,mungbean,7,1.0,0
+FIS Puro,C,10,1,muskmelon,7,0.9524,0
+FIS Puro,C,10,1,orange,7,1.0,0
+FIS Puro,C,10,1,papaya,7,0.9744,0
+FIS Puro,C,10,1,pigeonpeas,7,0.9189,0
+FIS Puro,C,10,1,pomegranate,7,1.0,0
+FIS Puro,C,10,1,rice,7,0.7647,0
+FIS Puro,C,10,1,watermelon,7,0.9231,0
+ANFIS sin GA,C,10,1,apple,7,1.0,0
+ANFIS sin GA,C,10,1,banana,7,0.9524,0
+ANFIS sin GA,C,10,1,blackgram,7,1.0,0
+ANFIS sin GA,C,10,1,chickpea,7,1.0,0
+ANFIS sin GA,C,10,1,coconut,7,0.9756,0
+ANFIS sin GA,C,10,1,coffee,7,0.9524,0
+ANFIS sin GA,C,10,1,cotton,7,1.0,0
+ANFIS sin GA,C,10,1,grapes,7,1.0,0
+ANFIS sin GA,C,10,1,jute,7,0.8636,0
+ANFIS sin GA,C,10,1,kidneybeans,7,0.9524,0
+ANFIS sin GA,C,10,1,lentil,7,0.9744,0
+ANFIS sin GA,C,10,1,maize,7,0.9744,0
+ANFIS sin GA,C,10,1,mango,7,1.0,0
+ANFIS sin GA,C,10,1,mothbeans,7,0.9756,0
+ANFIS sin GA,C,10,1,mungbean,7,1.0,0
+ANFIS sin GA,C,10,1,muskmelon,7,1.0,0
+ANFIS sin GA,C,10,1,orange,7,1.0,0
+ANFIS sin GA,C,10,1,papaya,7,0.9189,0
+ANFIS sin GA,C,10,1,pigeonpeas,7,0.9474,0
+ANFIS sin GA,C,10,1,pomegranate,7,1.0,0
+ANFIS sin GA,C,10,1,rice,7,0.8571,0
+ANFIS sin GA,C,10,1,watermelon,7,1.0,0
+FIS Puro,A,10,2,apple,3,1.0,0
+FIS Puro,A,10,2,banana,3,0.2963,0
+FIS Puro,A,10,2,blackgram,3,0.2857,0
+FIS Puro,A,10,2,chickpea,3,1.0,0
+FIS Puro,A,10,2,coconut,3,0.5063,0
+FIS Puro,A,10,2,coffee,3,0.9524,0
+FIS Puro,A,10,2,cotton,3,0.7895,0
+FIS Puro,A,10,2,grapes,3,1.0,0
+FIS Puro,A,10,2,jute,3,0.5938,0
+FIS Puro,A,10,2,kidneybeans,3,1.0,0
+FIS Puro,A,10,2,lentil,3,0.6071,0
+FIS Puro,A,10,2,maize,3,0.8,0
+FIS Puro,A,10,2,mango,3,0.9744,0
+FIS Puro,A,10,2,mothbeans,3,0.5,0
+FIS Puro,A,10,2,mungbean,3,0.9756,0
+FIS Puro,A,10,2,muskmelon,3,0.6667,0
+FIS Puro,A,10,2,orange,3,0.0952,0
+FIS Puro,A,10,2,papaya,3,0.7097,0
+FIS Puro,A,10,2,pigeonpeas,3,1.0,0
+FIS Puro,A,10,2,pomegranate,3,0.0,0
+FIS Puro,A,10,2,rice,3,0.6667,0
+FIS Puro,A,10,2,watermelon,3,0.4138,0
+ANFIS sin GA,A,10,2,apple,3,1.0,0
+ANFIS sin GA,A,10,2,banana,3,0.9091,0
+ANFIS sin GA,A,10,2,blackgram,3,0.8,0
+ANFIS sin GA,A,10,2,chickpea,3,1.0,0
+ANFIS sin GA,A,10,2,coconut,3,0.9524,0
+ANFIS sin GA,A,10,2,coffee,3,0.9091,0
+ANFIS sin GA,A,10,2,cotton,3,0.9189,0
+ANFIS sin GA,A,10,2,grapes,3,1.0,0
+ANFIS sin GA,A,10,2,jute,3,0.7027,0
+ANFIS sin GA,A,10,2,kidneybeans,3,1.0,0
+ANFIS sin GA,A,10,2,lentil,3,0.8261,0
+ANFIS sin GA,A,10,2,maize,3,0.8205,0
+ANFIS sin GA,A,10,2,mango,3,1.0,0
+ANFIS sin GA,A,10,2,mothbeans,3,0.8333,0
+ANFIS sin GA,A,10,2,mungbean,3,0.9756,0
+ANFIS sin GA,A,10,2,muskmelon,3,0.9302,0
+ANFIS sin GA,A,10,2,orange,3,0.8889,0
+ANFIS sin GA,A,10,2,papaya,3,0.8,0
+ANFIS sin GA,A,10,2,pigeonpeas,3,1.0,0
+ANFIS sin GA,A,10,2,pomegranate,3,0.9091,0
+ANFIS sin GA,A,10,2,rice,3,0.7727,0
+ANFIS sin GA,A,10,2,watermelon,3,0.9189,0
+FIS Puro,B,10,2,apple,5,0.9524,0
+FIS Puro,B,10,2,banana,5,1.0,0
+FIS Puro,B,10,2,blackgram,5,0.8,0
+FIS Puro,B,10,2,chickpea,5,1.0,0
+FIS Puro,B,10,2,coconut,5,1.0,0
+FIS Puro,B,10,2,coffee,5,0.9744,0
+FIS Puro,B,10,2,cotton,5,0.9756,0
+FIS Puro,B,10,2,grapes,5,0.9474,0
+FIS Puro,B,10,2,jute,5,0.8889,0
+FIS Puro,B,10,2,kidneybeans,5,0.9756,0
+FIS Puro,B,10,2,lentil,5,0.8718,0
+FIS Puro,B,10,2,maize,5,0.95,0
+FIS Puro,B,10,2,mango,5,0.9524,0
+FIS Puro,B,10,2,mothbeans,5,0.8889,0
+FIS Puro,B,10,2,mungbean,5,0.9524,0
+FIS Puro,B,10,2,muskmelon,5,1.0,0
+FIS Puro,B,10,2,orange,5,1.0,0
+FIS Puro,B,10,2,papaya,5,0.8889,0
+FIS Puro,B,10,2,pigeonpeas,5,0.6452,0
+FIS Puro,B,10,2,pomegranate,5,1.0,0
+FIS Puro,B,10,2,rice,5,0.8947,0
+FIS Puro,B,10,2,watermelon,5,1.0,0
+ANFIS sin GA,B,10,2,apple,5,1.0,0
+ANFIS sin GA,B,10,2,banana,5,1.0,0
+ANFIS sin GA,B,10,2,blackgram,5,0.8293,0
+ANFIS sin GA,B,10,2,chickpea,5,1.0,0
+ANFIS sin GA,B,10,2,coconut,5,1.0,0
+ANFIS sin GA,B,10,2,coffee,5,1.0,0
+ANFIS sin GA,B,10,2,cotton,5,0.9756,0
+ANFIS sin GA,B,10,2,grapes,5,1.0,0
+ANFIS sin GA,B,10,2,jute,5,0.9268,0
+ANFIS sin GA,B,10,2,kidneybeans,5,1.0,0
+ANFIS sin GA,B,10,2,lentil,5,0.8636,0
+ANFIS sin GA,B,10,2,maize,5,0.9744,0
+ANFIS sin GA,B,10,2,mango,5,0.9524,0
+ANFIS sin GA,B,10,2,mothbeans,5,0.8889,0
+ANFIS sin GA,B,10,2,mungbean,5,1.0,0
+ANFIS sin GA,B,10,2,muskmelon,5,0.9302,0
+ANFIS sin GA,B,10,2,orange,5,1.0,0
+ANFIS sin GA,B,10,2,papaya,5,1.0,0
+ANFIS sin GA,B,10,2,pigeonpeas,5,0.9189,0
+ANFIS sin GA,B,10,2,pomegranate,5,1.0,0
+ANFIS sin GA,B,10,2,rice,5,0.9231,0
+ANFIS sin GA,B,10,2,watermelon,5,0.9189,0
+FIS Puro,C,10,2,apple,7,0.8889,0
+FIS Puro,C,10,2,banana,7,1.0,0
+FIS Puro,C,10,2,blackgram,7,0.8333,0
+FIS Puro,C,10,2,chickpea,7,1.0,0
+FIS Puro,C,10,2,coconut,7,0.9744,0
+FIS Puro,C,10,2,coffee,7,0.9524,0
+FIS Puro,C,10,2,cotton,7,0.9744,0
+FIS Puro,C,10,2,grapes,7,0.8571,0
+FIS Puro,C,10,2,jute,7,0.9189,0
+FIS Puro,C,10,2,kidneybeans,7,1.0,0
+FIS Puro,C,10,2,lentil,7,0.8372,0
+FIS Puro,C,10,2,maize,7,0.9744,0
+FIS Puro,C,10,2,mango,7,0.9744,0
+FIS Puro,C,10,2,mothbeans,7,0.9091,0
+FIS Puro,C,10,2,mungbean,7,1.0,0
+FIS Puro,C,10,2,muskmelon,7,1.0,0
+FIS Puro,C,10,2,orange,7,0.9474,0
+FIS Puro,C,10,2,papaya,7,1.0,0
+FIS Puro,C,10,2,pigeonpeas,7,0.9474,0
+FIS Puro,C,10,2,pomegranate,7,0.9302,0
+FIS Puro,C,10,2,rice,7,0.9756,0
+FIS Puro,C,10,2,watermelon,7,0.9524,0
+ANFIS sin GA,C,10,2,apple,7,1.0,0
+ANFIS sin GA,C,10,2,banana,7,1.0,0
+ANFIS sin GA,C,10,2,blackgram,7,0.8649,0
+ANFIS sin GA,C,10,2,chickpea,7,1.0,0
+ANFIS sin GA,C,10,2,coconut,7,1.0,0
+ANFIS sin GA,C,10,2,coffee,7,0.9756,0
+ANFIS sin GA,C,10,2,cotton,7,1.0,0
+ANFIS sin GA,C,10,2,grapes,7,1.0,0
+ANFIS sin GA,C,10,2,jute,7,0.9,0
+ANFIS sin GA,C,10,2,kidneybeans,7,0.9744,0
+ANFIS sin GA,C,10,2,lentil,7,0.8837,0
+ANFIS sin GA,C,10,2,maize,7,1.0,0
+ANFIS sin GA,C,10,2,mango,7,1.0,0
+ANFIS sin GA,C,10,2,mothbeans,7,1.0,0
+ANFIS sin GA,C,10,2,mungbean,7,1.0,0
+ANFIS sin GA,C,10,2,muskmelon,7,1.0,0
+ANFIS sin GA,C,10,2,orange,7,1.0,0
+ANFIS sin GA,C,10,2,papaya,7,0.9474,0
+ANFIS sin GA,C,10,2,pigeonpeas,7,0.9756,0
+ANFIS sin GA,C,10,2,pomegranate,7,1.0,0
+ANFIS sin GA,C,10,2,rice,7,0.878,0
+ANFIS sin GA,C,10,2,watermelon,7,1.0,0
+FIS Puro,A,10,3,apple,3,1.0,0
+FIS Puro,A,10,3,banana,3,0.4,0
+FIS Puro,A,10,3,blackgram,3,0.0,0
+FIS Puro,A,10,3,chickpea,3,1.0,0
+FIS Puro,A,10,3,coconut,3,0.5333,0
+FIS Puro,A,10,3,coffee,3,0.8696,0
+FIS Puro,A,10,3,cotton,3,0.878,0
+FIS Puro,A,10,3,grapes,3,1.0,0
+FIS Puro,A,10,3,jute,3,0.459,0
+FIS Puro,A,10,3,kidneybeans,3,0.9524,0
+FIS Puro,A,10,3,lentil,3,0.6545,0
+FIS Puro,A,10,3,maize,3,0.6538,0
+FIS Puro,A,10,3,mango,3,0.9189,0
+FIS Puro,A,10,3,mothbeans,3,0.7273,0
+FIS Puro,A,10,3,mungbean,3,0.9474,0
+FIS Puro,A,10,3,muskmelon,3,0.6333,0
+FIS Puro,A,10,3,orange,3,0.4,0
+FIS Puro,A,10,3,papaya,3,0.7097,0
+FIS Puro,A,10,3,pigeonpeas,3,0.8649,0
+FIS Puro,A,10,3,pomegranate,3,0.0,0
+FIS Puro,A,10,3,rice,3,0.7059,0
+FIS Puro,A,10,3,watermelon,3,0.1739,0
+ANFIS sin GA,A,10,3,apple,3,1.0,0
+ANFIS sin GA,A,10,3,banana,3,0.8718,0
+ANFIS sin GA,A,10,3,blackgram,3,0.7879,0
+ANFIS sin GA,A,10,3,chickpea,3,1.0,0
+ANFIS sin GA,A,10,3,coconut,3,0.9756,0
+ANFIS sin GA,A,10,3,coffee,3,0.9744,0
+ANFIS sin GA,A,10,3,cotton,3,0.9091,0
+ANFIS sin GA,A,10,3,grapes,3,1.0,0
+ANFIS sin GA,A,10,3,jute,3,0.7805,0
+ANFIS sin GA,A,10,3,kidneybeans,3,1.0,0
+ANFIS sin GA,A,10,3,lentil,3,0.7692,0
+ANFIS sin GA,A,10,3,maize,3,0.95,0
+ANFIS sin GA,A,10,3,mango,3,0.9744,0
+ANFIS sin GA,A,10,3,mothbeans,3,0.8333,0
+ANFIS sin GA,A,10,3,mungbean,3,1.0,0
+ANFIS sin GA,A,10,3,muskmelon,3,0.9756,0
+ANFIS sin GA,A,10,3,orange,3,0.9744,0
+ANFIS sin GA,A,10,3,papaya,3,0.8235,0
+ANFIS sin GA,A,10,3,pigeonpeas,3,0.95,0
+ANFIS sin GA,A,10,3,pomegranate,3,1.0,0
+ANFIS sin GA,A,10,3,rice,3,0.7907,0
+ANFIS sin GA,A,10,3,watermelon,3,0.9744,0
+FIS Puro,B,10,3,apple,5,0.85,0
+FIS Puro,B,10,3,banana,5,1.0,0
+FIS Puro,B,10,3,blackgram,5,1.0,0
+FIS Puro,B,10,3,chickpea,5,1.0,0
+FIS Puro,B,10,3,coconut,5,0.9474,0
+FIS Puro,B,10,3,coffee,5,1.0,0
+FIS Puro,B,10,3,cotton,5,0.9756,0
+FIS Puro,B,10,3,grapes,5,0.85,0
+FIS Puro,B,10,3,jute,5,0.8889,0
+FIS Puro,B,10,3,kidneybeans,5,0.9524,0
+FIS Puro,B,10,3,lentil,5,1.0,0
+FIS Puro,B,10,3,maize,5,0.9744,0
+FIS Puro,B,10,3,mango,5,0.8696,0
+FIS Puro,B,10,3,mothbeans,5,0.9189,0
+FIS Puro,B,10,3,mungbean,5,1.0,0
+FIS Puro,B,10,3,muskmelon,5,0.9091,0
+FIS Puro,B,10,3,orange,5,1.0,0
+FIS Puro,B,10,3,papaya,5,0.9231,0
+FIS Puro,B,10,3,pigeonpeas,5,0.8571,0
+FIS Puro,B,10,3,pomegranate,5,0.9756,0
+FIS Puro,B,10,3,rice,5,0.8333,0
+FIS Puro,B,10,3,watermelon,5,0.8649,0
+ANFIS sin GA,B,10,3,apple,5,1.0,0
+ANFIS sin GA,B,10,3,banana,5,1.0,0
+ANFIS sin GA,B,10,3,blackgram,5,0.9474,0
+ANFIS sin GA,B,10,3,chickpea,5,1.0,0
+ANFIS sin GA,B,10,3,coconut,5,0.9744,0
+ANFIS sin GA,B,10,3,coffee,5,1.0,0
+ANFIS sin GA,B,10,3,cotton,5,1.0,0
+ANFIS sin GA,B,10,3,grapes,5,1.0,0
+ANFIS sin GA,B,10,3,jute,5,0.8,0
+ANFIS sin GA,B,10,3,kidneybeans,5,1.0,0
+ANFIS sin GA,B,10,3,lentil,5,0.95,0
+ANFIS sin GA,B,10,3,maize,5,1.0,0
+ANFIS sin GA,B,10,3,mango,5,1.0,0
+ANFIS sin GA,B,10,3,mothbeans,5,0.9524,0
+ANFIS sin GA,B,10,3,mungbean,5,1.0,0
+ANFIS sin GA,B,10,3,muskmelon,5,0.8333,0
+ANFIS sin GA,B,10,3,orange,5,1.0,0
+ANFIS sin GA,B,10,3,papaya,5,0.9048,0
+ANFIS sin GA,B,10,3,pigeonpeas,5,1.0,0
+ANFIS sin GA,B,10,3,pomegranate,5,0.9756,0
+ANFIS sin GA,B,10,3,rice,5,0.8649,0
+ANFIS sin GA,B,10,3,watermelon,5,0.7879,0
+FIS Puro,C,10,3,apple,7,0.9524,0
+FIS Puro,C,10,3,banana,7,1.0,0
+FIS Puro,C,10,3,blackgram,7,0.8261,0
+FIS Puro,C,10,3,chickpea,7,1.0,0
+FIS Puro,C,10,3,coconut,7,1.0,0
+FIS Puro,C,10,3,coffee,7,1.0,0
+FIS Puro,C,10,3,cotton,7,0.9744,0
+FIS Puro,C,10,3,grapes,7,0.9474,0
+FIS Puro,C,10,3,jute,7,0.8947,0
+FIS Puro,C,10,3,kidneybeans,7,0.9756,0
+FIS Puro,C,10,3,lentil,7,0.7647,0
+FIS Puro,C,10,3,maize,7,1.0,0
+FIS Puro,C,10,3,mango,7,1.0,0
+FIS Puro,C,10,3,mothbeans,7,0.9302,0
+FIS Puro,C,10,3,mungbean,7,1.0,0
+FIS Puro,C,10,3,muskmelon,7,0.9302,0
+FIS Puro,C,10,3,orange,7,0.9744,0
+FIS Puro,C,10,3,papaya,7,1.0,0
+FIS Puro,C,10,3,pigeonpeas,7,0.8889,0
+FIS Puro,C,10,3,pomegranate,7,0.9756,0
+FIS Puro,C,10,3,rice,7,0.9048,0
+FIS Puro,C,10,3,watermelon,7,0.8947,0
+ANFIS sin GA,C,10,3,apple,7,0.9756,0
+ANFIS sin GA,C,10,3,banana,7,1.0,0
+ANFIS sin GA,C,10,3,blackgram,7,0.7647,0
+ANFIS sin GA,C,10,3,chickpea,7,1.0,0
+ANFIS sin GA,C,10,3,coconut,7,1.0,0
+ANFIS sin GA,C,10,3,coffee,7,1.0,0
+ANFIS sin GA,C,10,3,cotton,7,1.0,0
+ANFIS sin GA,C,10,3,grapes,7,0.9744,0
+ANFIS sin GA,C,10,3,jute,7,0.8636,0
+ANFIS sin GA,C,10,3,kidneybeans,7,1.0,0
+ANFIS sin GA,C,10,3,lentil,7,0.8444,0
+ANFIS sin GA,C,10,3,maize,7,1.0,0
+ANFIS sin GA,C,10,3,mango,7,1.0,0
+ANFIS sin GA,C,10,3,mothbeans,7,0.9756,0
+ANFIS sin GA,C,10,3,mungbean,7,1.0,0
+ANFIS sin GA,C,10,3,muskmelon,7,1.0,0
+ANFIS sin GA,C,10,3,orange,7,1.0,0
+ANFIS sin GA,C,10,3,papaya,7,0.9744,0
+ANFIS sin GA,C,10,3,pigeonpeas,7,1.0,0
+ANFIS sin GA,C,10,3,pomegranate,7,1.0,0
+ANFIS sin GA,C,10,3,rice,7,0.8649,0
+ANFIS sin GA,C,10,3,watermelon,7,1.0,0
+FIS Puro,A,10,4,apple,3,0.9756,0
+FIS Puro,A,10,4,banana,3,0.4444,0
+FIS Puro,A,10,4,blackgram,3,0.0952,0
+FIS Puro,A,10,4,chickpea,3,1.0,0
+FIS Puro,A,10,4,coconut,3,0.5405,0
+FIS Puro,A,10,4,coffee,3,0.8889,0
+FIS Puro,A,10,4,cotton,3,0.7429,0
+FIS Puro,A,10,4,grapes,3,0.9744,0
+FIS Puro,A,10,4,jute,3,0.5714,0
+FIS Puro,A,10,4,kidneybeans,3,0.9302,0
+FIS Puro,A,10,4,lentil,3,0.6667,0
+FIS Puro,A,10,4,maize,3,0.623,0
+FIS Puro,A,10,4,mango,3,0.9474,0
+FIS Puro,A,10,4,mothbeans,3,0.4,0
+FIS Puro,A,10,4,mungbean,3,0.9302,0
+FIS Puro,A,10,4,muskmelon,3,0.5965,0
+FIS Puro,A,10,4,orange,3,0.4615,0
+FIS Puro,A,10,4,papaya,3,0.6207,0
+FIS Puro,A,10,4,pigeonpeas,3,0.9189,0
+FIS Puro,A,10,4,pomegranate,3,0.0,0
+FIS Puro,A,10,4,rice,3,0.75,0
+FIS Puro,A,10,4,watermelon,3,0.0833,0
+ANFIS sin GA,A,10,4,apple,3,0.9474,0
+ANFIS sin GA,A,10,4,banana,3,0.9524,0
+ANFIS sin GA,A,10,4,blackgram,3,0.8947,0
+ANFIS sin GA,A,10,4,chickpea,3,1.0,0
+ANFIS sin GA,A,10,4,coconut,3,0.9302,0
+ANFIS sin GA,A,10,4,coffee,3,0.9524,0
+ANFIS sin GA,A,10,4,cotton,3,0.9744,0
+ANFIS sin GA,A,10,4,grapes,3,0.9524,0
+ANFIS sin GA,A,10,4,jute,3,0.7429,0
+ANFIS sin GA,A,10,4,kidneybeans,3,1.0,0
+ANFIS sin GA,A,10,4,lentil,3,0.7843,0
+ANFIS sin GA,A,10,4,maize,3,0.9474,0
+ANFIS sin GA,A,10,4,mango,3,1.0,0
+ANFIS sin GA,A,10,4,mothbeans,3,0.7097,0
+ANFIS sin GA,A,10,4,mungbean,3,0.9302,0
+ANFIS sin GA,A,10,4,muskmelon,3,1.0,0
+ANFIS sin GA,A,10,4,orange,3,0.9474,0
+ANFIS sin GA,A,10,4,papaya,3,0.7879,0
+ANFIS sin GA,A,10,4,pigeonpeas,3,0.9756,0
+ANFIS sin GA,A,10,4,pomegranate,3,0.9744,0
+ANFIS sin GA,A,10,4,rice,3,0.8511,0
+ANFIS sin GA,A,10,4,watermelon,3,1.0,0
+FIS Puro,B,10,4,apple,5,0.9474,0
+FIS Puro,B,10,4,banana,5,0.9756,0
+FIS Puro,B,10,4,blackgram,5,0.8696,0
+FIS Puro,B,10,4,chickpea,5,1.0,0
+FIS Puro,B,10,4,coconut,5,1.0,0
+FIS Puro,B,10,4,coffee,5,0.9744,0
+FIS Puro,B,10,4,cotton,5,0.9091,0
+FIS Puro,B,10,4,grapes,5,0.9524,0
+FIS Puro,B,10,4,jute,5,0.8889,0
+FIS Puro,B,10,4,kidneybeans,5,1.0,0
+FIS Puro,B,10,4,lentil,5,0.8947,0
+FIS Puro,B,10,4,maize,5,0.8571,0
+FIS Puro,B,10,4,mango,5,0.9524,0
+FIS Puro,B,10,4,mothbeans,5,0.8571,0
+FIS Puro,B,10,4,mungbean,5,0.9756,0
+FIS Puro,B,10,4,muskmelon,5,0.9,0
+FIS Puro,B,10,4,orange,5,0.9756,0
+FIS Puro,B,10,4,papaya,5,0.9189,0
+FIS Puro,B,10,4,pigeonpeas,5,0.9474,0
+FIS Puro,B,10,4,pomegranate,5,0.9744,0
+FIS Puro,B,10,4,rice,5,0.9474,0
+FIS Puro,B,10,4,watermelon,5,0.9268,0
+ANFIS sin GA,B,10,4,apple,5,1.0,0
+ANFIS sin GA,B,10,4,banana,5,0.9756,0
+ANFIS sin GA,B,10,4,blackgram,5,0.9756,0
+ANFIS sin GA,B,10,4,chickpea,5,1.0,0
+ANFIS sin GA,B,10,4,coconut,5,0.9524,0
+ANFIS sin GA,B,10,4,coffee,5,1.0,0
+ANFIS sin GA,B,10,4,cotton,5,0.95,0
+ANFIS sin GA,B,10,4,grapes,5,1.0,0
+ANFIS sin GA,B,10,4,jute,5,0.8108,0
+ANFIS sin GA,B,10,4,kidneybeans,5,0.9744,0
+ANFIS sin GA,B,10,4,lentil,5,0.9524,0
+ANFIS sin GA,B,10,4,maize,5,0.9744,0
+ANFIS sin GA,B,10,4,mango,5,0.9756,0
+ANFIS sin GA,B,10,4,mothbeans,5,0.8235,0
+ANFIS sin GA,B,10,4,mungbean,5,1.0,0
+ANFIS sin GA,B,10,4,muskmelon,5,1.0,0
+ANFIS sin GA,B,10,4,orange,5,0.9474,0
+ANFIS sin GA,B,10,4,papaya,5,0.9744,0
+ANFIS sin GA,B,10,4,pigeonpeas,5,0.9302,0
+ANFIS sin GA,B,10,4,pomegranate,5,1.0,0
+ANFIS sin GA,B,10,4,rice,5,0.8636,0
+ANFIS sin GA,B,10,4,watermelon,5,1.0,0
+FIS Puro,C,10,4,apple,7,0.9524,0
+FIS Puro,C,10,4,banana,7,1.0,0
+FIS Puro,C,10,4,blackgram,7,0.9302,0
+FIS Puro,C,10,4,chickpea,7,1.0,0
+FIS Puro,C,10,4,coconut,7,1.0,0
+FIS Puro,C,10,4,coffee,7,1.0,0
+FIS Puro,C,10,4,cotton,7,0.8889,0
+FIS Puro,C,10,4,grapes,7,0.9474,0
+FIS Puro,C,10,4,jute,7,0.8095,0
+FIS Puro,C,10,4,kidneybeans,7,1.0,0
+FIS Puro,C,10,4,lentil,7,0.8649,0
+FIS Puro,C,10,4,maize,7,0.9302,0
+FIS Puro,C,10,4,mango,7,1.0,0
+FIS Puro,C,10,4,mothbeans,7,0.9048,0
+FIS Puro,C,10,4,mungbean,7,1.0,0
+FIS Puro,C,10,4,muskmelon,7,0.9756,0
+FIS Puro,C,10,4,orange,7,0.8571,0
+FIS Puro,C,10,4,papaya,7,0.9474,0
+FIS Puro,C,10,4,pigeonpeas,7,0.9474,0
+FIS Puro,C,10,4,pomegranate,7,0.8889,0
+FIS Puro,C,10,4,rice,7,0.85,0
+FIS Puro,C,10,4,watermelon,7,0.95,0
+ANFIS sin GA,C,10,4,apple,7,1.0,0
+ANFIS sin GA,C,10,4,banana,7,1.0,0
+ANFIS sin GA,C,10,4,blackgram,7,0.9474,0
+ANFIS sin GA,C,10,4,chickpea,7,1.0,0
+ANFIS sin GA,C,10,4,coconut,7,0.9756,0
+ANFIS sin GA,C,10,4,coffee,7,1.0,0
+ANFIS sin GA,C,10,4,cotton,7,0.9474,0
+ANFIS sin GA,C,10,4,grapes,7,1.0,0
+ANFIS sin GA,C,10,4,jute,7,0.9048,0
+ANFIS sin GA,C,10,4,kidneybeans,7,1.0,0
+ANFIS sin GA,C,10,4,lentil,7,0.9302,0
+ANFIS sin GA,C,10,4,maize,7,0.9524,0
+ANFIS sin GA,C,10,4,mango,7,1.0,0
+ANFIS sin GA,C,10,4,mothbeans,7,0.9744,0
+ANFIS sin GA,C,10,4,mungbean,7,1.0,0
+ANFIS sin GA,C,10,4,muskmelon,7,1.0,0
+ANFIS sin GA,C,10,4,orange,7,1.0,0
+ANFIS sin GA,C,10,4,papaya,7,0.9231,0
+ANFIS sin GA,C,10,4,pigeonpeas,7,0.9744,0
+ANFIS sin GA,C,10,4,pomegranate,7,0.9744,0
+ANFIS sin GA,C,10,4,rice,7,0.95,0
+ANFIS sin GA,C,10,4,watermelon,7,1.0,0
+FIS Puro,A,10,5,apple,3,1.0,0
+FIS Puro,A,10,5,banana,3,0.75,0
+FIS Puro,A,10,5,blackgram,3,0.0,0
+FIS Puro,A,10,5,chickpea,3,1.0,0
+FIS Puro,A,10,5,coconut,3,0.5556,0
+FIS Puro,A,10,5,coffee,3,0.9302,0
+FIS Puro,A,10,5,cotton,3,0.8571,0
+FIS Puro,A,10,5,grapes,3,1.0,0
+FIS Puro,A,10,5,jute,3,0.6154,0
+FIS Puro,A,10,5,kidneybeans,3,1.0,0
+FIS Puro,A,10,5,lentil,3,0.5882,0
+FIS Puro,A,10,5,maize,3,0.4074,0
+FIS Puro,A,10,5,mango,3,0.9744,0
+FIS Puro,A,10,5,mothbeans,3,0.5185,0
+FIS Puro,A,10,5,mungbean,3,0.9302,0
+FIS Puro,A,10,5,muskmelon,3,0.6032,0
+FIS Puro,A,10,5,orange,3,0.5714,0
+FIS Puro,A,10,5,papaya,3,0.7879,0
+FIS Puro,A,10,5,pigeonpeas,3,0.9756,0
+FIS Puro,A,10,5,pomegranate,3,0.0,0
+FIS Puro,A,10,5,rice,3,0.7879,0
+FIS Puro,A,10,5,watermelon,3,0.0,0
+ANFIS sin GA,A,10,5,apple,3,1.0,0
+ANFIS sin GA,A,10,5,banana,3,1.0,0
+ANFIS sin GA,A,10,5,blackgram,3,0.8182,0
+ANFIS sin GA,A,10,5,chickpea,3,1.0,0
+ANFIS sin GA,A,10,5,coconut,3,0.9091,0
+ANFIS sin GA,A,10,5,coffee,3,0.9524,0
+ANFIS sin GA,A,10,5,cotton,3,0.9756,0
+ANFIS sin GA,A,10,5,grapes,3,1.0,0
+ANFIS sin GA,A,10,5,jute,3,0.7647,0
+ANFIS sin GA,A,10,5,kidneybeans,3,1.0,0
+ANFIS sin GA,A,10,5,lentil,3,0.8837,0
+ANFIS sin GA,A,10,5,maize,3,0.8947,0
+ANFIS sin GA,A,10,5,mango,3,1.0,0
+ANFIS sin GA,A,10,5,mothbeans,3,0.75,0
+ANFIS sin GA,A,10,5,mungbean,3,0.9756,0
+ANFIS sin GA,A,10,5,muskmelon,3,1.0,0
+ANFIS sin GA,A,10,5,orange,3,0.8889,0
+ANFIS sin GA,A,10,5,papaya,3,0.9,0
+ANFIS sin GA,A,10,5,pigeonpeas,3,1.0,0
+ANFIS sin GA,A,10,5,pomegranate,3,1.0,0
+ANFIS sin GA,A,10,5,rice,3,0.8889,0
+ANFIS sin GA,A,10,5,watermelon,3,1.0,0
+FIS Puro,B,10,5,apple,5,0.9756,0
+FIS Puro,B,10,5,banana,5,1.0,0
+FIS Puro,B,10,5,blackgram,5,0.8889,0
+FIS Puro,B,10,5,chickpea,5,1.0,0
+FIS Puro,B,10,5,coconut,5,1.0,0
+FIS Puro,B,10,5,coffee,5,0.9474,0
+FIS Puro,B,10,5,cotton,5,0.8889,0
+FIS Puro,B,10,5,grapes,5,0.9744,0
+FIS Puro,B,10,5,jute,5,0.8163,0
+FIS Puro,B,10,5,kidneybeans,5,0.9756,0
+FIS Puro,B,10,5,lentil,5,0.95,0
+FIS Puro,B,10,5,maize,5,0.8235,0
+FIS Puro,B,10,5,mango,5,0.8333,0
+FIS Puro,B,10,5,mothbeans,5,0.75,0
+FIS Puro,B,10,5,mungbean,5,0.9756,0
+FIS Puro,B,10,5,muskmelon,5,0.9524,0
+FIS Puro,B,10,5,orange,5,1.0,0
+FIS Puro,B,10,5,papaya,5,0.9189,0
+FIS Puro,B,10,5,pigeonpeas,5,0.7879,0
+FIS Puro,B,10,5,pomegranate,5,1.0,0
+FIS Puro,B,10,5,rice,5,0.9189,0
+FIS Puro,B,10,5,watermelon,5,0.9474,0
+ANFIS sin GA,B,10,5,apple,5,1.0,0
+ANFIS sin GA,B,10,5,banana,5,1.0,0
+ANFIS sin GA,B,10,5,blackgram,5,0.9744,0
+ANFIS sin GA,B,10,5,chickpea,5,1.0,0
+ANFIS sin GA,B,10,5,coconut,5,1.0,0
+ANFIS sin GA,B,10,5,coffee,5,1.0,0
+ANFIS sin GA,B,10,5,cotton,5,0.9756,0
+ANFIS sin GA,B,10,5,grapes,5,1.0,0
+ANFIS sin GA,B,10,5,jute,5,0.9268,0
+ANFIS sin GA,B,10,5,kidneybeans,5,1.0,0
+ANFIS sin GA,B,10,5,lentil,5,0.9756,0
+ANFIS sin GA,B,10,5,maize,5,0.9744,0
+ANFIS sin GA,B,10,5,mango,5,1.0,0
+ANFIS sin GA,B,10,5,mothbeans,5,1.0,0
+ANFIS sin GA,B,10,5,mungbean,5,1.0,0
+ANFIS sin GA,B,10,5,muskmelon,5,0.9474,0
+ANFIS sin GA,B,10,5,orange,5,1.0,0
+ANFIS sin GA,B,10,5,papaya,5,0.9744,0
+ANFIS sin GA,B,10,5,pigeonpeas,5,1.0,0
+ANFIS sin GA,B,10,5,pomegranate,5,1.0,0
+ANFIS sin GA,B,10,5,rice,5,0.95,0
+ANFIS sin GA,B,10,5,watermelon,5,0.9524,0
+FIS Puro,C,10,5,apple,7,0.9756,0
+FIS Puro,C,10,5,banana,7,1.0,0
+FIS Puro,C,10,5,blackgram,7,0.8261,0
+FIS Puro,C,10,5,chickpea,7,1.0,0
+FIS Puro,C,10,5,coconut,7,1.0,0
+FIS Puro,C,10,5,coffee,7,1.0,0
+FIS Puro,C,10,5,cotton,7,0.8889,0
+FIS Puro,C,10,5,grapes,7,0.9744,0
+FIS Puro,C,10,5,jute,7,0.95,0
+FIS Puro,C,10,5,kidneybeans,7,0.9756,0
+FIS Puro,C,10,5,lentil,7,0.7895,0
+FIS Puro,C,10,5,maize,7,0.9268,0
+FIS Puro,C,10,5,mango,7,1.0,0
+FIS Puro,C,10,5,mothbeans,7,0.95,0
+FIS Puro,C,10,5,mungbean,7,0.9756,0
+FIS Puro,C,10,5,muskmelon,7,1.0,0
+FIS Puro,C,10,5,orange,7,0.9474,0
+FIS Puro,C,10,5,papaya,7,1.0,0
+FIS Puro,C,10,5,pigeonpeas,7,0.8889,0
+FIS Puro,C,10,5,pomegranate,7,0.9756,0
+FIS Puro,C,10,5,rice,7,0.95,0
+FIS Puro,C,10,5,watermelon,7,0.9524,0
+ANFIS sin GA,C,10,5,apple,7,1.0,0
+ANFIS sin GA,C,10,5,banana,7,1.0,0
+ANFIS sin GA,C,10,5,blackgram,7,0.8,0
+ANFIS sin GA,C,10,5,chickpea,7,1.0,0
+ANFIS sin GA,C,10,5,coconut,7,1.0,0
+ANFIS sin GA,C,10,5,coffee,7,0.9756,0
+ANFIS sin GA,C,10,5,cotton,7,1.0,0
+ANFIS sin GA,C,10,5,grapes,7,1.0,0
+ANFIS sin GA,C,10,5,jute,7,0.8649,0
+ANFIS sin GA,C,10,5,kidneybeans,7,1.0,0
+ANFIS sin GA,C,10,5,lentil,7,0.8,0
+ANFIS sin GA,C,10,5,maize,7,1.0,0
+ANFIS sin GA,C,10,5,mango,7,1.0,0
+ANFIS sin GA,C,10,5,mothbeans,7,1.0,0
+ANFIS sin GA,C,10,5,mungbean,7,1.0,0
+ANFIS sin GA,C,10,5,muskmelon,7,1.0,0
+ANFIS sin GA,C,10,5,orange,7,1.0,0
+ANFIS sin GA,C,10,5,papaya,7,0.9744,0
+ANFIS sin GA,C,10,5,pigeonpeas,7,1.0,0
+ANFIS sin GA,C,10,5,pomegranate,7,1.0,0
+ANFIS sin GA,C,10,5,rice,7,0.8837,0
+ANFIS sin GA,C,10,5,watermelon,7,1.0,0
+GA+FIS,A,10,1,apple,2,1.0,0
+GA+FIS,A,10,1,banana,1,0.5,0
+GA+FIS,A,10,1,blackgram,2,0.4571,0
+GA+FIS,A,10,1,chickpea,2,0.8889,0
+GA+FIS,A,10,1,coconut,2,0.6818,0
+GA+FIS,A,10,1,coffee,2,0.9756,0
+GA+FIS,A,10,1,cotton,1,0.8108,0
+GA+FIS,A,10,1,grapes,2,1.0,0
+GA+FIS,A,10,1,jute,1,0.4819,0
+GA+FIS,A,10,1,kidneybeans,2,0.8,0
+GA+FIS,A,10,1,lentil,1,0.0,0
+GA+FIS,A,10,1,maize,1,0.8571,0
+GA+FIS,A,10,1,mango,2,0.75,0
+GA+FIS,A,10,1,mothbeans,3,0.5946,0
+GA+FIS,A,10,1,mungbean,2,0.9524,0
+GA+FIS,A,10,1,muskmelon,1,0.4444,0
+GA+FIS,A,10,1,orange,2,0.4211,0
+GA+FIS,A,10,1,papaya,1,0.5714,0
+GA+FIS,A,10,1,pigeonpeas,1,0.7097,0
+GA+FIS,A,10,1,pomegranate,1,0.0,0
+GA+FIS,A,10,1,rice,1,0.0,0
+GA+FIS,A,10,1,watermelon,1,0.5238,0
+GA+ANFIS,A,10,1,apple,2,1.0,0
+GA+ANFIS,A,10,1,banana,1,1.0,0
+GA+ANFIS,A,10,1,blackgram,1,1.0,0
+GA+ANFIS,A,10,1,chickpea,1,1.0,0
+GA+ANFIS,A,10,1,coconut,2,1.0,0
+GA+ANFIS,A,10,1,coffee,2,1.0,0
+GA+ANFIS,A,10,1,cotton,1,0.9744,0
+GA+ANFIS,A,10,1,grapes,1,1.0,0
+GA+ANFIS,A,10,1,jute,3,0.8889,0
+GA+ANFIS,A,10,1,kidneybeans,2,0.9524,0
+GA+ANFIS,A,10,1,lentil,2,0.9524,0
+GA+ANFIS,A,10,1,maize,1,0.9756,0
+GA+ANFIS,A,10,1,mango,1,1.0,0
+GA+ANFIS,A,10,1,mothbeans,1,0.9474,0
+GA+ANFIS,A,10,1,mungbean,2,0.9756,0
+GA+ANFIS,A,10,1,muskmelon,3,1.0,0
+GA+ANFIS,A,10,1,orange,2,1.0,0
+GA+ANFIS,A,10,1,papaya,1,0.9189,0
+GA+ANFIS,A,10,1,pigeonpeas,1,0.9474,0
+GA+ANFIS,A,10,1,pomegranate,1,1.0,0
+GA+ANFIS,A,10,1,rice,1,0.8108,0
+GA+ANFIS,A,10,1,watermelon,1,1.0,0
+GA+FIS,B,10,1,apple,5,0.9756,0
+GA+FIS,B,10,1,banana,4,0.9302,0
+GA+FIS,B,10,1,blackgram,3,0.8293,0
+GA+FIS,B,10,1,chickpea,4,1.0,0
+GA+FIS,B,10,1,coconut,3,0.9756,0
+GA+FIS,B,10,1,coffee,3,0.9744,0
+GA+FIS,B,10,1,cotton,3,0.9231,0
+GA+FIS,B,10,1,grapes,5,0.9744,0
+GA+FIS,B,10,1,jute,4,0.8696,0
+GA+FIS,B,10,1,kidneybeans,4,0.8889,0
+GA+FIS,B,10,1,lentil,4,0.9268,0
+GA+FIS,B,10,1,maize,4,0.8889,0
+GA+FIS,B,10,1,mango,3,0.9091,0
+GA+FIS,B,10,1,mothbeans,5,0.8108,0
+GA+FIS,B,10,1,mungbean,4,1.0,0
+GA+FIS,B,10,1,muskmelon,3,0.85,0
+GA+FIS,B,10,1,orange,4,0.7308,0
+GA+FIS,B,10,1,papaya,4,0.75,0
+GA+FIS,B,10,1,pigeonpeas,4,0.7368,0
+GA+FIS,B,10,1,pomegranate,2,0.5,0
+GA+FIS,B,10,1,rice,3,0.7692,0
+GA+FIS,B,10,1,watermelon,3,0.8205,0
+GA+ANFIS,B,10,1,apple,3,1.0,0
+GA+ANFIS,B,10,1,banana,1,1.0,0
+GA+ANFIS,B,10,1,blackgram,2,0.9091,0
+GA+ANFIS,B,10,1,chickpea,2,1.0,0
+GA+ANFIS,B,10,1,coconut,2,1.0,0
+GA+ANFIS,B,10,1,coffee,3,0.9756,0
+GA+ANFIS,B,10,1,cotton,3,1.0,0
+GA+ANFIS,B,10,1,grapes,1,1.0,0
+GA+ANFIS,B,10,1,jute,2,0.9268,0
+GA+ANFIS,B,10,1,kidneybeans,1,1.0,0
+GA+ANFIS,B,10,1,lentil,1,0.9302,0
+GA+ANFIS,B,10,1,maize,3,0.9744,0
+GA+ANFIS,B,10,1,mango,2,0.9268,0
+GA+ANFIS,B,10,1,mothbeans,1,0.7429,0
+GA+ANFIS,B,10,1,mungbean,2,1.0,0
+GA+ANFIS,B,10,1,muskmelon,1,1.0,0
+GA+ANFIS,B,10,1,orange,1,1.0,0
+GA+ANFIS,B,10,1,papaya,1,1.0,0
+GA+ANFIS,B,10,1,pigeonpeas,2,0.9189,0
+GA+ANFIS,B,10,1,pomegranate,3,1.0,0
+GA+ANFIS,B,10,1,rice,2,0.9231,0
+GA+ANFIS,B,10,1,watermelon,2,1.0,0
+GA+FIS,C,10,1,apple,1,0.6286,0
+GA+FIS,C,10,1,banana,3,1.0,0
+GA+FIS,C,10,1,blackgram,5,0.7843,0
+GA+FIS,C,10,1,chickpea,4,1.0,0
+GA+FIS,C,10,1,coconut,3,0.7843,0
+GA+FIS,C,10,1,coffee,5,0.9744,0
+GA+FIS,C,10,1,cotton,6,0.9744,0
+GA+FIS,C,10,1,grapes,1,0.7111,0
+GA+FIS,C,10,1,jute,1,0.8947,0
+GA+FIS,C,10,1,kidneybeans,2,0.9474,0
+GA+FIS,C,10,1,lentil,6,0.7059,0
+GA+FIS,C,10,1,maize,3,1.0,0
+GA+FIS,C,10,1,mango,2,0.9744,0
+GA+FIS,C,10,1,mothbeans,6,0.8947,0
+GA+FIS,C,10,1,mungbean,3,0.9268,0
+GA+FIS,C,10,1,muskmelon,4,0.8696,0
+GA+FIS,C,10,1,orange,4,0.8095,0
+GA+FIS,C,10,1,papaya,2,0.7879,0
+GA+FIS,C,10,1,pigeonpeas,5,0.9,0
+GA+FIS,C,10,1,pomegranate,3,0.5714,0
+GA+FIS,C,10,1,rice,3,0.8261,0
+GA+FIS,C,10,1,watermelon,5,0.8649,0
+GA+ANFIS,C,10,1,apple,4,1.0,0
+GA+ANFIS,C,10,1,banana,2,1.0,0
+GA+ANFIS,C,10,1,blackgram,1,0.9231,0
+GA+ANFIS,C,10,1,chickpea,3,1.0,0
+GA+ANFIS,C,10,1,coconut,1,0.9744,0
+GA+ANFIS,C,10,1,coffee,5,1.0,0
+GA+ANFIS,C,10,1,cotton,3,1.0,0
+GA+ANFIS,C,10,1,grapes,4,1.0,0
+GA+ANFIS,C,10,1,jute,3,0.8636,0
+GA+ANFIS,C,10,1,kidneybeans,2,0.9524,0
+GA+ANFIS,C,10,1,lentil,4,0.8947,0
+GA+ANFIS,C,10,1,maize,3,0.9756,0
+GA+ANFIS,C,10,1,mango,5,0.9302,0
+GA+ANFIS,C,10,1,mothbeans,3,0.9048,0
+GA+ANFIS,C,10,1,mungbean,4,1.0,0
+GA+ANFIS,C,10,1,muskmelon,2,1.0,0
+GA+ANFIS,C,10,1,orange,1,0.9756,0
+GA+ANFIS,C,10,1,papaya,2,0.9189,0
+GA+ANFIS,C,10,1,pigeonpeas,2,0.8571,0
+GA+ANFIS,C,10,1,pomegranate,2,0.9756,0
+GA+ANFIS,C,10,1,rice,2,0.7895,0
+GA+ANFIS,C,10,1,watermelon,3,1.0,0
+GA+FIS,A,10,2,apple,1,1.0,0
+GA+FIS,A,10,2,banana,1,0.0625,0
+GA+FIS,A,10,2,blackgram,2,0.5,0
+GA+FIS,A,10,2,chickpea,1,1.0,0
+GA+FIS,A,10,2,coconut,1,0.0,0
+GA+FIS,A,10,2,coffee,2,0.8696,0
+GA+FIS,A,10,2,cotton,2,0.8,0
+GA+FIS,A,10,2,grapes,1,1.0,0
+GA+FIS,A,10,2,jute,1,0.0,0
+GA+FIS,A,10,2,kidneybeans,1,0.7879,0
+GA+FIS,A,10,2,lentil,1,0.6047,0
+GA+FIS,A,10,2,maize,2,0.2927,0
+GA+FIS,A,10,2,mango,1,0.4615,0
+GA+FIS,A,10,2,mothbeans,2,0.3571,0
+GA+FIS,A,10,2,mungbean,2,0.95,0
+GA+FIS,A,10,2,muskmelon,2,0.449,0
+GA+FIS,A,10,2,orange,2,0.2609,0
+GA+FIS,A,10,2,papaya,1,0.5238,0
+GA+FIS,A,10,2,pigeonpeas,2,0.6275,0
+GA+FIS,A,10,2,pomegranate,3,0.5195,0
+GA+FIS,A,10,2,rice,2,0.7805,0
+GA+FIS,A,10,2,watermelon,1,0.2941,0
+GA+ANFIS,A,10,2,apple,1,1.0,0
+GA+ANFIS,A,10,2,banana,1,1.0,0
+GA+ANFIS,A,10,2,blackgram,2,0.8718,0
+GA+ANFIS,A,10,2,chickpea,1,1.0,0
+GA+ANFIS,A,10,2,coconut,1,1.0,0
+GA+ANFIS,A,10,2,coffee,1,0.9756,0
+GA+ANFIS,A,10,2,cotton,1,1.0,0
+GA+ANFIS,A,10,2,grapes,1,1.0,0
+GA+ANFIS,A,10,2,jute,1,0.8837,0
+GA+ANFIS,A,10,2,kidneybeans,1,1.0,0
+GA+ANFIS,A,10,2,lentil,1,0.8889,0
+GA+ANFIS,A,10,2,maize,1,1.0,0
+GA+ANFIS,A,10,2,mango,1,1.0,0
+GA+ANFIS,A,10,2,mothbeans,1,0.9189,0
+GA+ANFIS,A,10,2,mungbean,2,1.0,0
+GA+ANFIS,A,10,2,muskmelon,1,0.9756,0
+GA+ANFIS,A,10,2,orange,1,1.0,0
+GA+ANFIS,A,10,2,papaya,1,1.0,0
+GA+ANFIS,A,10,2,pigeonpeas,1,0.9744,0
+GA+ANFIS,A,10,2,pomegranate,2,1.0,0
+GA+ANFIS,A,10,2,rice,1,0.8889,0
+GA+ANFIS,A,10,2,watermelon,2,0.9744,0
+GA+FIS,B,10,2,apple,3,1.0,0
+GA+FIS,B,10,2,banana,2,1.0,0
+GA+FIS,B,10,2,blackgram,3,0.4783,0
+GA+FIS,B,10,2,chickpea,3,1.0,0
+GA+FIS,B,10,2,coconut,3,0.9048,0
+GA+FIS,B,10,2,coffee,1,0.9189,0
+GA+FIS,B,10,2,cotton,4,0.8889,0
+GA+FIS,B,10,2,grapes,4,1.0,0
+GA+FIS,B,10,2,jute,3,0.8,0
+GA+FIS,B,10,2,kidneybeans,4,0.9756,0
+GA+FIS,B,10,2,lentil,2,0.5806,0
+GA+FIS,B,10,2,maize,3,0.6207,0
+GA+FIS,B,10,2,mango,3,0.7547,0
+GA+FIS,B,10,2,mothbeans,2,0.6383,0
+GA+FIS,B,10,2,mungbean,3,0.9756,0
+GA+FIS,B,10,2,muskmelon,4,0.8696,0
+GA+FIS,B,10,2,orange,4,0.9744,0
+GA+FIS,B,10,2,papaya,3,0.8571,0
+GA+FIS,B,10,2,pigeonpeas,2,0.6667,0
+GA+FIS,B,10,2,pomegranate,4,0.9756,0
+GA+FIS,B,10,2,rice,4,0.7907,0
+GA+FIS,B,10,2,watermelon,3,0.8235,0
+GA+ANFIS,B,10,2,apple,2,1.0,0
+GA+ANFIS,B,10,2,banana,2,0.9756,0
+GA+ANFIS,B,10,2,blackgram,1,0.8718,0
+GA+ANFIS,B,10,2,chickpea,1,1.0,0
+GA+ANFIS,B,10,2,coconut,2,0.9744,0
+GA+ANFIS,B,10,2,coffee,4,1.0,0
+GA+ANFIS,B,10,2,cotton,2,1.0,0
+GA+ANFIS,B,10,2,grapes,2,1.0,0
+GA+ANFIS,B,10,2,jute,3,0.8947,0
+GA+ANFIS,B,10,2,kidneybeans,2,1.0,0
+GA+ANFIS,B,10,2,lentil,2,0.8636,0
+GA+ANFIS,B,10,2,maize,3,1.0,0
+GA+ANFIS,B,10,2,mango,2,0.9524,0
+GA+ANFIS,B,10,2,mothbeans,2,0.9474,0
+GA+ANFIS,B,10,2,mungbean,3,1.0,0
+GA+ANFIS,B,10,2,muskmelon,3,1.0,0
+GA+ANFIS,B,10,2,orange,3,1.0,0
+GA+ANFIS,B,10,2,papaya,2,0.9189,0
+GA+ANFIS,B,10,2,pigeonpeas,4,0.9189,0
+GA+ANFIS,B,10,2,pomegranate,1,0.9756,0
+GA+ANFIS,B,10,2,rice,5,0.8837,0
+GA+ANFIS,B,10,2,watermelon,2,0.9756,0
+GA+FIS,C,10,2,apple,3,0.8636,0
+GA+FIS,C,10,2,banana,3,1.0,0
+GA+FIS,C,10,2,blackgram,3,0.8205,0
+GA+FIS,C,10,2,chickpea,4,1.0,0
+GA+FIS,C,10,2,coconut,5,1.0,0
+GA+FIS,C,10,2,coffee,6,0.9756,0
+GA+FIS,C,10,2,cotton,5,0.9474,0
+GA+FIS,C,10,2,grapes,6,0.8333,0
+GA+FIS,C,10,2,jute,4,0.9048,0
+GA+FIS,C,10,2,kidneybeans,6,0.9756,0
+GA+FIS,C,10,2,lentil,4,0.7619,0
+GA+FIS,C,10,2,maize,3,0.9744,0
+GA+FIS,C,10,2,mango,4,0.95,0
+GA+FIS,C,10,2,mothbeans,4,0.9,0
+GA+FIS,C,10,2,mungbean,6,0.8571,0
+GA+FIS,C,10,2,muskmelon,4,1.0,0
+GA+FIS,C,10,2,orange,7,0.9744,0
+GA+FIS,C,10,2,papaya,6,0.8444,0
+GA+FIS,C,10,2,pigeonpeas,5,0.9474,0
+GA+FIS,C,10,2,pomegranate,3,0.9756,0
+GA+FIS,C,10,2,rice,4,0.8421,0
+GA+FIS,C,10,2,watermelon,6,0.9524,0
+GA+ANFIS,C,10,2,apple,5,1.0,0
+GA+ANFIS,C,10,2,banana,2,1.0,0
+GA+ANFIS,C,10,2,blackgram,2,0.9756,0
+GA+ANFIS,C,10,2,chickpea,4,1.0,0
+GA+ANFIS,C,10,2,coconut,3,0.9756,0
+GA+ANFIS,C,10,2,coffee,2,0.9302,0
+GA+ANFIS,C,10,2,cotton,2,1.0,0
+GA+ANFIS,C,10,2,grapes,4,1.0,0
+GA+ANFIS,C,10,2,jute,2,0.8,0
+GA+ANFIS,C,10,2,kidneybeans,1,1.0,0
+GA+ANFIS,C,10,2,lentil,4,0.9744,0
+GA+ANFIS,C,10,2,maize,3,1.0,0
+GA+ANFIS,C,10,2,mango,3,0.9474,0
+GA+ANFIS,C,10,2,mothbeans,4,0.8837,0
+GA+ANFIS,C,10,2,mungbean,5,0.9744,0
+GA+ANFIS,C,10,2,muskmelon,3,1.0,0
+GA+ANFIS,C,10,2,orange,1,0.9524,0
+GA+ANFIS,C,10,2,papaya,3,0.9474,0
+GA+ANFIS,C,10,2,pigeonpeas,5,0.95,0
+GA+ANFIS,C,10,2,pomegranate,3,0.9189,0
+GA+ANFIS,C,10,2,rice,3,0.8718,0
+GA+ANFIS,C,10,2,watermelon,2,1.0,0
+GA+FIS,A,10,3,apple,3,1.0,0
+GA+FIS,A,10,3,banana,1,0.1739,0
+GA+FIS,A,10,3,blackgram,1,0.35,0
+GA+FIS,A,10,3,chickpea,2,1.0,0
+GA+FIS,A,10,3,coconut,1,0.5,0
+GA+FIS,A,10,3,coffee,2,1.0,0
+GA+FIS,A,10,3,cotton,1,0.9,0
+GA+FIS,A,10,3,grapes,3,1.0,0
+GA+FIS,A,10,3,jute,3,0.4819,0
+GA+FIS,A,10,3,kidneybeans,1,0.7568,0
+GA+FIS,A,10,3,lentil,1,0.5195,0
+GA+FIS,A,10,3,maize,1,0.0,0
+GA+FIS,A,10,3,mango,1,0.9474,0
+GA+FIS,A,10,3,mothbeans,1,0.4,0
+GA+FIS,A,10,3,mungbean,1,0.9756,0
+GA+FIS,A,10,3,muskmelon,1,0.6349,0
+GA+FIS,A,10,3,orange,1,0.0,0
+GA+FIS,A,10,3,papaya,1,0.5185,0
+GA+FIS,A,10,3,pigeonpeas,1,0.8571,0
+GA+FIS,A,10,3,pomegranate,1,0.0,0
+GA+FIS,A,10,3,rice,1,0.6452,0
+GA+FIS,A,10,3,watermelon,1,0.0,0
+GA+ANFIS,A,10,3,apple,2,1.0,0
+GA+ANFIS,A,10,3,banana,1,0.9302,0
+GA+ANFIS,A,10,3,blackgram,1,0.9756,0
+GA+ANFIS,A,10,3,chickpea,1,1.0,0
+GA+ANFIS,A,10,3,coconut,2,1.0,0
+GA+ANFIS,A,10,3,coffee,1,1.0,0
+GA+ANFIS,A,10,3,cotton,1,1.0,0
+GA+ANFIS,A,10,3,grapes,1,1.0,0
+GA+ANFIS,A,10,3,jute,2,0.7,0
+GA+ANFIS,A,10,3,kidneybeans,1,0.9524,0
+GA+ANFIS,A,10,3,lentil,1,0.9524,0
+GA+ANFIS,A,10,3,maize,1,1.0,0
+GA+ANFIS,A,10,3,mango,1,1.0,0
+GA+ANFIS,A,10,3,mothbeans,1,0.9189,0
+GA+ANFIS,A,10,3,mungbean,1,0.9756,0
+GA+ANFIS,A,10,3,muskmelon,1,1.0,0
+GA+ANFIS,A,10,3,orange,1,1.0,0
+GA+ANFIS,A,10,3,papaya,1,0.9048,0
+GA+ANFIS,A,10,3,pigeonpeas,2,0.9474,0
+GA+ANFIS,A,10,3,pomegranate,2,1.0,0
+GA+ANFIS,A,10,3,rice,1,0.8235,0
+GA+ANFIS,A,10,3,watermelon,3,1.0,0
+GA+FIS,B,10,3,apple,2,1.0,0
+GA+FIS,B,10,3,banana,2,0.8235,0
+GA+FIS,B,10,3,blackgram,4,0.7,0
+GA+FIS,B,10,3,chickpea,5,1.0,0
+GA+FIS,B,10,3,coconut,2,1.0,0
+GA+FIS,B,10,3,coffee,1,0.9189,0
+GA+FIS,B,10,3,cotton,2,0.9302,0
+GA+FIS,B,10,3,grapes,2,1.0,0
+GA+FIS,B,10,3,jute,2,0.5079,0
+GA+FIS,B,10,3,kidneybeans,4,0.8571,0
+GA+FIS,B,10,3,lentil,3,0.8889,0
+GA+FIS,B,10,3,maize,3,0.8511,0
+GA+FIS,B,10,3,mango,2,0.7917,0
+GA+FIS,B,10,3,mothbeans,2,0.8636,0
+GA+FIS,B,10,3,mungbean,2,1.0,0
+GA+FIS,B,10,3,muskmelon,3,0.8636,0
+GA+FIS,B,10,3,orange,4,0.9744,0
+GA+FIS,B,10,3,papaya,3,0.0,0
+GA+FIS,B,10,3,pigeonpeas,1,0.6667,0
+GA+FIS,B,10,3,pomegranate,2,0.8889,0
+GA+FIS,B,10,3,rice,3,0.7317,0
+GA+FIS,B,10,3,watermelon,2,0.8333,0
+GA+ANFIS,B,10,3,apple,3,1.0,0
+GA+ANFIS,B,10,3,banana,1,1.0,0
+GA+ANFIS,B,10,3,blackgram,1,0.9474,0
+GA+ANFIS,B,10,3,chickpea,2,1.0,0
+GA+ANFIS,B,10,3,coconut,1,1.0,0
+GA+ANFIS,B,10,3,coffee,2,0.9756,0
+GA+ANFIS,B,10,3,cotton,1,1.0,0
+GA+ANFIS,B,10,3,grapes,3,1.0,0
+GA+ANFIS,B,10,3,jute,4,0.7778,0
+GA+ANFIS,B,10,3,kidneybeans,3,0.9524,0
+GA+ANFIS,B,10,3,lentil,1,0.9524,0
+GA+ANFIS,B,10,3,maize,1,1.0,0
+GA+ANFIS,B,10,3,mango,1,1.0,0
+GA+ANFIS,B,10,3,mothbeans,3,0.9744,0
+GA+ANFIS,B,10,3,mungbean,2,0.9524,0
+GA+ANFIS,B,10,3,muskmelon,3,1.0,0
+GA+ANFIS,B,10,3,orange,4,1.0,0
+GA+ANFIS,B,10,3,papaya,1,0.9048,0
+GA+ANFIS,B,10,3,pigeonpeas,1,0.9474,0
+GA+ANFIS,B,10,3,pomegranate,1,1.0,0
+GA+ANFIS,B,10,3,rice,2,0.9,0
+GA+ANFIS,B,10,3,watermelon,2,1.0,0
+GA+FIS,C,10,3,apple,2,0.9756,0
+GA+FIS,C,10,3,banana,3,0.8696,0
+GA+FIS,C,10,3,blackgram,3,0.8636,0
+GA+FIS,C,10,3,chickpea,1,1.0,0
+GA+FIS,C,10,3,coconut,1,0.9474,0
+GA+FIS,C,10,3,coffee,2,0.9744,0
+GA+FIS,C,10,3,cotton,2,0.8571,0
+GA+FIS,C,10,3,grapes,5,0.9744,0
+GA+FIS,C,10,3,jute,3,0.3571,0
+GA+FIS,C,10,3,kidneybeans,2,1.0,0
+GA+FIS,C,10,3,lentil,2,0.8649,0
+GA+FIS,C,10,3,maize,1,0.6875,0
+GA+FIS,C,10,3,mango,2,0.9744,0
+GA+FIS,C,10,3,mothbeans,2,0.95,0
+GA+FIS,C,10,3,mungbean,3,0.8889,0
+GA+FIS,C,10,3,muskmelon,1,0.9756,0
+GA+FIS,C,10,3,orange,4,0.7273,0
+GA+FIS,C,10,3,papaya,3,0.7429,0
+GA+FIS,C,10,3,pigeonpeas,4,0.9756,0
+GA+FIS,C,10,3,pomegranate,2,0.8163,0
+GA+FIS,C,10,3,rice,2,0.717,0
+GA+FIS,C,10,3,watermelon,2,0.8444,0
+GA+ANFIS,C,10,3,apple,2,1.0,0
+GA+ANFIS,C,10,3,banana,4,1.0,0
+GA+ANFIS,C,10,3,blackgram,5,0.8,0
+GA+ANFIS,C,10,3,chickpea,5,1.0,0
+GA+ANFIS,C,10,3,coconut,5,0.9189,0
+GA+ANFIS,C,10,3,coffee,5,0.9,0
+GA+ANFIS,C,10,3,cotton,1,1.0,0
+GA+ANFIS,C,10,3,grapes,6,1.0,0
+GA+ANFIS,C,10,3,jute,5,0.7568,0
+GA+ANFIS,C,10,3,kidneybeans,4,0.9302,0
+GA+ANFIS,C,10,3,lentil,4,0.8837,0
+GA+ANFIS,C,10,3,maize,4,0.9302,0
+GA+ANFIS,C,10,3,mango,4,0.9756,0
+GA+ANFIS,C,10,3,mothbeans,3,0.9756,0
+GA+ANFIS,C,10,3,mungbean,3,0.9756,0
+GA+ANFIS,C,10,3,muskmelon,5,0.9524,0
+GA+ANFIS,C,10,3,orange,2,0.8,0
+GA+ANFIS,C,10,3,papaya,4,0.9524,0
+GA+ANFIS,C,10,3,pigeonpeas,3,0.9189,0
+GA+ANFIS,C,10,3,pomegranate,5,0.8649,0
+GA+ANFIS,C,10,3,rice,3,0.8421,0
+GA+ANFIS,C,10,3,watermelon,5,0.9474,0
+GA+FIS,A,10,4,apple,3,1.0,0
+GA+FIS,A,10,4,banana,2,0.0,0
+GA+FIS,A,10,4,blackgram,2,0.4348,0
+GA+FIS,A,10,4,chickpea,2,1.0,0
+GA+FIS,A,10,4,coconut,1,0.0,0
+GA+FIS,A,10,4,coffee,1,0.9524,0
+GA+FIS,A,10,4,cotton,2,0.75,0
+GA+FIS,A,10,4,grapes,1,1.0,0
+GA+FIS,A,10,4,jute,2,0.7308,0
+GA+FIS,A,10,4,kidneybeans,1,0.7222,0
+GA+FIS,A,10,4,lentil,2,0.4848,0
+GA+FIS,A,10,4,maize,1,0.0,0
+GA+FIS,A,10,4,mango,2,0.8889,0
+GA+FIS,A,10,4,mothbeans,1,0.4571,0
+GA+FIS,A,10,4,mungbean,1,0.8649,0
+GA+FIS,A,10,4,muskmelon,1,0.0,0
+GA+FIS,A,10,4,orange,2,0.5,0
+GA+FIS,A,10,4,papaya,1,0.2609,0
+GA+FIS,A,10,4,pigeonpeas,1,0.8889,0
+GA+FIS,A,10,4,pomegranate,1,0.0,0
+GA+FIS,A,10,4,rice,1,0.3421,0
+GA+FIS,A,10,4,watermelon,2,0.6349,0
+GA+ANFIS,A,10,4,apple,1,1.0,0
+GA+ANFIS,A,10,4,banana,2,1.0,0
+GA+ANFIS,A,10,4,blackgram,1,1.0,0
+GA+ANFIS,A,10,4,chickpea,1,1.0,0
+GA+ANFIS,A,10,4,coconut,2,1.0,0
+GA+ANFIS,A,10,4,coffee,1,1.0,0
+GA+ANFIS,A,10,4,cotton,1,0.9302,0
+GA+ANFIS,A,10,4,grapes,2,1.0,0
+GA+ANFIS,A,10,4,jute,1,0.9302,0
+GA+ANFIS,A,10,4,kidneybeans,1,1.0,0
+GA+ANFIS,A,10,4,lentil,1,0.9756,0
+GA+ANFIS,A,10,4,maize,1,0.9189,0
+GA+ANFIS,A,10,4,mango,1,1.0,0
+GA+ANFIS,A,10,4,mothbeans,1,0.9744,0
+GA+ANFIS,A,10,4,mungbean,2,0.9302,0
+GA+ANFIS,A,10,4,muskmelon,2,1.0,0
+GA+ANFIS,A,10,4,orange,1,1.0,0
+GA+ANFIS,A,10,4,papaya,1,0.8947,0
+GA+ANFIS,A,10,4,pigeonpeas,1,1.0,0
+GA+ANFIS,A,10,4,pomegranate,1,1.0,0
+GA+ANFIS,A,10,4,rice,1,0.8889,0
+GA+ANFIS,A,10,4,watermelon,2,1.0,0
+GA+FIS,B,10,4,apple,3,0.9231,0
+GA+FIS,B,10,4,banana,3,0.7692,0
+GA+FIS,B,10,4,blackgram,4,0.6909,0
+GA+FIS,B,10,4,chickpea,3,0.9302,0
+GA+FIS,B,10,4,coconut,2,1.0,0
+GA+FIS,B,10,4,coffee,1,0.8947,0
+GA+FIS,B,10,4,cotton,5,0.6441,0
+GA+FIS,B,10,4,grapes,3,0.9268,0
+GA+FIS,B,10,4,jute,2,0.7391,0
+GA+FIS,B,10,4,kidneybeans,3,0.9189,0
+GA+FIS,B,10,4,lentil,2,0.7059,0
+GA+FIS,B,10,4,maize,2,0.4667,0
+GA+FIS,B,10,4,mango,3,0.8636,0
+GA+FIS,B,10,4,mothbeans,4,0.4615,0
+GA+FIS,B,10,4,mungbean,2,0.75,0
+GA+FIS,B,10,4,muskmelon,4,0.9524,0
+GA+FIS,B,10,4,orange,4,0.9474,0
+GA+FIS,B,10,4,papaya,4,0.8235,0
+GA+FIS,B,10,4,pigeonpeas,5,0.8947,0
+GA+FIS,B,10,4,pomegranate,4,0.9756,0
+GA+FIS,B,10,4,rice,3,0.7879,0
+GA+FIS,B,10,4,watermelon,2,0.9474,0
+GA+ANFIS,B,10,4,apple,1,1.0,0
+GA+ANFIS,B,10,4,banana,3,1.0,0
+GA+ANFIS,B,10,4,blackgram,1,0.9744,0
+GA+ANFIS,B,10,4,chickpea,1,1.0,0
+GA+ANFIS,B,10,4,coconut,1,1.0,0
+GA+ANFIS,B,10,4,coffee,2,1.0,0
+GA+ANFIS,B,10,4,cotton,2,0.9302,0
+GA+ANFIS,B,10,4,grapes,2,1.0,0
+GA+ANFIS,B,10,4,jute,2,0.878,0
+GA+ANFIS,B,10,4,kidneybeans,2,1.0,0
+GA+ANFIS,B,10,4,lentil,3,0.9268,0
+GA+ANFIS,B,10,4,maize,1,0.9189,0
+GA+ANFIS,B,10,4,mango,2,0.9756,0
+GA+ANFIS,B,10,4,mothbeans,2,0.9268,0
+GA+ANFIS,B,10,4,mungbean,3,1.0,0
+GA+ANFIS,B,10,4,muskmelon,2,1.0,0
+GA+ANFIS,B,10,4,orange,4,1.0,0
+GA+ANFIS,B,10,4,papaya,2,0.9744,0
+GA+ANFIS,B,10,4,pigeonpeas,1,0.9474,0
+GA+ANFIS,B,10,4,pomegranate,2,1.0,0
+GA+ANFIS,B,10,4,rice,2,0.9,0
+GA+ANFIS,B,10,4,watermelon,3,1.0,0
+GA+FIS,C,10,4,apple,3,0.7692,0
+GA+FIS,C,10,4,banana,1,1.0,0
+GA+FIS,C,10,4,blackgram,5,0.7805,0
+GA+FIS,C,10,4,chickpea,2,1.0,0
+GA+FIS,C,10,4,coconut,6,0.9091,0
+GA+FIS,C,10,4,coffee,5,1.0,0
+GA+FIS,C,10,4,cotton,4,0.9756,0
+GA+FIS,C,10,4,grapes,2,0.5714,0
+GA+FIS,C,10,4,jute,3,0.8163,0
+GA+FIS,C,10,4,kidneybeans,3,0.9756,0
+GA+FIS,C,10,4,lentil,1,0.6667,0
+GA+FIS,C,10,4,maize,3,0.9744,0
+GA+FIS,C,10,4,mango,4,0.9231,0
+GA+FIS,C,10,4,mothbeans,3,0.7547,0
+GA+FIS,C,10,4,mungbean,4,1.0,0
+GA+FIS,C,10,4,muskmelon,3,1.0,0
+GA+FIS,C,10,4,orange,2,0.75,0
+GA+FIS,C,10,4,papaya,5,0.7879,0
+GA+FIS,C,10,4,pigeonpeas,4,0.9189,0
+GA+FIS,C,10,4,pomegranate,5,0.8696,0
+GA+FIS,C,10,4,rice,2,0.7879,0
+GA+FIS,C,10,4,watermelon,4,0.9524,0
+GA+ANFIS,C,10,4,apple,3,1.0,0
+GA+ANFIS,C,10,4,banana,3,1.0,0
+GA+ANFIS,C,10,4,blackgram,3,0.95,0
+GA+ANFIS,C,10,4,chickpea,4,1.0,0
+GA+ANFIS,C,10,4,coconut,4,1.0,0
+GA+ANFIS,C,10,4,coffee,3,0.9744,0
+GA+ANFIS,C,10,4,cotton,3,0.878,0
+GA+ANFIS,C,10,4,grapes,1,1.0,0
+GA+ANFIS,C,10,4,jute,1,0.7692,0
+GA+ANFIS,C,10,4,kidneybeans,4,1.0,0
+GA+ANFIS,C,10,4,lentil,2,0.9756,0
+GA+ANFIS,C,10,4,maize,2,0.8718,0
+GA+ANFIS,C,10,4,mango,4,0.95,0
+GA+ANFIS,C,10,4,mothbeans,3,0.9524,0
+GA+ANFIS,C,10,4,mungbean,2,1.0,0
+GA+ANFIS,C,10,4,muskmelon,2,1.0,0
+GA+ANFIS,C,10,4,orange,4,1.0,0
+GA+ANFIS,C,10,4,papaya,3,0.9744,0
+GA+ANFIS,C,10,4,pigeonpeas,4,0.9189,0
+GA+ANFIS,C,10,4,pomegranate,2,1.0,0
+GA+ANFIS,C,10,4,rice,6,0.7907,0
+GA+ANFIS,C,10,4,watermelon,4,1.0,0
+GA+FIS,A,10,5,apple,2,0.8696,0
+GA+FIS,A,10,5,banana,2,0.4706,0
+GA+FIS,A,10,5,blackgram,1,0.0,0
+GA+FIS,A,10,5,chickpea,2,1.0,0
+GA+FIS,A,10,5,coconut,1,0.678,0
+GA+FIS,A,10,5,coffee,2,0.85,0
+GA+FIS,A,10,5,cotton,2,0.8,0
+GA+FIS,A,10,5,grapes,2,0.8235,0
+GA+FIS,A,10,5,jute,1,0.2222,0
+GA+FIS,A,10,5,kidneybeans,2,1.0,0
+GA+FIS,A,10,5,lentil,2,0.4615,0
+GA+FIS,A,10,5,maize,2,0.4138,0
+GA+FIS,A,10,5,mango,1,0.3333,0
+GA+FIS,A,10,5,mothbeans,2,0.4286,0
+GA+FIS,A,10,5,mungbean,2,0.9302,0
+GA+FIS,A,10,5,muskmelon,1,0.4286,0
+GA+FIS,A,10,5,orange,1,0.5,0
+GA+FIS,A,10,5,papaya,1,0.4444,0
+GA+FIS,A,10,5,pigeonpeas,1,0.8571,0
+GA+FIS,A,10,5,pomegranate,1,0.0,0
+GA+FIS,A,10,5,rice,2,0.3846,0
+GA+FIS,A,10,5,watermelon,1,0.6667,0
+GA+ANFIS,A,10,5,apple,2,1.0,0
+GA+ANFIS,A,10,5,banana,1,1.0,0
+GA+ANFIS,A,10,5,blackgram,1,0.9091,0
+GA+ANFIS,A,10,5,chickpea,1,1.0,0
+GA+ANFIS,A,10,5,coconut,1,0.9744,0
+GA+ANFIS,A,10,5,coffee,1,0.7879,0
+GA+ANFIS,A,10,5,cotton,1,0.9756,0
+GA+ANFIS,A,10,5,grapes,1,1.0,0
+GA+ANFIS,A,10,5,jute,2,0.8837,0
+GA+ANFIS,A,10,5,kidneybeans,1,1.0,0
+GA+ANFIS,A,10,5,lentil,2,0.9231,0
+GA+ANFIS,A,10,5,maize,2,0.8444,0
+GA+ANFIS,A,10,5,mango,1,0.9524,0
+GA+ANFIS,A,10,5,mothbeans,1,0.9744,0
+GA+ANFIS,A,10,5,mungbean,1,1.0,0
+GA+ANFIS,A,10,5,muskmelon,1,1.0,0
+GA+ANFIS,A,10,5,orange,1,1.0,0
+GA+ANFIS,A,10,5,papaya,2,0.9756,0
+GA+ANFIS,A,10,5,pigeonpeas,1,0.9189,0
+GA+ANFIS,A,10,5,pomegranate,1,1.0,0
+GA+ANFIS,A,10,5,rice,2,0.8649,0
+GA+ANFIS,A,10,5,watermelon,1,1.0,0
+GA+FIS,B,10,5,apple,5,0.9524,0
+GA+FIS,B,10,5,banana,4,1.0,0
+GA+FIS,B,10,5,blackgram,3,0.6286,0
+GA+FIS,B,10,5,chickpea,4,0.9091,0
+GA+FIS,B,10,5,coconut,5,1.0,0
+GA+FIS,B,10,5,coffee,2,0.75,0
+GA+FIS,B,10,5,cotton,3,1.0,0
+GA+FIS,B,10,5,grapes,3,0.9474,0
+GA+FIS,B,10,5,jute,4,0.7018,0
+GA+FIS,B,10,5,kidneybeans,3,0.8421,0
+GA+FIS,B,10,5,lentil,4,0.7692,0
+GA+FIS,B,10,5,maize,3,0.8372,0
+GA+FIS,B,10,5,mango,4,0.7907,0
+GA+FIS,B,10,5,mothbeans,4,0.7568,0
+GA+FIS,B,10,5,mungbean,1,1.0,0
+GA+FIS,B,10,5,muskmelon,3,0.7805,0
+GA+FIS,B,10,5,orange,3,0.8293,0
+GA+FIS,B,10,5,papaya,4,0.9189,0
+GA+FIS,B,10,5,pigeonpeas,3,0.7879,0
+GA+FIS,B,10,5,pomegranate,4,0.8205,0
+GA+FIS,B,10,5,rice,2,0.6207,0
+GA+FIS,B,10,5,watermelon,2,0.7692,0
+GA+ANFIS,B,10,5,apple,1,1.0,0
+GA+ANFIS,B,10,5,banana,1,1.0,0
+GA+ANFIS,B,10,5,blackgram,2,0.9048,0
+GA+ANFIS,B,10,5,chickpea,1,1.0,0
+GA+ANFIS,B,10,5,coconut,1,0.8947,0
+GA+ANFIS,B,10,5,coffee,1,0.9756,0
+GA+ANFIS,B,10,5,cotton,2,0.9756,0
+GA+ANFIS,B,10,5,grapes,2,1.0,0
+GA+ANFIS,B,10,5,jute,2,0.9231,0
+GA+ANFIS,B,10,5,kidneybeans,3,1.0,0
+GA+ANFIS,B,10,5,lentil,2,0.8889,0
+GA+ANFIS,B,10,5,maize,3,0.9189,0
+GA+ANFIS,B,10,5,mango,2,0.8718,0
+GA+ANFIS,B,10,5,mothbeans,2,0.8261,0
+GA+ANFIS,B,10,5,mungbean,1,1.0,0
+GA+ANFIS,B,10,5,muskmelon,2,0.9524,0
+GA+ANFIS,B,10,5,orange,1,0.9524,0
+GA+ANFIS,B,10,5,papaya,5,1.0,0
+GA+ANFIS,B,10,5,pigeonpeas,1,0.9474,0
+GA+ANFIS,B,10,5,pomegranate,1,0.95,0
+GA+ANFIS,B,10,5,rice,2,0.9268,0
+GA+ANFIS,B,10,5,watermelon,2,0.9474,0
+GA+FIS,C,10,5,apple,2,1.0,0
+GA+FIS,C,10,5,banana,3,0.678,0
+GA+FIS,C,10,5,blackgram,3,0.7273,0
+GA+FIS,C,10,5,chickpea,1,1.0,0
+GA+FIS,C,10,5,coconut,1,0.9756,0
+GA+FIS,C,10,5,coffee,2,0.75,0
+GA+FIS,C,10,5,cotton,2,0.6667,0
+GA+FIS,C,10,5,grapes,5,1.0,0
+GA+FIS,C,10,5,jute,3,0.7018,0
+GA+FIS,C,10,5,kidneybeans,2,0.9756,0
+GA+FIS,C,10,5,lentil,2,0.4878,0
+GA+FIS,C,10,5,maize,1,0.4667,0
+GA+FIS,C,10,5,mango,2,0.9302,0
+GA+FIS,C,10,5,mothbeans,2,0.5714,0
+GA+FIS,C,10,5,mungbean,3,0.9091,0
+GA+FIS,C,10,5,muskmelon,1,1.0,0
+GA+FIS,C,10,5,orange,4,0.8889,0
+GA+FIS,C,10,5,papaya,3,0.7097,0
+GA+FIS,C,10,5,pigeonpeas,4,0.8889,0
+GA+FIS,C,10,5,pomegranate,2,0.8837,0
+GA+FIS,C,10,5,rice,2,0.5714,0
+GA+FIS,C,10,5,watermelon,2,0.8889,0
+GA+ANFIS,C,10,5,apple,3,1.0,0
+GA+ANFIS,C,10,5,banana,3,1.0,0
+GA+ANFIS,C,10,5,blackgram,3,0.878,0
+GA+ANFIS,C,10,5,chickpea,2,1.0,0
+GA+ANFIS,C,10,5,coconut,3,1.0,0
+GA+ANFIS,C,10,5,coffee,5,1.0,0
+GA+ANFIS,C,10,5,cotton,4,1.0,0
+GA+ANFIS,C,10,5,grapes,6,1.0,0
+GA+ANFIS,C,10,5,jute,3,0.8636,0
+GA+ANFIS,C,10,5,kidneybeans,4,0.9756,0
+GA+ANFIS,C,10,5,lentil,4,0.878,0
+GA+ANFIS,C,10,5,maize,5,0.9756,0
+GA+ANFIS,C,10,5,mango,3,0.9756,0
+GA+ANFIS,C,10,5,mothbeans,2,0.9744,0
+GA+ANFIS,C,10,5,mungbean,3,0.9756,0
+GA+ANFIS,C,10,5,muskmelon,2,1.0,0
+GA+ANFIS,C,10,5,orange,4,1.0,0
+GA+ANFIS,C,10,5,papaya,2,0.9744,0
+GA+ANFIS,C,10,5,pigeonpeas,3,0.8571,0
+GA+ANFIS,C,10,5,pomegranate,3,1.0,0
+GA+ANFIS,C,10,5,rice,5,0.8649,0
+GA+ANFIS,C,10,5,watermelon,4,1.0,0

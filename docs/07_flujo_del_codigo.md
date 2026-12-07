@@ -363,4 +363,85 @@ Después de ejecutar, abrir la libreta y confirmar que:
 
 ---
 
+## 8. Pipeline de la entrega final (Bloque 4)
+
+El Bloque 4 no reutiliza el `60/20/20` fijo del Avance 2: aplica un K-Fold
+estratificado externo de 5 folds. En cada fold, el 80 % de desarrollo se parte
+otra vez 75/25, de modo que el modelo ve `1,320` parcelas de Train interno,
+`440` de Validation y `440` de Test que no toca hasta el final.
+
+### 8.1 Orquestador y modos
+
+| Modo | Folds | Semillas | GA+ANN (pop/gen) | GA+FIS (pop/gen) | GA+ANFIS (pop/gen) | Uso |
+|---|---|---|---|---|---|---|
+| `fast` | 5 | 1 | 8/8 | 12/10 | 6/6 | prueba de humo |
+| `standard` | 5 | 1 | 12/10 | 15/15 | 15/15 | cuaderno `03` |
+| `full` | 5 | 5 | 30/50 | 30/50 | 30/50 | presupuesto oficial |
+
+```bash
+uv run python run_final_experiments.py --mode standard --tag final_standard
+uv run python run_final_experiments.py --mode full --tag full
+```
+
+Los tres modos comparten el mismo protocolo; solo cambia el presupuesto
+evolutivo. El checkpoint `results/final_runs_<tag>.json` permite reanudar sin
+repetir modelos ya completados.
+
+### 8.2 Mapa de dependencias nuevas
+
+```text
+coverage.py
+  └── (sin dependencias internas)
+
+final_experiments.py
+  ├── data_loader.py (FoldSplit, make_stratified_folds)
+  ├── coverage.py (active_rules_per_class, repair_full_class_coverage, uncovered_classes)
+  ├── fis_sugeno.py (SYSTEM_CONFIGS, PureSugenoFIS, build_uniform_mfs, generate_rules_with_weights)
+  ├── ga_optimizer.py (ChromosomeCodec, build_ga_anfis_model, repair_monotonic_centers)
+  ├── mlp_standalone.py (FlexibleANN, CropMLP, train_classifier, predict_classifier)
+  ├── anfis_pytorch.py (ANFISNetwork, train_anfis)
+  └── final_figures.py (las cuatro figuras)
+
+final_figures.py
+  └── matplotlib + pandas (sin dependencias de src/)
+
+run_final_experiments.py
+  └── final_experiments.py (CLI, presets y checkpoints)
+```
+
+### 8.3 Artefactos de la entrega final
+
+| Archivo | Contenido |
+|---|---|
+| `results/final_kfold_results_by_fold.csv` | Una fila por modelo, fold y semilla |
+| `results/final_summary_mean_std.csv` | Media ± desviación por familia y sistema |
+| `results/final_class_coverage_report.csv` | Reglas activas y F1 por cultivo |
+| `results/final_pareto_front.csv` | Pesos, reglas activas, F1 de Validation/Test y marca de punto no dominado |
+| `results/final_statistical_tests.csv` | Wilcoxon pareado y Friedman global |
+| `results/final_runs_<tag>.json` | Checkpoint completo con historiales de fitness |
+| `figures/final/final_kfold_boxplot_f1.png` | Distribución de Macro F1 por fold y semilla |
+| `figures/final/final_pareto_front_ABC.png` | Frente de Pareto y cota del árbol de 34 hojas |
+| `figures/final/final_class_coverage_rice_jute.png` | Cobertura antes/después y F1 de rice/jute |
+| `figures/final/final_ga_convergence_multiseed.png` | Convergencia media ± 1 desviación |
+
+### 8.4 Reglas de aislamiento que añade el Bloque 4
+
+1. `assert_no_leakage` verifica en cada fold que Train, Validation y Test son disjuntos.
+2. El `MinMaxScaler` y el K-Means de reglas se ajustan solo con Train interno.
+3. El fitness de todos los GA se calcula solo en Validation.
+4. El Test del fold se evalúa una única vez, después de reentrenar al mejor cromosoma.
+5. El barrido Pareto se compara en Validation; el Test solo se reporta.
+
+### 8.5 Cuaderno de la entrega final
+
+```bash
+uv run jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 03_entrega_final_kfold_multiseed.ipynb
+```
+
+El cuaderno `03` importa los módulos de `src/` (a diferencia del `02`, que es
+autocontenido), reutiliza el checkpoint `results/final_runs_final_standard.json`
+y presenta las cuatro tareas con sus tablas y figuras.
+
+---
+
 El siguiente documento (`08_diccionario_analogias.md`) traduce cada concepto técnico a situaciones cotidianas. La decisión de mantener PyTorch/NumPy y no migrar a `scikit-fuzzy` se documenta en `docs/12_decision_skfuzzy_vs_pytorch.md`.

@@ -1,6 +1,6 @@
 # 06. Glosario de Funciones y Módulos (src/)
 
-Este documento inventaria los 7 archivos en `src/` y documenta cada clase y función relevante con exactitud: qué hace, qué recibe (entradas), qué devuelve (salidas) y por qué existe en el sistema. Todos los nombres, firmas y rutas coinciden con la implementación real. El motor difuso se implementa directamente sobre PyTorch/NumPy; no se usa `scikit-fuzzy` (justificación en `docs/12_decision_skfuzzy_vs_pytorch.md`).
+Este documento inventaria los 10 archivos en `src/` y documenta cada clase y función relevante con exactitud: qué hace, qué recibe (entradas), qué devuelve (salidas) y por qué existe en el sistema. Todos los nombres, firmas y rutas coinciden con la implementación real. El motor difuso se implementa directamente sobre PyTorch/NumPy; no se usa `scikit-fuzzy` (justificación en `docs/12_decision_skfuzzy_vs_pytorch.md`).
 
 No se asume conocimiento previo.
 
@@ -11,13 +11,16 @@ No se asume conocimiento previo.
 ```
 src/
 ├── __init__.py        — Paquete modular (sin código funcional)
-├── data_loader.py     — Carga de datos, universos U y escalado
+├── data_loader.py     — Carga de datos, universos U, K-Fold y escalado
 ├── mlp_standalone.py  — Red neuronal MLP + SHAP
 ├── fis_sugeno.py      — Sistemas difusos puros A, B y C
 ├── kmeans_rules.py    — K-Means por cultivo: centroides, reglas y figuras
 ├── anfis_pytorch.py   — Red neuro-difusa ANFIS en PyTorch
 ├── ga_optimizer.py    — Optimizador evolutivo PyGAD
-└── explainability.py  — Gráficas, extracción de reglas y Frente de Pareto
+├── explainability.py  — Gráficas, extracción de reglas y Frente de Pareto
+├── coverage.py        — Cobertura por cultivo y reparación de la máscara
+├── final_experiments.py — K-Fold, GA+ANN/FIS/ANFIS, Pareto y tests
+└── final_figures.py   — Figuras de la entrega final
 ```
 
 ---
@@ -60,6 +63,40 @@ Archivo: `src/data_loader.py`
 
 **Salida:** Tupla de 8 elementos: `(X_tr, y_tr, X_va, y_va, X_te, y_te, label_encoder, scaler_o_None)`.
 **Por qué existe:** Es el punto único de entrada a los datos. Toda la aplicación usa esta función para garantizar consistencia entre módulos.
+
+### Clase `FoldSplit`
+
+**Qué hace:** Contenedor inmutable con un fold completo del protocolo final.
+
+**Atributos:**
+- `fold` (int): índice 1..5.
+- `train_idx`, `val_idx`, `test_idx` (np.ndarray): índices globales de cada partición.
+- `X_train`, `y_train`, `X_val`, `y_val`, `X_test`, `y_test` (np.ndarray): datos en unidades físicas.
+- `X_train_scaled`, `X_val_scaled`, `X_test_scaled` (np.ndarray): datos escalados para la ANN.
+
+**Por qué existe:** Evita pasar diez arrays sueltos y hace explícito qué conjunto ve cada modelo.
+
+### Función `load_full_dataset()`
+
+**Qué hace:** Carga las 2,200 filas del dataset original y verifica su integridad.
+
+**Proceso:** Comprueba 2,200 filas, 22 cultivos, 100 parcelas por cultivo y 0 duplicados exactos.
+**Salida:** `(X, y, label_encoder)` con `X` en unidades físicas.
+**Por qué existe:** El K-Fold se construye sobre el dataset completo, no sobre las particiones fijas 60/20/20 del Avance 2.
+
+### Función `make_stratified_folds(n_splits=5, seed=42, val_fraction=0.25, scale=True)`
+
+**Qué hace:** Genera los folds externos con `StratifiedKFold` y, dentro de cada uno, separa el desarrollo en Train interno y Validation.
+
+**Entrada:**
+- `n_splits` (int): número de folds (5 por defecto).
+- `seed` (int): semilla del `StratifiedKFold` y del escalador.
+- `val_fraction` (float): fracción del 80 % de desarrollo que va a Validation (0.25 → 60/20/20 global).
+- `scale` (bool): si `True`, ajusta un `MinMaxScaler` solo con Train interno y transforma Validation y Test.
+
+**Proceso:** Por cada fold, el 20 % externo es Test; del 80 % restante, el 75 % es Train interno y el 25 % es Validation. El escalador y el K-Means de reglas se ajustan solo con Train interno.
+**Salida:** `(folds: list[FoldSplit], label_encoder)`.
+**Por qué existe:** Implementa el protocolo de la Tarea 2 sin fuga de información.
 
 ### Bloque `if __name__ == "__main__"`
 
@@ -378,6 +415,10 @@ Archivo: `src/ga_optimizer.py`
 **Entrada (constructor):**
 - `num_terms` (int): número de términos del sistema.
 - `num_rules` (int): número total de reglas iniciales.
+- `rule_classes` (np.ndarray): clase de cada regla, necesaria para medir cobertura.
+- `enforce_full_class_coverage` (bool): si `True`, la decodificación repara la máscara.
+- `rule_priorities` (np.ndarray): peso de clúster de cada regla; decide qué reglas se reactivan.
+- `num_classes` (int): 22.
 
 **Atributos importantes:**
 - `n_hyper = 3`, `n_centers = 7 * num_terms`, `n_sigmas = 7 * num_terms`, `n_mask = num_rules`.
@@ -391,6 +432,12 @@ Archivo: `src/ga_optimizer.py`
 - **Entrada:** array crudo de genes.
 - **Proceso:** Decodifica bloque 1 (hiperparámetros), repara bloque 2 (centros y sigmas), valida bloque 3 (máscara, al menos 1 regla activa), computa `p_invalid`.
 - **Salida:** Tupla `(hyper, centers, sigmas, mask, p_invalid, repaired_vec)`.
+
+**Método `decode_with_info(solution)`:**
+- **Entrada:** array crudo de genes.
+- **Proceso:** Igual que `decode_and_repair`, pero además calcula la cobertura por clase antes y después de reparar y registra qué reglas se reactivaron.
+- **Salida:** Tupla `(hyper, centers, sigmas, mask, p_invalid, repaired_vec, info)` con `info = {"uncovered_before", "uncovered_after", "reactivated"}`.
+- **Por qué existe:** Permite auditar la Tarea 1 (cobertura por cultivo) y reutilizar el mismo cromosoma con y sin reparación.
 
 **Método `create_initial_population(pop_size, init_centers, init_sigmas, seed)`:**
 - **Entrada:** tamaño de población, centros y sigmas iniciales, semilla.
@@ -637,6 +684,92 @@ Archivo: `src/__init__.py`
 
 **Contenido:** Solo el docstring `"""Modular package for Crop Recommendation Neuro-Fuzzy + GA system."""`.
 **Por qué existe:** Convierte la carpeta `src/` en un paquete de Python importable, permitiendo usar `from src.data_loader import ...` desde cualquier módulo.
+
+---
+
+## 9. src/coverage.py
+
+Archivo: `src/coverage.py`
+
+### Función `active_rules_per_class(mask, rule_classes, num_classes=22)`
+
+**Qué hace:** Cuenta cuántas reglas activas pertenecen a cada cultivo.
+
+**Entrada:** `mask` (0/1 por regla), `rule_classes` (clase de cada regla) y `num_classes`.
+**Salida:** Array de 22 enteros.
+**Por qué existe:** Es la métrica base de la Tarea 1: un cultivo con 0 reglas queda sin explicación.
+
+### Función `uncovered_classes(mask, rule_classes, num_classes=22)`
+
+**Qué hace:** Devuelve el número de cultivos con cero reglas activas.
+**Por qué existe:** Es el término que penaliza el fitness (`-5.0 * uncovered`).
+
+### Función `repair_full_class_coverage(mask, rule_classes, num_classes=22, priorities=None)`
+
+**Qué hace:** Reactiva reglas hasta que las 22 clases tengan al menos una.
+
+**Proceso:** Para cada clase sin cobertura, activa la regla de mayor prioridad (peso de clúster) que pertenezca a esa clase. Si no hay prioridades, usa el orden natural.
+**Salida:** `(mask_reparada, reglas_reactivadas)`.
+**Por qué existe:** Garantiza `uncovered_classes == 0` sin repetir el GA.
+
+### Función `rule_priorities_from_clusters(...)`
+
+**Qué hace:** Deriva la prioridad de cada regla a partir del peso del clúster que la originó.
+**Por qué existe:** Al reparar conviene reactivar primero las reglas que representan más parcelas.
+
+---
+
+## 10. src/final_experiments.py
+
+Archivo: `src/final_experiments.py`
+
+### Clase `ExperimentConfig`
+
+Configuración inmutable del protocolo. Presets: `fast()`, `standard()` y `full()`; `with_overrides(**kwargs)` cambia solo los campos indicados.
+
+| Campo | `fast` | `standard` | `full` |
+|---|---|---|---|
+| `n_splits` | 5 | 5 | 5 |
+| `seeds` | `(10,)` | `(10,)` | `(10,20,30,40,50)` |
+| `pop_ann` / `gen_ann` | 8/8 | 12/10 | 30/50 |
+| `pop_fis` / `gen_fis` | 12/10 | 15/15 | 30/50 |
+| `pop_anfis` / `gen_anfis` | 6/6 | 15/15 | 30/50 |
+| `lambda_cov` | 5.0 | 5.0 | 5.0 |
+
+### Funciones de una corrida
+
+- `run_mlp_baseline(split, seed, epochs=30)` — MLP 64-32 sobre Train interno escalado.
+- `run_decision_tree_baseline(split, seed, max_leaf_nodes=34)` — cota de interpretabilidad.
+- `run_fis_baseline(split, system, seed, rules=None)` — FIS puro sin entrenamiento.
+- `run_anfis_baseline(split, system, seed, epochs=30, rules=None)` — ANFIS con Adam.
+- `run_ga_ann(split, seed, pop_size, num_generations, epochs_fast, epochs_final)` — GA de 8 genes.
+- `run_ga_fis(split, system, seed, pop_size, num_generations, weights, lambda_cov, enforce_full_class_coverage=True, rules=None)` — GA de MFs + máscara, sin gradiente.
+- `run_ga_anfis(split, system, seed, pop_size, num_generations, epochs_fast, epochs_final, weights, lambda_cov, enforce_full_class_coverage=True, rules=None, ...)` — GA de hiperparámetros + MFs + máscara, con reentrenamiento final.
+- `run_coverage_ablation(...)` y `run_avance2_coverage_case_study(...)` — comparaciones antes/después de reparar.
+- `run_final_pipeline(config, tag, force=False)` — orquesta todo, escribe checkpoints y artefactos.
+- `build_summary`, `build_coverage_report`, `add_pareto_flag`, `run_statistical_tests`, `build_artifacts` — tablas y figuras.
+- `assert_no_leakage(folds)` — aborta si Train/Val/Test se solapan.
+
+### Clase `RunCheckpoint`
+
+Guarda `{config, runs}` en `results/final_runs_<tag>.json`. `find(key)` recupera un modelo ya hecho y `add(record)` lo persiste de forma atómica.
+
+### Nota sobre `FIS Puro`
+
+Como no tiene parámetros entrenados por gradiente, se reportan parámetros estructurales `14·M + active_rules·22` (centros + anchuras + consecuentes), no parámetros ajustados.
+
+---
+
+## 11. src/final_figures.py
+
+Archivo: `src/final_figures.py`
+
+- `plot_kfold_boxplot(runs_df, output_path)` — caja + puntos de Macro F1 por familia.
+- `plot_pareto_abc(pareto_df, dt_leaves, dt_f1, output_path)` — reglas activas vs F1 de Validation, frente no dominado y cota del árbol.
+- `plot_class_coverage(ablation, class_names, output_path)` — barras antes/después por cultivo y F1 de `rice`/`jute`.
+- `plot_convergence_multiseed(histories, output_path)` — media ± 1 desviación de la mejor aptitud por generación.
+
+Todas usan fondo blanco, cuadrícula tenue y la paleta Gruvbox del resto del proyecto.
 
 ---
 

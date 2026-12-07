@@ -87,6 +87,52 @@ def cluster_crop_centroids(
     return u_min + km.cluster_centers_.astype(np.float32) * (u_max - u_min)
 
 
+def generate_rules_with_weights(
+    X_train: np.ndarray,
+    y_train: np.ndarray,
+    num_terms: int,
+    centers: np.ndarray,
+    num_classes: int = 22,
+    seed: int = SEED,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Generate K * num_classes rules plus each prototype's cluster size.
+
+    Clustering distances are normalized by universe width [U_min, U_max] so all
+    7 physical features contribute equally, then prototypes are mapped back to
+    physical units and matched to the nearest linguistic MF per variable.
+
+    Returns:
+        ``antecedent_terms`` (R, 7), ``rule_classes`` (R,) and
+        ``rule_weights`` (R,), where the weight is the number of parcels that
+        fell in the prototype's cluster.  The weight is used by the coverage
+        repair to reactivate the most representative rule of an uncovered crop.
+    """
+    u_min, u_max = get_universe_bounds()
+    widths = u_max - u_min
+
+    antecedent_terms: List[np.ndarray] = []
+    rule_classes: List[int] = []
+    rule_weights: List[int] = []
+
+    for cls in range(num_classes):
+        km, _ = fit_crop_kmeans(X_train[y_train == cls], num_terms, seed + cls)
+        centroids_phys = u_min + km.cluster_centers_.astype(np.float32) * widths
+        cluster_sizes = np.bincount(km.labels_, minlength=num_terms)
+
+        for proto, size in zip(centroids_phys, cluster_sizes):
+            # Closest MF center per variable in original physical units
+            terms_idx = np.argmin(np.abs(centers - proto[:, None]), axis=1)
+            antecedent_terms.append(terms_idx.astype(np.int64))
+            rule_classes.append(cls)
+            rule_weights.append(int(size))
+
+    return (
+        np.vstack(antecedent_terms),
+        np.array(rule_classes, dtype=np.int64),
+        np.array(rule_weights, dtype=np.int64),
+    )
+
+
 def generate_rules_by_clustering(
     X_train: np.ndarray,
     y_train: np.ndarray,
@@ -97,25 +143,18 @@ def generate_rules_by_clustering(
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Generate K * num_classes rules by per-class K-Means clustering on Train.
 
-    Clustering distances are normalized by universe width [U_min, U_max] so all 7
-    physical features contribute equally, then prototypes are mapped back to
-    physical units and matched to the nearest linguistic MF per variable.
+    Thin wrapper around :func:`generate_rules_with_weights` for callers that do
+    not need the prototype weights.
     """
-    antecedent_terms: List[np.ndarray] = []
-    rule_classes: List[int] = []
-
-    for cls in range(num_classes):
-        centroids_phys = cluster_crop_centroids(
-            X_train[y_train == cls], num_terms, seed + cls
-        )
-
-        for proto in centroids_phys:
-            # Closest MF center per variable in original physical units
-            terms_idx = np.argmin(np.abs(centers - proto[:, None]), axis=1)
-            antecedent_terms.append(terms_idx.astype(np.int64))
-            rule_classes.append(cls)
-
-    return np.vstack(antecedent_terms), np.array(rule_classes, dtype=np.int64)
+    antecedent_terms, rule_classes, _ = generate_rules_with_weights(
+        X_train,
+        y_train,
+        num_terms=num_terms,
+        centers=centers,
+        num_classes=num_classes,
+        seed=seed,
+    )
+    return antecedent_terms, rule_classes
 
 
 class PureSugenoFIS:

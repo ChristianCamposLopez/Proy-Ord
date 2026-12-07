@@ -7,7 +7,7 @@
 - [x] **Bloque 2:** `src/fis_sugeno.py` (A=66, B=110, C=154) y `src/anfis_pytorch.py` (ANFIS sin GA).
 - [x] **Bloque 3 (Avance 2):** `src/ga_optimizer.py`, `src/explainability.py`, PyGAD sobre Sistema B (pop=15, gen=15, 6 épocas rápidas + 30 finales) y documentación en `docs/`.
 - [x] **Entregables Avance 2 (1 Dic):** Cuaderno autocontenido ejecutado con **0 errores**, 16 celdas de código, 53 figuras y 12 artefactos en `results/`. **Avance 2: 100% terminado.**
-- [ ] **Bloque 4 (Meta Final — 9/10 Dic):** Corridas completas 5 semillas (`10, 20, 30, 40, 50`), barrido de Pareto ($\mu \pm \sigma$) y `.ipynb` final.
+- [x] **Bloque 4 (Meta Final — 9/10 Dic):** Pipeline K-Fold, multi-semilla y Pareto implementado; cuaderno `03` ejecutado con 0 errores en modo `standard` (5 folds, 1 semilla). El modo `full` (5 semillas, `pop=30`, `gen=50`) queda listo para la corrida oficial.
 
 ## 2. Métricas Actuales (Test)
 
@@ -113,3 +113,71 @@
 
 1. Ejecutar manualmente las corridas completas de **5 semillas (`10 20 30 40 50`)** en `A, B, C` y el **barrido de pesos de Pareto** (`docs/07_flujo_del_codigo.md`).
 2. Regenerar el frente de Pareto (`uv run python -m src.explainability`), consolidar tablas $\mu \pm \sigma$ en `results/` y construir el `.ipynb` final ejecutable.
+
+---
+
+## 8. Bloque 4 — Entrega final (K-Fold y multi-semilla)
+
+### 8.1 Módulos nuevos
+
+| Archivo | Función |
+| :--- | :--- |
+| `src/coverage.py` | Reglas activas por cultivo, clases sin cubrir y reparación de cobertura |
+| `src/final_experiments.py` | K-Fold estratificado, GA+ANN, GA+FIS, GA+ANFIS A/B/C, Pareto, tests y tablas |
+| `src/final_figures.py` | Boxplot K-Fold, Pareto A/B/C, cobertura rice/jute y convergencia multi-semilla |
+| `run_final_experiments.py` | CLI `--mode fast|standard|full`, checkpoints y reanudación |
+| `03_entrega_final_kfold_multiseed.ipynb` | Cuaderno reproducible que orquesta `src/` |
+
+### 8.2 Protocolo
+
+- `StratifiedKFold(n_splits=5)`: 1,320 Train interno / 440 Validation / 440 Test por fold.
+- Escalador y K-Means solo en Train interno; Test del fold una sola vez.
+- Cobertura: `fitness -= 5.0 * uncovered_classes` y reparación `enforce_full_class_coverage=True`.
+- Genomas: ANN 8 genes; FIS `14·M + R`; ANFIS A/B/C 111/183/255 genes.
+- Presupuesto oficial: `pop=30`, `gen=50`, semillas `[10, 20, 30, 40, 50]` (`--mode full`).
+- Presupuesto del cuaderno: `standard` (5 folds, 1 semilla, pop/gen 15).
+
+### 8.3 Comandos
+
+```bash
+uv run python run_final_experiments.py --mode standard --tag final_standard
+uv run python run_final_experiments.py --mode full --tag full
+uv run jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 03_entrega_final_kfold_multiseed.ipynb
+```
+
+### 8.4 Artefactos
+
+- `results/final_kfold_results_by_fold.csv`
+- `results/final_summary_mean_std.csv`
+- `results/final_class_coverage_report.csv`
+- `results/final_pareto_front.csv`
+- `results/final_statistical_tests.csv`
+- `results/final_runs_<tag>.json`
+- `figures/final/final_kfold_boxplot_f1.png`
+- `figures/final/final_pareto_front_ABC.png`
+- `figures/final/final_class_coverage_rice_jute.png`
+- `figures/final/final_ga_convergence_multiseed.png`
+
+### 8.5 Resultados (modo `standard`: 5 folds, 1 semilla, pop/gen 15)
+
+| Modelo | Reglas activas | Macro F1 Test (μ ± σ) | Parámetros |
+| :--- | :---: | :---: | :---: |
+| Árbol de Decisión | 34 | 0.9812 ± 0.0049 | 34 |
+| MLP Base | - | 0.9542 ± 0.0110 | 3,318 |
+| GA+ANN | - | 0.9809 ± 0.0040 | 4,867 ± 2,138 |
+| FIS Puro (B) | 110 | 0.9331 ± 0.0050 | 2,490 |
+| ANFIS sin GA (B) | 110 | 0.9638 ± 0.0106 | 19,430 |
+| GA+FIS (B) | 69.0 ± 8.2 | 0.8368 ± 0.0165 | 1,588 ± 180 |
+| GA+ANFIS (A) | 28.8 ± 2.3 | 0.9655 ± 0.0080 | 5,111 ± 407 |
+| GA+ANFIS (B) | 44.2 ± 4.6 | 0.9625 ± 0.0078 | 7,849 ± 813 |
+| GA+ANFIS (C) | 71.4 ± 9.2 | 0.9506 ± 0.0139 | 12,664 ± 1,615 |
+
+**Cobertura (caso real del Avance 2):** 43/110 reglas activas con `uncovered = 3` (`rice`, `jute`, `pomegranate`). Tras reparar: `uncovered = 0`, Macro F1 0.9720 → 0.9771, `rice` 0.8000 → 0.9744 y `jute` 0.7097 → 0.9756. Se reactivan las reglas 41, 97 y 104.
+
+**Pareto:** los 12 puntos (3 sistemas × 4 pesos) mantienen `uncovered = 0`; el peso por defecto `0.75/0.15/0.10` es no dominado en A y B.
+
+**Tests:** Wilcoxon pareado con 5 bloques → p = 0.0625 (no significativo, mínimo posible con 5 pares); Friedman global → p = 0.000383 (significativo). El modo `full` con 5 semillas aumenta la potencia.
+
+**Cuaderno `03`:** 20 celdas (12 de código), 0 errores, 4 figuras inline, `nbformat.validate` limpio.
+
+**Artefactos:** `results/final_*.csv`, `results/final_runs_final_standard.json`, `figures/final/final_*.png` (4).
