@@ -1,0 +1,11 @@
+Cultivo_Real,Cultivo_Predicho,Conteo_Fallas,Diagnostico_Agronomico
+maize,cotton,4,Grupos diferentes; revisar solapamiento de variables específicas
+papaya,jute,3,Grupos diferentes; revisar solapamiento de variables específicas
+rice,jute,3,Grupos diferentes; revisar solapamiento de variables específicas
+mothbeans,blackgram,2,Mismo grupo agronómico: leguminosas (rangos edafoclimáticos solapados)
+pigeonpeas,mango,2,Grupos diferentes; revisar solapamiento de variables específicas
+blackgram,lentil,1,Mismo grupo agronómico: leguminosas (rangos edafoclimáticos solapados)
+jute,rice,1,Grupos diferentes; revisar solapamiento de variables específicas
+mothbeans,lentil,1,Mismo grupo agronómico: leguminosas (rangos edafoclimáticos solapados)
+pigeonpeas,coffee,1,Grupos diferentes; revisar solapamiento de variables específicas
+watermelon,muskmelon,1,Mismo grupo agronómico: frutas (rangos edafoclimáticos solapados)

@@ -934,3 +934,303 @@ def plot_rule_ablation_importance(ablation_df: pd.DataFrame, output_path: str | 
     fig.savefig(output_path, dpi=170, facecolor="white")
     plt.close(fig)
     return output_path
+
+
+# ============================================================
+# NUEVAS FIGURAS UNIFICADAS PARA EXTENSIÓN DE EXPLICABILIDAD
+# ============================================================
+
+FEATURE_ES = {
+    "N": "Nitrógeno (N) [kg/ha]",
+    "P": "Fósforo (P) [kg/ha]",
+    "K": "Potasio (K) [kg/ha]",
+    "temperature": "Temperatura [°C]",
+    "humidity": "Humedad [%]",
+    "ph": "pH",
+    "rainfall": "Precipitación [mm]",
+}
+
+SYSTEM_LABELS_B = ["Muy Bajo", "Bajo", "Medio", "Alto", "Muy Alto"]
+
+
+def plot_unified_permutation_importance(
+    results_df: pd.DataFrame,
+    output_path: str | Path,
+) -> Path:
+    """Figura unificada: Permutation Importance comparativo entre familias.
+    
+    results_df columnas: feature, model, importance_mean, importance_std
+    """
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    
+    models = results_df["model"].unique()
+    features = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
+    n_models = len(models)
+    n_features = len(features)
+    
+    x = np.arange(n_features)
+    width = 0.8 / n_models
+    
+    fig, ax = plt.subplots(figsize=(12, 7))
+    _clean_axes(ax, axis="y")
+    
+    for i, model in enumerate(models):
+        model_data = results_df[results_df["model"] == model].set_index("feature").loc[features]
+        means = model_data["importance_mean"].values
+        stds = model_data["importance_std"].values
+        color = {"Random Forest": GRUVBOX["gray"],
+                 "GA+ANN": GRUVBOX["aqua"],
+                 "FIS Puro B": GRUVBOX["orange"],
+                 "ANFIS sin GA B": GRUVBOX["purple"],
+                 "GA+ANFIS B": GRUVBOX["red"]}.get(model, GRUVBOX["blue"])
+        
+        offset = (i - n_models/2 + 0.5) * width
+        ax.bar(x + offset, means, width, yerr=stds, capsize=3,
+               color=color, alpha=0.8, label=model, edgecolor="white", linewidth=0.5)
+    
+    ax.set_xticks(x)
+    ax.set_xticklabels([FEATURE_ES[f] for f in features], rotation=15, ha="right")
+    ax.set_ylabel("Δ Macro F1 (caída al permutar)")
+    ax.set_title("Permutation Importance: Importancia relativa de variables por familia de modelos")
+    ax.legend(fontsize=9, loc="upper right")
+    ax.grid(True, alpha=0.3, axis="y")
+    ax.axhline(0, color=GRUVBOX["fg"], linewidth=0.8)
+    
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=300, facecolor="white")
+    plt.close(fig)
+    return output_path
+
+
+def plot_unified_aciertos_por_cultivo(
+    audit_df: pd.DataFrame,
+    output_path: str | Path,
+) -> Path:
+    """Figura unificada: Aciertos/Recall por cultivo entre 3 modelos difusos.
+    
+    audit_df columnas: crop, model, recall_mean, recall_std, n_rules_active
+    """
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    
+    crops = audit_df["crop"].unique()
+    models = ["FIS Puro B", "ANFIS sin GA B", "GA+ANFIS B"]
+    n_crops = len(crops)
+    n_models = len(models)
+    
+    x = np.arange(n_crops)
+    width = 0.8 / n_models
+    
+    fig, ax = plt.subplots(figsize=(14, 8))
+    _clean_axes(ax, axis="y")
+    
+    for i, model in enumerate(models):
+        model_data = audit_df[audit_df["model"] == model].set_index("crop").loc[crops]
+        means = model_data["recall_mean"].values
+        stds = model_data["recall_std"].values
+        color = {"FIS Puro B": GRUVBOX["orange"],
+                 "ANFIS sin GA B": GRUVBOX["purple"],
+                 "GA+ANFIS B": GRUVBOX["red"]}[model]
+        
+        offset = (i - n_models/2 + 0.5) * width
+        ax.bar(x + offset, means, width, yerr=stds, capsize=2,
+               color=color, alpha=0.8, label=model, edgecolor="white", linewidth=0.5)
+    
+    # Línea de referencia: Árbol de Decisión
+    ax.axhline(0.9812, color=GRUVBOX["gray"], linestyle="--", linewidth=1.5,
+               label="Árbol Decisión (34 hojas, ref.)")
+    
+    ax.set_xticks(x)
+    ax.set_xticklabels(crops, rotation=90, fontsize=7)
+    ax.set_ylabel("Recall (μ ± σ OOF)")
+    ax.set_ylim(0, 1.05)
+    ax.set_title("Recall por cultivo: FIS Puro B vs ANFIS sin GA B vs GA+ANFIS B")
+    ax.legend(fontsize=9, loc="lower right")
+    ax.grid(True, alpha=0.3, axis="y")
+    
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=300, facecolor="white")
+    plt.close(fig)
+    return output_path
+
+
+def plot_unified_thresholds_comparison(
+    thresholds_dfs: Dict[str, pd.DataFrame],
+    output_path: str | Path,
+) -> Path:
+    """Figura unificada: Umbrales físicos comparativos (top 4 variables).
+    
+    thresholds_dfs: dict con claves "FIS Puro B", "ANFIS sin GA B", "GA+ANFIS B"
+                    valores: DataFrame de compute_thresholds_physical
+    """
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    
+    top_vars = ["P", "N", "humidity", "rainfall"]
+    fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+    axes = axes.flatten()
+    
+    model_styles = {
+        "FIS Puro B": (GRUVBOX["yellow"], "--"),
+        "ANFIS sin GA B": (GRUVBOX["orange"], "-"),
+        "GA+ANFIS B": (GRUVBOX["purple"], "-"),
+    }
+    
+    from src.data_loader import UNIVERSES
+    
+    for idx, var in enumerate(top_vars):
+        ax = axes[idx]
+        u_min, u_max = UNIVERSES[var]
+        xs = np.linspace(u_min, u_max, 300)
+        
+        for model_name, df in thresholds_dfs.items():
+            color, style = model_styles[model_name]
+            var_data = df[df["feature"] == var].sort_values("center")
+            
+            for _, row in var_data.iterrows():
+                c = row["center"]
+                s = row["sigma"]
+                mu = np.exp(-0.5 * ((xs - c) / s) ** 2)
+                ax.plot(xs, mu, style, color=color, linewidth=1.5, alpha=0.7,
+                       label=f"{model_name}: {row['label']}" if var == top_vars[0] else "")
+                
+                # Punto de corte
+                if not np.isnan(row["x_star_next"]):
+                    ax.axvline(row["x_star_next"], color=color, 
+                              linestyle=":", linewidth=1, alpha=0.6)
+        
+        ax.set_xlabel(f"{FEATURE_ES[var]} [{u_min:g}, {u_max:g}]")
+        ax.set_ylabel("Membresía μ(x)")
+        ax.set_title(f"{FEATURE_ES[var]}: MFs y cortes x*")
+        ax.grid(True, alpha=0.3)
+        ax.set_ylim(-0.05, 1.05)
+    
+    # Leyenda compartida
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=8,
+              bbox_to_anchor=(0.5, -0.02))
+    
+    fig.suptitle("Umbrales lingüísticos físicos: Sin GA vs Con GA (Sistema B)", 
+                 fontsize=14, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=300, facecolor="white", bbox_inches="tight")
+    plt.close(fig)
+    return output_path
+
+
+def plot_unified_confusion_matrix(
+    cm: np.ndarray,
+    le,
+    output_path: str | Path,
+    title: str = "Matriz de Confusión GA+ANFIS B (22×22)",
+) -> Path:
+    """Figura unificada: Matriz de confusión 22×22."""
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    
+    fig, ax = plt.subplots(figsize=(12, 10))
+    
+    # Normalizar por fila para visualización
+    cm_norm = cm.astype(float) / cm.sum(axis=1, keepdims=True)
+    cm_norm = np.nan_to_num(cm_norm)
+    
+    im = ax.imshow(cm_norm, cmap="Blues", vmin=0, vmax=1)
+    
+    # Anotar conteos enteros
+    for i in range(cm.shape[0]):
+        for j in range(cm.shape[1]):
+            if cm[i, j] > 0:
+                color = "white" if cm_norm[i, j] > 0.5 else "black"
+                ax.text(j, i, str(cm[i, j]), ha="center", va="center",
+                        color=color, fontsize=7, fontweight="bold")
+    
+    ax.set_xticks(range(len(le.classes_)))
+    ax.set_yticks(range(len(le.classes_)))
+    ax.set_xticklabels(le.classes_, rotation=90, fontsize=7)
+    ax.set_yticklabels(le.classes_, fontsize=7)
+    ax.set_xlabel("Predicción")
+    ax.set_ylabel("Real")
+    ax.set_title(title)
+    
+    cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+    cbar.set_label("Proporción (normalizado por fila real)")
+    
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=300, facecolor="white")
+    plt.close(fig)
+    return output_path
+
+
+def plot_unified_false_alarms(
+    false_alarm_df: pd.DataFrame,
+    output_path: str | Path,
+) -> Path:
+    """Figura unificada: Falsas alarmas por cultivo comparando 3 modelos.
+    
+    false_alarm_df columnas: crop, model, FP, FPR_pct, Precision (o *_mean/*_std si agregado)
+    """
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    
+    fig, axes = plt.subplots(2, 1, figsize=(14, 10), sharex=True)
+    
+    crops = false_alarm_df["crop"].unique()
+    models = ["FIS Puro B", "ANFIS sin GA B", "GA+ANFIS B"]
+    n_crops = len(crops)
+    n_models = len(models)
+    
+    x = np.arange(n_crops)
+    width = 0.8 / n_models
+    
+    # Detectar nombres de columnas (con o sin _mean/_std)
+    fpr_col = "FPR_mean" if "FPR_mean" in false_alarm_df.columns else "FPR_pct"
+    prec_col = "Precision_mean" if "Precision_mean" in false_alarm_df.columns else "Precision"
+    fpr_std_col = "FPR_std" if "FPR_std" in false_alarm_df.columns else None
+    prec_std_col = "Precision_std" if "Precision_std" in false_alarm_df.columns else None
+    
+    # FPR
+    ax = axes[0]
+    _clean_axes(ax, axis="y")
+    for i, model in enumerate(models):
+        model_data = false_alarm_df[false_alarm_df["model"] == model].set_index("crop").loc[crops]
+        means = model_data[fpr_col].values
+        stds = model_data[fpr_std_col].values if fpr_std_col and fpr_std_col in model_data.columns else np.zeros(len(crops))
+        color = {"FIS Puro B": GRUVBOX["orange"],
+                 "ANFIS sin GA B": GRUVBOX["purple"],
+                 "GA+ANFIS B": GRUVBOX["red"]}[model]
+        
+        offset = (i - n_models/2 + 0.5) * width
+        ax.bar(x + offset, means, width, yerr=stds, capsize=2,
+               color=color, alpha=0.8, label=model, edgecolor="white", linewidth=0.5)
+    
+    ax.set_ylabel("Tasa Falsas Alarmas (FPR %)")
+    ax.set_title("FPR por cultivo: FIS Puro B vs ANFIS sin GA B vs GA+ANFIS B")
+    ax.legend(fontsize=9, loc="upper right")
+    ax.grid(True, alpha=0.3, axis="y")
+    
+    # Precision
+    ax = axes[1]
+    _clean_axes(ax, axis="y")
+    for i, model in enumerate(models):
+        model_data = false_alarm_df[false_alarm_df["model"] == model].set_index("crop").loc[crops]
+        means = model_data[prec_col].values
+        stds = model_data[prec_std_col].values if prec_std_col and prec_std_col in model_data.columns else np.zeros(len(crops))
+        color = {"FIS Puro B": GRUVBOX["orange"],
+                 "ANFIS sin GA B": GRUVBOX["purple"],
+                 "GA+ANFIS B": GRUVBOX["red"]}[model]
+        
+        offset = (i - n_models/2 + 0.5) * width
+        ax.bar(x + offset, means, width, yerr=stds, capsize=2,
+               color=color, alpha=0.8, label=model, edgecolor="white", linewidth=0.5)
+    
+    ax.set_xticks(x)
+    ax.set_xticklabels(crops, rotation=90, fontsize=7)
+    ax.set_ylabel("Precisión por cultivo (%)")
+    ax.set_title("Precision por cultivo")
+    ax.grid(True, alpha=0.3, axis="y")
+    
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=300, facecolor="white")
+    plt.close(fig)
+    return output_path

@@ -1,0 +1,67 @@
+cultivo_idx,TP,FN,FP,FPR_pct,Precision,Recall,model,crop
+2,20,0,6,1.43,0.7692,1.0,FIS Puro B,blackgram
+8,20,0,5,1.19,0.8,1.0,FIS Puro B,jute
+6,20,0,4,0.95,0.8333,1.0,FIS Puro B,cotton
+7,20,0,2,0.48,0.9091,1.0,FIS Puro B,grapes
+12,20,0,2,0.48,0.9091,1.0,FIS Puro B,mango
+21,19,1,2,0.48,0.9048,0.95,FIS Puro B,watermelon
+15,18,2,2,0.48,0.9,0.9,FIS Puro B,muskmelon
+14,20,0,1,0.24,0.9524,1.0,FIS Puro B,mungbean
+10,17,3,1,0.24,0.9444,0.85,FIS Puro B,lentil
+16,20,0,1,0.24,0.9524,1.0,FIS Puro B,orange
+1,20,0,1,0.24,0.9524,1.0,FIS Puro B,banana
+4,20,0,0,0.0,1.0,1.0,FIS Puro B,coconut
+3,20,0,0,0.0,1.0,1.0,FIS Puro B,chickpea
+0,18,2,0,0.0,1.0,0.9,FIS Puro B,apple
+5,19,1,0,0.0,1.0,0.95,FIS Puro B,coffee
+13,15,5,0,0.0,1.0,0.75,FIS Puro B,mothbeans
+9,20,0,0,0.0,1.0,1.0,FIS Puro B,kidneybeans
+11,15,5,0,0.0,1.0,0.75,FIS Puro B,maize
+17,17,3,0,0.0,1.0,0.85,FIS Puro B,papaya
+18,18,2,0,0.0,1.0,0.9,FIS Puro B,pigeonpeas
+19,19,1,0,0.0,1.0,0.95,FIS Puro B,pomegranate
+20,18,2,0,0.0,1.0,0.9,FIS Puro B,rice
+20,19,1,5,1.19,0.7917,0.95,ANFIS sin GA B,rice
+8,15,5,2,0.48,0.8824,0.75,ANFIS sin GA B,jute
+18,20,0,2,0.48,0.9091,1.0,ANFIS sin GA B,pigeonpeas
+15,20,0,2,0.48,0.9091,1.0,ANFIS sin GA B,muskmelon
+1,20,0,1,0.24,0.9524,1.0,ANFIS sin GA B,banana
+4,20,0,1,0.24,0.9524,1.0,ANFIS sin GA B,coconut
+12,20,0,1,0.24,0.9524,1.0,ANFIS sin GA B,mango
+6,19,1,1,0.24,0.95,0.95,ANFIS sin GA B,cotton
+10,20,0,1,0.24,0.9524,1.0,ANFIS sin GA B,lentil
+0,20,0,0,0.0,1.0,1.0,ANFIS sin GA B,apple
+5,20,0,0,0.0,1.0,1.0,ANFIS sin GA B,coffee
+3,20,0,0,0.0,1.0,1.0,ANFIS sin GA B,chickpea
+2,20,0,0,0.0,1.0,1.0,ANFIS sin GA B,blackgram
+9,20,0,0,0.0,1.0,1.0,ANFIS sin GA B,kidneybeans
+13,16,4,0,0.0,1.0,0.8,ANFIS sin GA B,mothbeans
+11,19,1,0,0.0,1.0,0.95,ANFIS sin GA B,maize
+7,20,0,0,0.0,1.0,1.0,ANFIS sin GA B,grapes
+14,20,0,0,0.0,1.0,1.0,ANFIS sin GA B,mungbean
+17,18,2,0,0.0,1.0,0.9,ANFIS sin GA B,papaya
+16,20,0,0,0.0,1.0,1.0,ANFIS sin GA B,orange
+19,20,0,0,0.0,1.0,1.0,ANFIS sin GA B,pomegranate
+21,18,2,0,0.0,1.0,0.9,ANFIS sin GA B,watermelon
+8,19,1,6,1.43,0.76,0.95,GA+ANFIS B,jute
+6,20,0,4,0.95,0.8333,1.0,GA+ANFIS B,cotton
+10,20,0,2,0.48,0.9091,1.0,GA+ANFIS B,lentil
+12,20,0,2,0.48,0.9091,1.0,GA+ANFIS B,mango
+2,19,1,2,0.48,0.9048,0.95,GA+ANFIS B,blackgram
+5,20,0,1,0.24,0.9524,1.0,GA+ANFIS B,coffee
+20,17,3,1,0.24,0.9444,0.85,GA+ANFIS B,rice
+15,20,0,1,0.24,0.9524,1.0,GA+ANFIS B,muskmelon
+0,20,0,0,0.0,1.0,1.0,GA+ANFIS B,apple
+1,20,0,0,0.0,1.0,1.0,GA+ANFIS B,banana
+4,20,0,0,0.0,1.0,1.0,GA+ANFIS B,coconut
+3,20,0,0,0.0,1.0,1.0,GA+ANFIS B,chickpea
+9,20,0,0,0.0,1.0,1.0,GA+ANFIS B,kidneybeans
+7,20,0,0,0.0,1.0,1.0,GA+ANFIS B,grapes
+13,17,3,0,0.0,1.0,0.85,GA+ANFIS B,mothbeans
+11,16,4,0,0.0,1.0,0.8,GA+ANFIS B,maize
+16,20,0,0,0.0,1.0,1.0,GA+ANFIS B,orange
+14,20,0,0,0.0,1.0,1.0,GA+ANFIS B,mungbean
+17,17,3,0,0.0,1.0,0.85,GA+ANFIS B,papaya
+18,17,3,0,0.0,1.0,0.85,GA+ANFIS B,pigeonpeas
+19,20,0,0,0.0,1.0,1.0,GA+ANFIS B,pomegranate
+21,19,1,0,0.0,1.0,0.95,GA+ANFIS B,watermelon

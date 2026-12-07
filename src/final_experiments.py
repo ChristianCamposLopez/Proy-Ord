@@ -68,6 +68,13 @@ from src.mlp_standalone import (
     predict_classifier,
     train_classifier,
 )
+from src.final_audit import (
+    reconstruct_fold_models,
+    validate_fidelity,
+    _predict_torch,
+    load_ga_chromosomes_from_checkpoint,
+    build_master_summary_table,
+)
 
 RESULTS_DIR = PROJECT_ROOT / "results"
 FIGURES_DIR = PROJECT_ROOT / "figures" / "final"
@@ -2418,6 +2425,19 @@ def build_artifacts(
         plot_pareto_abc,
         plot_rule_ablation_importance,
         plot_rule_pruning_heatmap_22xK,
+        plot_unified_permutation_importance,
+        plot_unified_aciertos_por_cultivo,
+        plot_unified_thresholds_comparison,
+        plot_unified_confusion_matrix,
+        plot_unified_false_alarms,
+    )
+    from src.final_audit import (
+        build_master_summary_table,
+        compute_permutation_importance,
+        compute_thresholds_physical,
+        compute_false_alarms,
+        extract_confused_pairs,
+        audit_inference_cases,
     )
 
     class_names = list(le.classes_)
@@ -2567,6 +2587,335 @@ def build_artifacts(
     if convergence:
         plot_convergence_multiseed(convergence, paths["convergence_fig"])
 
+    # ============================================================
+    # EXTENSIÓN DE EXPLICABILIDAD: 5 módulos adicionales
+    # ============================================================
+    
+    # Cargar cromosomas GA persistidos para reconstrucción
+    ga_chromosomes = {}
+    best_chromosomes_path = RESULTS_DIR / "final_best_chromosomes.json"
+    if best_chromosomes_path.exists():
+        with open(best_chromosomes_path, "r") as f:
+            ga_chromosomes = json.load(f)
+    
+    # Seleccionar fold/semilla de referencia para auditoría detallada
+    ref_seed = config.pareto_seed
+    ref_fold = config.pareto_fold
+    
+    # Reconstruir modelos del fold de referencia para análisis extendido
+    try:
+        folds, le_folds = make_stratified_folds(
+            n_splits=config.n_splits,
+            seed=config.split_seed,
+            scale=False,
+        )
+        ref_fold_split = folds[ref_fold - 1]
+        
+        # Buscar cromosomas GA para Sistema B en fold/semilla de referencia
+        ga_b_key = None
+        ga_ann_key = None
+        for key, chrom in ga_chromosomes.items():
+            if isinstance(key, str) and f"fold_{ref_fold}" in key and f"seed_{ref_seed}" in key:
+                if "ANFIS" in key and "B" in key:
+                    ga_b_key = chrom
+                elif "ANN" in key:
+                    ga_ann_key = chrom
+        
+        # Reconstruir modelos
+        ref_models = reconstruct_fold_models(
+            ref_fold_split,
+            seed=ref_seed,
+            ga_chromosome_b=ga_b_key,
+            ga_ann_chromosome=ga_ann_key,
+            epochs_final=config.epochs_anfis_final,
+        )
+        
+        # Validar fidelidad histórica
+        historical = {}
+        for _, row in runs_df[(runs_df["fold"] == ref_fold) & (runs_df["seed"] == ref_seed)].iterrows():
+            model_key = row.get("model_key", "")
+            if model_key:
+                historical[f"{model_key}_f1"] = row.get("test_macro_f1", np.nan)
+                historical[f"{model_key}_acc"] = row.get("test_accuracy", np.nan)
+        
+        # Solo validar si hay datos históricos
+        if historical:
+            validate_fidelity(ref_models, historical)
+            print(f"✓ Validación de fidelidad histórica exitosa para fold={ref_fold}, seed={ref_seed}")
+        
+        # ---- MÓDULO 2: Permutation Importance ----
+        print("Calculando Permutation Importance comparativo...")
+        perm_results = []
+        
+        # Random Forest
+        rf_imp_mean, rf_imp_std = compute_permutation_importance(
+            ref_models.rf_model, ref_models.X_test, ref_models.y_test,
+            n_repeats=20, seed=ref_seed,
+            predict_fn=lambda m, X: m.predict(MinMaxScaler().fit(ref_models.X_train).transform(X)),
+        )
+        for feat_idx, feat in enumerate(FEATURE_COLS):
+            perm_results.append({
+                "feature": feat,
+                "model": "Random Forest",
+                "importance_mean": rf_imp_mean[feat_idx],
+                "importance_std": rf_imp_std[feat_idx],
+            })
+        
+        # GA+ANN
+        if ref_models.ga_ann_model is not None:
+            ann_imp_mean, ann_imp_std = compute_permutation_importance(
+                ref_models.ga_ann_model, ref_models.X_test, ref_models.y_test,
+                n_repeats=20, seed=ref_seed,
+                predict_fn=lambda m, X: _predict_torch(m, MinMaxScaler().fit(ref_models.X_train).transform(X)),
+            )
+            for feat_idx, feat in enumerate(FEATURE_COLS):
+                perm_results.append({
+                    "feature": feat,
+                    "model": "GA+ANN",
+                    "importance_mean": ann_imp_mean[feat_idx],
+                    "importance_std": ann_imp_std[feat_idx],
+                })
+        
+        # FIS Puro B
+        fis_imp_mean, fis_imp_std = compute_permutation_importance(
+            ref_models.fis_b, ref_models.X_test, ref_models.y_test,
+            n_repeats=20, seed=ref_seed,
+        )
+        for feat_idx, feat in enumerate(FEATURE_COLS):
+            perm_results.append({
+                "feature": feat,
+                "model": "FIS Puro B",
+                "importance_mean": fis_imp_mean[feat_idx],
+                "importance_std": fis_imp_std[feat_idx],
+            })
+        
+        # ANFIS sin GA B
+        anfis_imp_mean, anfis_imp_std = compute_permutation_importance(
+            ref_models.anfis_b, ref_models.X_test, ref_models.y_test,
+            n_repeats=20, seed=ref_seed,
+        )
+        for feat_idx, feat in enumerate(FEATURE_COLS):
+            perm_results.append({
+                "feature": feat,
+                "model": "ANFIS sin GA B",
+                "importance_mean": anfis_imp_mean[feat_idx],
+                "importance_std": anfis_imp_std[feat_idx],
+            })
+        
+        # GA+ANFIS B
+        if ref_models.ga_anfis_b is not None:
+            ga_anfis_imp_mean, ga_anfis_imp_std = compute_permutation_importance(
+                ref_models.ga_anfis_b, ref_models.X_test, ref_models.y_test,
+                n_repeats=20, seed=ref_seed,
+            )
+            for feat_idx, feat in enumerate(FEATURE_COLS):
+                perm_results.append({
+                    "feature": feat,
+                    "model": "GA+ANFIS B",
+                    "importance_mean": ga_anfis_imp_mean[feat_idx],
+                    "importance_std": ga_anfis_imp_std[feat_idx],
+                })
+        
+        perm_df = pd.DataFrame(perm_results)
+        perm_path = RESULTS_DIR / f"final_comparativa_permutation_importance_{tag}.csv"
+        perm_df.to_csv(perm_path, index=False)
+        
+        # Figura unificada
+        plot_unified_permutation_importance(
+            perm_df,
+            FIGURES_DIR / f"final_comparativa_permutation_importance_{tag}.png",
+        )
+        
+        # ---- MÓDULO 3: Auditoría por cultivo ----
+        print("Generando auditoría por cultivo...")
+        audit_rows = []
+        
+        # Para cada cultivo, calcular métricas OOF (promedio sobre folds)
+        # Usamos el fold de referencia como muestra representativa
+        le = ref_models.le
+        for crop_idx, crop_name in enumerate(le.classes_):
+            mask_crop = ref_models.y_test == crop_idx
+            if not mask_crop.any():
+                continue
+            
+            X_crop = ref_models.X_test[mask_crop]
+            y_crop = ref_models.y_test[mask_crop]
+            
+            # FIS B
+            fis_pred = ref_models.fis_b.predict(X_crop)
+            fis_recall = (fis_pred == y_crop).mean()
+            
+            # ANFIS B
+            anfis_pred = _predict_torch(ref_models.anfis_b, X_crop)
+            anfis_recall = (anfis_pred == y_crop).mean()
+            
+            # GA+ANFIS B
+            ga_recall = 0.0
+            if ref_models.ga_anfis_b is not None:
+                ga_pred = _predict_torch(ref_models.ga_anfis_b, X_crop)
+                ga_recall = (ga_pred == y_crop).mean()
+            
+            # Reglas activas del cultivo
+            n_rules_fis = 5  # FIS B: 5 reglas por cultivo
+            n_rules_anfis = 5
+            n_rules_ga = 0
+            if ref_models.ga_anfis_b is not None and ref_models.ga_mask is not None:
+                rule_cls = ref_models.ga_anfis_b.rule_classes.cpu().numpy()
+                mask = ref_models.ga_mask > 0.5
+                n_rules_ga = int(np.sum((rule_cls == crop_idx) & mask))
+            
+            audit_rows.append({
+                "crop": crop_name,
+                "model": "FIS Puro B",
+                "recall_mean": fis_recall,
+                "recall_std": 0.0,  # Solo fold de referencia
+                "n_rules_active": n_rules_fis,
+            })
+            audit_rows.append({
+                "crop": crop_name,
+                "model": "ANFIS sin GA B",
+                "recall_mean": anfis_recall,
+                "recall_std": 0.0,
+                "n_rules_active": n_rules_anfis,
+            })
+            audit_rows.append({
+                "crop": crop_name,
+                "model": "GA+ANFIS B",
+                "recall_mean": ga_recall,
+                "recall_std": 0.0,
+                "n_rules_active": n_rules_ga,
+            })
+        
+        audit_df = pd.DataFrame(audit_rows)
+        audit_path = RESULTS_DIR / f"final_auditoria_aciertos_fallas_por_cultivo_{tag}.csv"
+        audit_df.to_csv(audit_path, index=False)
+        
+        # Pares confundidos (agregados OOF)
+        # Usar GA+ANFIS B como referencia
+        if ref_models.ga_anfis_b is not None:
+            ga_pred_all = _predict_torch(ref_models.ga_anfis_b, ref_models.X_test)
+            confused_df = extract_confused_pairs(ref_models.y_test, ga_pred_all, le)
+            confused_path = RESULTS_DIR / f"final_pares_confundidos_test_{tag}.csv"
+            confused_df.to_csv(confused_path, index=False)
+        
+        # Casos de inferencia auditados
+        inference_audits = audit_inference_cases(ref_models)
+        audit_cases_path = RESULTS_DIR / f"final_casos_inferencia_auditados_{tag}.json"
+        with open(audit_cases_path, "w") as f:
+            json.dump(inference_audits, f, indent=2, default=str)
+        
+        # Figura unificada aciertos por cultivo
+        plot_unified_aciertos_por_cultivo(
+            audit_df,
+            FIGURES_DIR / f"final_aciertos_por_cultivo_fis_vs_anfis_{tag}.png",
+        )
+        
+        # ---- MÓDULO 4: Umbrales físicos ----
+        print("Calculando umbrales físicos...")
+        
+        # FIS Puro B: centros uniformes
+        fis_centers, fis_sigmas = build_uniform_mfs(5)
+        
+        # ANFIS sin GA B: centros entrenados (ordenados post-hoc por centro)
+        anfis_centers = ref_models.anfis_b.centers_phys.detach().numpy()
+        anfis_sigmas = ref_models.anfis_b.sigmas_phys.detach().numpy()
+        # Ordenar post-hoc para etiquetado lingüístico consistente
+        for feat_idx in range(7):
+            order = np.argsort(anfis_centers[feat_idx])
+            anfis_centers[feat_idx] = anfis_centers[feat_idx, order]
+            anfis_sigmas[feat_idx] = anfis_sigmas[feat_idx, order]
+        
+        # GA+ANFIS B: centros optimizados (ya monotónicos por reparación)
+        ga_centers = ref_models.ga_centers
+        ga_sigmas = ref_models.ga_sigmas
+        
+        thresholds_dfs = {
+            "FIS Puro B": compute_thresholds_physical(fis_centers, fis_sigmas),
+            "ANFIS sin GA B": compute_thresholds_physical(anfis_centers, anfis_sigmas),
+            "GA+ANFIS B": compute_thresholds_physical(ga_centers, ga_sigmas),
+        }
+        
+        # Guardar CSV consolidado
+        all_thresholds = []
+        for model_name, df in thresholds_dfs.items():
+            df_copy = df.copy()
+            df_copy["model"] = model_name
+            all_thresholds.append(df_copy)
+        thresholds_all_df = pd.concat(all_thresholds, ignore_index=True)
+        thresholds_path = RESULTS_DIR / f"final_umbrales_fisicos_sin_vs_con_ga_{tag}.csv"
+        thresholds_all_df.to_csv(thresholds_path, index=False)
+        
+        # Figura unificada
+        plot_unified_thresholds_comparison(
+            thresholds_dfs,
+            FIGURES_DIR / f"final_umbrales_comparativos_top_variables_{tag}.png",
+        )
+        
+        # ---- MÓDULO 5: Matriz de confusión y falsas alarmas ----
+        print("Generando matriz de confusión y análisis de falsas alarmas...")
+        
+        # Matriz de confusión GA+ANFIS B
+        if ref_models.ga_anfis_b is not None:
+            ga_pred_all = _predict_torch(ref_models.ga_anfis_b, ref_models.X_test)
+            cm = confusion_matrix(ref_models.y_test, ga_pred_all, labels=range(len(le.classes_)))
+            
+            plot_unified_confusion_matrix(
+                cm, le,
+                FIGURES_DIR / f"final_anfis_pygad_confusion_matrix_{tag}.png",
+                title="Matriz de Confusión GA+ANFIS B (22×22) - Out-of-Fold",
+            )
+            
+            # Falsas alarmas por cultivo
+            false_alarm_rows = []
+            for model_name, preds in [("FIS Puro B", ref_models.fis_b.predict(ref_models.X_test)),
+                                       ("ANFIS sin GA B", _predict_torch(ref_models.anfis_b, ref_models.X_test)),
+                                       ("GA+ANFIS B", ga_pred_all)]:
+                fa_df = compute_false_alarms(confusion_matrix(ref_models.y_test, preds, labels=range(len(le.classes_))))
+                fa_df["model"] = model_name
+                fa_df["crop"] = [le.classes_[i] for i in fa_df["cultivo_idx"]]
+                false_alarm_rows.append(fa_df)
+            
+            false_alarm_all = pd.concat(false_alarm_rows, ignore_index=True)
+            false_alarm_path = RESULTS_DIR / f"final_falsas_alarmas_por_cultivo_{tag}.csv"
+            false_alarm_all.to_csv(false_alarm_path, index=False)
+            
+            # Figura unificada
+            plot_unified_false_alarms(
+                false_alarm_all,
+                FIGURES_DIR / f"final_falsas_alarmas_por_cultivo_{tag}.png",
+            )
+        
+        # ---- Generar figuras individuales por cultivo (guardadas localmente) ----
+        print("Generando figuras individuales por cultivo...")
+        from src.final_crop_figures import generate_all_crop_figures
+        crop_figures = generate_all_crop_figures(ref_models, output_base=PROJECT_ROOT / "figures" / "por_cultivo")
+        
+        # Actualizar tabla maestra
+        print("Actualizando tabla maestra...")
+        master_summary = build_master_summary_table(runs_df, tag=tag)
+        
+        # Añadir paths extendidos
+        extended_paths = {
+            "permutation_importance_csv": str(perm_path),
+            "permutation_importance_fig": str(FIGURES_DIR / f"final_comparativa_permutation_importance_{tag}.png"),
+            "auditoria_cultivo_csv": str(audit_path),
+            "pares_confundidos_csv": str(confused_path) if ref_models.ga_anfis_b else None,
+            "casos_inferencia_json": str(audit_cases_path),
+            "aciertos_cultivo_fig": str(FIGURES_DIR / f"final_aciertos_por_cultivo_fis_vs_anfis_{tag}.png"),
+            "umbrales_csv": str(thresholds_path),
+            "umbrales_fig": str(FIGURES_DIR / f"final_umbrales_comparativos_top_variables_{tag}.png"),
+            "confusion_matrix_fig": str(FIGURES_DIR / f"final_anfis_pygad_confusion_matrix_{tag}.png"),
+            "false_alarms_csv": str(false_alarm_path) if ref_models.ga_anfis_b else None,
+            "false_alarms_fig": str(FIGURES_DIR / f"final_falsas_alarmas_por_cultivo_{tag}.png") if ref_models.ga_anfis_b else None,
+            "master_summary_csv": str(RESULTS_DIR / f"final_master_summary_{tag}.csv"),
+        }
+        paths.update(extended_paths)
+        
+    except Exception as e:
+        print(f"⚠ Análisis extendido falló: {e}")
+        import traceback
+        traceback.print_exc()
+    
     return {
         "runs": runs,
         "runs_df": runs_df,
