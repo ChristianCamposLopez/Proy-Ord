@@ -10,7 +10,7 @@ Sistema híbrido de **Computación Flexible** que integra **Redes Neuronales**, 
   - `data_loader.py` — Partición estratificada `60/20/20` (`Train` 1,320 / `Val` 440 / `Test` 440), universos $U$ y escalado exclusivo para MLP.
   - `mlp_standalone.py` — Red neuronal `CropMLP` + explicabilidad *post-hoc* con `SHAP`.
   - `fis_sugeno.py` — Sistemas difusos puros A (`66`), B (`110`) y C (`154` reglas) por clustering por clase.
-  - `kmeans_rules.py` — K-Means por cultivo: exporta los 110 centroides y genera las figuras de los 22 cultivos (dispersión + tabla 5×7) más la vista general.
+  - `kmeans_rules.py` — K-Means por cultivo: exporta los 110 centroides y genera las figuras de los 22 cultivos (dispersión + tabla 5×7) más dos vistas generales: la proyección K-Means y la matriz de reglas.
   - `anfis_pytorch.py` — Red neuro-difusa `ANFISNetwork` vectorizada en espacio logarítmico.
   - `ga_optimizer.py` — Optimizador evolutivo `pygad` de 3 bloques, reparación monotónica y poda de reglas.
   - `explainability.py` — Curvas de convergencia, MFs antes/después, extracción de reglas y Frente de Pareto.

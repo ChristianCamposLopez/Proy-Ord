@@ -34,7 +34,7 @@ Resultados en Test:
 - Sistema B: 110 reglas, 5 términos, Accuracy 0.9227, Macro F1 0.9214
 - Sistema C: 154 reglas, 7 términos, Accuracy 0.9455, Macro F1 0.9442
 
-**Origen de las reglas:** cada cultivo se agrupa con K-Means en `K` clústeres sobre Train; cada centroide se traduce al término lingüístico más cercano de cada variable. No se usa la rejilla completa. El Sistema B tiene 110 reglas, pero solo **86 patrones únicos** de antecedente (21.8 % duplicados); A tiene 28 de 66 y C, 128 de 154. Las figuras por cultivo `avance2_fis_kmeans_<cultivo>.png` (22 cultivos), la vista general `avance2_fis_kmeans_all_crops.png`, junto con `avance2_fis_rule_base.png` y `avance2_fis_rule_terms.png`, muestran el proceso y la base completa. Detalle en `docs/13_origen_reglas_kmeans.md`.
+**Origen de las reglas:** cada cultivo se agrupa con K-Means en `K` clústeres sobre Train; cada centroide se traduce al término lingüístico más cercano de cada variable. No se usa la rejilla completa. El Sistema B tiene 110 reglas, pero solo **86 patrones únicos** de antecedente (21.8 % duplicados); A tiene 28 de 66 y C, 128 de 154. Las figuras por cultivo `avance2_fis_kmeans_<cultivo>.png` (22 cultivos), las dos vistas generales `avance2_fis_kmeans_all_crops.png` (proyección K-Means) y `avance2_fis_kmeans_rules_all_crops.png` (matriz de reglas), junto con `avance2_fis_rule_base.png` y `avance2_fis_rule_terms.png`, muestran el proceso y la base completa. Detalle en `docs/13_origen_reglas_kmeans.md`.
 
 **Familia 3: Sistemas Neuro-Difusos (ANFISNetwork sin GA, orden 1)**
 Entrada: las mismas reglas difusas que la familia 2. Proceso: una red de 5 capas ajusta los centros y anchos de las campanas y las salidas lineales de cada regla con el optimizador Adam durante 30 epocas.

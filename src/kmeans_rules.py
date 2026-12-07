@@ -13,7 +13,8 @@ Este módulo expone ese proceso como funciones reutilizables y genera:
 - ``results/avance2_fis_centroids_B.csv`` con los 110 centroides;
 - una figura por cultivo (22 archivos) con la dispersión PCA de K-Means y la
   tabla 5x7 de términos;
-- una vista general con la proyección K-Means de los 22 cultivos.
+- una vista general con la proyección K-Means de los 22 cultivos;
+- una vista general con la matriz de términos (reglas) de los 22 cultivos.
 
 Uso como módulo::
 
@@ -33,6 +34,7 @@ from typing import Mapping, Sequence
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import ListedColormap
 from matplotlib.patches import Patch
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import LabelEncoder
@@ -45,6 +47,7 @@ __all__ = [
     "extract_crop_centroids",
     "generate_kmeans_rule_artifacts",
     "plot_all_crops_overview",
+    "plot_all_crops_rules_overview",
     "plot_crop_kmeans_figure",
     "plot_crop_terms_table",
 ]
@@ -399,15 +402,14 @@ def plot_all_crops_overview(
     output_path: str | Path,
     num_terms: int,
     seed: int = SEED,
-    feature_cols: Sequence[str] = FEATURE_COLS,
     system_name: str = "B",
     ncols: int = 5,
 ) -> Path:
     """Save a grid with the K-Means projection of every crop.
 
     Each panel shows one crop's Train parcels colored by cluster, with its
-    centroids marked as stars. This is the single K-Means view shown inline in
-    the notebook; the per-crop detail lives in ``plot_crop_kmeans_figure``.
+    centroids marked as stars. This is the K-Means view shown inline in the
+    notebook; the per-crop detail lives in ``plot_crop_kmeans_figure``.
     """
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -484,6 +486,95 @@ def plot_all_crops_overview(
     return output_path
 
 
+def plot_all_crops_rules_overview(
+    df: pd.DataFrame,
+    feature_labels: Mapping[str, str],
+    term_labels: Sequence[str],
+    output_path: str | Path,
+    feature_cols: Sequence[str] = FEATURE_COLS,
+    system_name: str = "B",
+    ncols: int = 5,
+) -> Path:
+    """Save a contact sheet with the term matrix of every crop.
+
+    Each panel is a 5x7 grid: one row per centroid/rule, one column per
+    agronomic variable, color-coded by linguistic term. This is the quick
+    "all the rules of all the crops" view.
+    """
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    crops = list(dict.fromkeys(df["cultivo"]))
+    nrows = ceil(len(crops) / ncols)
+    cmap = ListedColormap(GRUVBOX_CYCLE[: len(term_labels)])
+    term_index = {term: i for i, term in enumerate(term_labels)}
+
+    fig, axes = plt.subplots(
+        nrows,
+        ncols,
+        figsize=(4.2 * ncols, 3.2 * nrows),
+        squeeze=False,
+    )
+
+    for ax, crop in zip(axes.ravel(), crops):
+        sub = df[df["cultivo"] == crop].sort_values("grupo").reset_index(drop=True)
+        matrix = np.array(
+            [
+                [term_index[sub.loc[i, f"termino_{feature}"]] for feature in feature_cols]
+                for i in range(len(sub))
+            ]
+        )
+
+        ax.imshow(
+            matrix,
+            cmap=cmap,
+            vmin=-0.5,
+            vmax=len(term_labels) - 0.5,
+            aspect="auto",
+            interpolation="nearest",
+        )
+        n_unique = int(sub["regla"].nunique())
+        ax.set_title(f"{crop}  ({n_unique} reglas únicas)", fontsize=9, fontweight="bold")
+        ax.set_yticks(range(len(sub)))
+        ax.set_yticklabels([f"C{int(g)}" for g in sub["grupo"]], fontsize=6)
+        ax.set_xticks(range(len(feature_cols)))
+        ax.set_xticklabels(
+            [feature_labels[f] for f in feature_cols],
+            rotation=45,
+            ha="right",
+            fontsize=6,
+        )
+        ax.set_xticks(np.arange(-0.5, len(feature_cols), 1), minor=True)
+        ax.set_yticks(np.arange(-0.5, len(sub), 1), minor=True)
+        ax.grid(which="minor", color="white", linewidth=1.2)
+        ax.tick_params(which="minor", length=0)
+
+    for ax in axes.ravel()[len(crops) :]:
+        ax.axis("off")
+
+    handles = [
+        Patch(facecolor=GRUVBOX_CYCLE[i], label=term_labels[i])
+        for i in range(len(term_labels))
+    ]
+    fig.legend(
+        handles=handles,
+        loc="lower center",
+        ncol=len(term_labels),
+        frameon=False,
+        title="Término lingüístico",
+    )
+    fig.suptitle(
+        f"Reglas por cultivo: {len(crops)} cultivos × {len(term_labels)} "
+        f"centroides × {len(feature_cols)} variables (Sistema {system_name})",
+        fontsize=14,
+        fontweight="bold",
+    )
+    fig.tight_layout(rect=[0, 0.04, 1, 0.95])
+    fig.savefig(output_path, bbox_inches="tight", dpi=200)
+    plt.close(fig)
+    return output_path
+
+
 def generate_kmeans_rule_artifacts(
     X_train_raw: np.ndarray,
     y_train: np.ndarray,
@@ -501,14 +592,14 @@ def generate_kmeans_rule_artifacts(
     csv_name: str = "avance2_fis_centroids_B.csv",
     figure_prefix: str = "avance2_fis_kmeans",
 ) -> dict[str, object]:
-    """Generate the centroid CSV, one K-Means figure per crop and the overview.
+    """Generate the centroid CSV, one K-Means figure per crop and two overviews.
 
     Each per-crop figure combines the PCA K-Means scatter (parcels + centroids)
-    with the 5x7 term table. The overview shows the K-Means projection of all
-    crops in a single image.
+    with the 5x7 term table. The overviews show (1) the K-Means projection of
+    all crops and (2) the term matrix of all crops in a single image.
 
     Returns a dictionary with ``dataframe``, ``csv``, ``figures`` (list of
-    per-crop paths) and ``overview`` (path).
+    per-crop paths), ``overview`` and ``rules_overview`` (paths).
     """
     figures_dir = Path(figures_dir)
     results_dir = Path(results_dir)
@@ -567,11 +658,21 @@ def generate_kmeans_rule_artifacts(
         system_name=system_name,
     )
 
+    rules_overview_path = plot_all_crops_rules_overview(
+        df=df,
+        feature_labels=labels,
+        term_labels=term_labels,
+        output_path=figures_dir / f"{figure_prefix}_rules_all_crops.png",
+        feature_cols=feature_cols,
+        system_name=system_name,
+    )
+
     return {
         "dataframe": df,
         "csv": csv_path,
         "figures": figure_paths,
         "overview": overview_path,
+        "rules_overview": rules_overview_path,
     }
 
 
@@ -609,7 +710,8 @@ def main() -> None:
     print(f"Reglas únicas         : {df['regla'].nunique()} de {len(df)}")
     print(f"Cultivos              : {df['cultivo'].nunique()}")
     print(f"Figuras por cultivo   : {len(artifacts['figures'])}")
-    print(f"Vista general         : {artifacts['overview']}")
+    print(f"Vista general K-Means : {artifacts['overview']}")
+    print(f"Vista general reglas  : {artifacts['rules_overview']}")
     print(f"CSV                   : {artifacts['csv']}")
 
 

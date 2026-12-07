@@ -85,7 +85,7 @@ Con 22 cultivos y `K` términos se generan exactamente `22 × K` reglas:
 
 ## 3. Figuras del cuaderno
 
-Las **22 figuras por cultivo**, la vista general, las dos figuras globales y la tabla de centroides se generan en la sección **3.0** y se guardan en `figures/avance2/` y `results/`.
+Las **22 figuras por cultivo**, las dos vistas generales (K-Means y reglas), las dos figuras globales (base de reglas y frecuencia de términos) y la tabla de centroides se generan en la sección **3.0** y se guardan en `figures/avance2/` y `results/`.
 
 ### 3.1 Una figura independiente por cultivo
 
@@ -94,6 +94,8 @@ Hay una figura por cada uno de los 22 cultivos, con el patrón:
 `figures/avance2/avance2_fis_kmeans_<cultivo>.png`
 
 Además, `figures/avance2/avance2_fis_kmeans_all_crops.png` reúne la proyección K-Means de los 22 cultivos en una sola imagen para compararlos de un golpe. Es la única figura de K-Means que se muestra dentro del cuaderno; las 22 individuales se generan en código.
+
+`figures/avance2/avance2_fis_kmeans_rules_all_crops.png` es la vista complementaria: en lugar de la dispersión, muestra una rejilla con la tabla de términos de cada cultivo, coloreada por término lingüístico. Sirve para leer de un golpe **todas las reglas de los 22 cultivos**.
 
 Cada cultivo tiene su propia figura con dos paneles:
 
@@ -105,7 +107,7 @@ Cada cultivo tiene su propia figura con dos paneles:
 
 La dispersión es una proyección 2D de las 7 variables, así que los clústeres pueden solaparse visualmente; el agrupamiento real ocurre en 7 dimensiones. Los valores físicos de cada centroide están en `results/avance2_fis_centroids_B.csv`.
 
-Así cada cultivo se lee de forma aislada y corresponde a las reglas de ese cultivo; la vista general sirve para comparar los 22 agrupamientos de un golpe.
+Así cada cultivo se lee de forma aislada y corresponde a las reglas de ese cultivo; las dos vistas generales sirven para comparar los 22 agrupamientos y las reglas de un golpe.
 
 **¿Qué son `C1`–`C5`?** Son los **5 centroides** —también llamados clústeres o prototipos— que K-Means encontró dentro de las 60 parcelas de ese cultivo. No son cultivos ni muestras: son los 5 “perfiles típicos” de café, arroz, etc. El número es solo un identificador; `C1` no es mejor que `C5`. Cada centroide genera una regla con el mismo consecuente (el cultivo), pero con antecedentes distintos.
 
@@ -217,6 +219,7 @@ Cada fila de `antecedentes` tiene 7 índices de término (0 a 4). Cada posición
 |---|---|
 | `figures/avance2/avance2_fis_kmeans_<cultivo>.png` | Dispersión PCA de K-Means (parcelas + centroides) y tabla 5×7 de términos (22 archivos, uno por cultivo) |
 | `figures/avance2/avance2_fis_kmeans_all_crops.png` | Vista general: proyección K-Means de los 22 cultivos en una sola imagen |
+| `figures/avance2/avance2_fis_kmeans_rules_all_crops.png` | Vista general: matriz de términos (reglas) de los 22 cultivos |
 | `figures/avance2/avance2_fis_rule_base.png` | Base completa de 110 reglas del Sistema B |
 | `figures/avance2/avance2_fis_rule_terms.png` | Frecuencia de términos por variable |
 | `results/avance2_fis_centroids_B.csv` | 110 centroides con valores físicos, términos y regla completa |

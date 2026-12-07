@@ -61,7 +61,7 @@ Los datos viajan desde el archivo original hasta los resultados finales siguiend
                       - Ejecuta MLP, FIS Puro, ANFIS sin GA y PyGAD de principio a fin
                       - Incluye Sección 5 (GA), Sección 6 (tabla) y Sección 7 (auditoría)
                       - Guarda resultados en results/avance2_*.csv y json
-                      - Guarda 52 figuras en figures/avance2/avance2_*.png
+                      - Guarda 53 figuras en figures/avance2/avance2_*.png
                                 │
                                 ▼
                       [results/ + figures/avance1/ + figures/avance2/]
@@ -93,7 +93,7 @@ Los datos viajan desde el archivo original hasta los resultados finales siguiend
    - Construye sistemas A (66 reglas), B (110 reglas), C (154 reglas) con K-Means por cultivo sobre Train.
    - Evalúa en Test sin entrenamiento.
    - Genera `results/fis_metrics.json`, `figures/avance1/fis_cm_sys_{A,B,C}.png`.
-   - En la libreta, la sección 3.0 genera una figura por cultivo para los 22 cultivos (`avance2_fis_kmeans_<cultivo>.png`) y una vista general (`avance2_fis_kmeans_all_crops.png`); cada figura individual combina la dispersión PCA de K-Means con la tabla de términos. Además genera `avance2_fis_rule_base.png` y `avance2_fis_rule_terms.png`, y exporta `results/avance2_fis_centroids_B.csv` con los 110 centroides y sus reglas.
+   - En la libreta, la sección 3.0 genera una figura por cultivo para los 22 cultivos (`avance2_fis_kmeans_<cultivo>.png`) y dos vistas generales (`avance2_fis_kmeans_all_crops.png` con la proyección K-Means y `avance2_fis_kmeans_rules_all_crops.png` con la matriz de términos); cada figura individual combina la dispersión PCA de K-Means con la tabla de términos. Además genera `avance2_fis_rule_base.png` y `avance2_fis_rule_terms.png`, y exporta `results/avance2_fis_centroids_B.csv` con los 110 centroides y sus reglas.
 2. Ejecutar `src/anfis_pytorch.py`:
    - Entrena ANFIS 30 épocas con Adam lr=0.01.
    - Evalúa en Test. Mejor resultado: Sistema B con F1 0.9840, 110 reglas, 19,430 parámetros.
@@ -225,6 +225,7 @@ mlp_standalone.py ────────────────────�
 | `avance2_fis_cm_sys_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test FIS Puro |
 | `avance2_fis_kmeans_<cultivo>.png` | `02_avance2_mlp_fis_anfis.ipynb` | Dispersión PCA de K-Means (parcelas + centroides ★) y tabla 5×7 de términos (22 archivos, uno por cultivo) |
 | `avance2_fis_kmeans_all_crops.png` | `02_avance2_mlp_fis_anfis.ipynb` | Vista general: proyección K-Means de los 22 cultivos en una sola imagen |
+| `avance2_fis_kmeans_rules_all_crops.png` | `02_avance2_mlp_fis_anfis.ipynb` | Vista general: matriz de términos (reglas) de los 22 cultivos |
 | `avance2_fis_rule_base.png` | `02_avance2_mlp_fis_anfis.ipynb` | Base completa de 110 reglas del Sistema B |
 | `avance2_fis_rule_terms.png` | `02_avance2_mlp_fis_anfis.ipynb` | Frecuencia de términos lingüísticos por variable |
 | `avance2_anfis_mfs_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | MFs antes y después de Adam (ANFIS) |
@@ -286,7 +287,7 @@ Genera métricas y matrices de confusión para sistemas A, B y C.
 uv run python -m src.kmeans_rules
 ```
 
-Exporta `results/avance2_fis_centroids_B.csv` y genera las 22 figuras de los cultivos (dispersión K-Means + tabla de términos) más la vista general en `figures/avance2/`.
+Exporta `results/avance2_fis_centroids_B.csv` y genera las 22 figuras de los cultivos (dispersión K-Means + tabla de términos) más las dos vistas generales (K-Means y reglas) en `figures/avance2/`.
 
 ### Paso 4: Ejecutar ANFIS sin GA
 
@@ -343,14 +344,14 @@ uv run jupyter nbconvert --to notebook --execute --inplace 02_avance2_mlp_fis_an
 
 **Entrada:** la libreta con celdas de código sin ejecutar y los datos en `data/`.
 **Proceso:** nbconvert ejecuta cada celda de arriba a abajo, carga o genera las particiones 60/20/20, entrena la MLP Base y seis variantes ANN (selección solo por Validation), construye y evalúa los FIS Puro A/B/C, entrena los ANFIS sin GA A/B/C 30 épocas cada uno, ejecuta PyGAD sobre el Sistema B (15 individuos, 15 generaciones, fitness solo en Validation) o reutiliza `results/avance2_ga_state.npz` si ya existe, reentrena el mejor cromosoma 30 épocas, ejecuta la auditoría de integridad (Sección 7) y genera todas las figuras.
-**Salida:** la misma libreta con salidas y figuras embebidas, más los archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_ga_state.npz`, `results/avance2_extracted_rules_B.txt` y 52 figuras en `figures/avance2/avance2_*.png`.
+**Salida:** la misma libreta con salidas y figuras embebidas, más los archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_ga_state.npz`, `results/avance2_extracted_rules_B.txt` y 53 figuras en `figures/avance2/avance2_*.png`.
 
 ### Paso 7.2: Verificar que todas las celdas corrieron sin errores
 
 Después de ejecutar, abrir la libreta y confirmar que:
 - Ninguna celda tiene etiqueta de error rojo.
 - Los contadores de ejecución (`[1]`, `[2]`, ...) aparecen en orden en las celdas de código.
-- Hay 52 figuras en `figures/avance2/` con el prefijo `avance2_`.
+- Hay 53 figuras en `figures/avance2/` con el prefijo `avance2_`.
 - Hay 12 archivos en `results/` con el prefijo `avance2_` (incluye la tabla exploratoria `avance2_mlp_tuning_exploratorio.csv` y la tabla de centroides `avance2_fis_centroids_B.csv`).
 
 ### Paso 7.3: Requisitos de reproducción

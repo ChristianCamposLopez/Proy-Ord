@@ -137,7 +137,7 @@ El Avance 2 se consolidó en una sola libreta ejecutable: `02_avance2_mlp_fis_an
 
 **Entrada:** los datos en `data/` y la libreta con celdas sin ejecutar.
 **Proceso:** nbconvert ejecuta cada celda de arriba a fondo, entrena la MLP Base y seis variantes ANN (selección solo por Validation), construye los FIS Puro, entrena los ANFIS sin GA, ejecuta o reutiliza PyGAD sobre el Sistema B, corre la auditoría de la Sección 7 y genera todas las figuras.
-**Salida:** la libreta con salidas y figuras embebidas, más archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_ga_state.npz`, `results/avance2_extracted_rules_B.txt` y 52 figuras en `figures/avance2/avance2_*.png`.
+**Salida:** la libreta con salidas y figuras embebidas, más archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_ga_state.npz`, `results/avance2_extracted_rules_B.txt` y 53 figuras en `figures/avance2/avance2_*.png`.
 
 **Razón de ser:** Tener un único archivo compartible que un evaluador puede ejecutar sin instalar el paquete `src` ni rastrear dependencias entre módulos. Todo lo necesario viaja dentro de la libreta.
 

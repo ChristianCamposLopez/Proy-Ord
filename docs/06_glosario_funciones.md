@@ -613,6 +613,13 @@ Módulo nuevo que hace visible el origen de las reglas: para los **22 cultivos**
 **Salida:** Ruta del PNG `figures/avance2/avance2_fis_kmeans_all_crops.png`.
 **Por qué existe:** Es la única figura de K-Means que se muestra inline en el cuaderno; permite comparar los 22 agrupamientos de un golpe.
 
+### Función `plot_all_crops_rules_overview(df, feature_labels, term_labels, output_path, feature_cols=FEATURE_COLS, system_name="B", ncols=5)`
+
+**Qué hace:** Guarda una rejilla con la matriz de términos de cada cultivo: cada panel tiene una fila por centroide/regla y una columna por variable, coloreada por término lingüístico.
+
+**Salida:** Ruta del PNG `figures/avance2/avance2_fis_kmeans_rules_all_crops.png`.
+**Por qué existe:** Muestra de un golpe todas las reglas de los 22 cultivos, sin la dispersión de parcelas.
+
 ### Función `generate_kmeans_rule_artifacts(...)`
 
 **Qué hace:** Orquesta el módulo completo: construye el `DataFrame`, escribe `results/avance2_fis_centroids_B.csv`, genera las 22 figuras por cultivo y la vista general.

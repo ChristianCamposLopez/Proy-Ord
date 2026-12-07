@@ -75,10 +75,11 @@ Este documento registra los resultados obtenidos en el Avance 2 (3 y 4 de diciem
 |---------|-------------|--------------|
 | `avance2_fis_kmeans_<cultivo>.png` | Dispersión PCA de K-Means (parcelas + centroides ★) y tabla 5×7 de términos (22 archivos, uno por cultivo) | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
 | `avance2_fis_kmeans_all_crops.png` | Vista general: proyección K-Means de los 22 cultivos | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
+| `avance2_fis_kmeans_rules_all_crops.png` | Vista general: matriz de términos (reglas) de los 22 cultivos | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
 | `avance2_fis_rule_base.png` | Base completa de 110 reglas del Sistema B | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
 | `avance2_fis_rule_terms.png` | Frecuencia de términos por variable | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
 
-> El catálogo completo de las 52 figuras del Avance 2 está en `docs/07_flujo_del_codigo.md`.
+> El catálogo completo de las 53 figuras del Avance 2 está en `docs/07_flujo_del_codigo.md`.
 
 ---
 
