@@ -187,4 +187,4 @@ Total de genes en este bloque: N_reglas (66, 110 o 154 según el sistema).
 
 El FIS Puro (`PureSugenoFIS`) tiene **0 parámetros entrenables**. Sus centros, anchos y consecuencias se fijan al inicio mediante K-Means y nunca cambian durante el entrenamiento. Es un sistema basado en reglas fijas, no en aprendizaje automático.
 
-El siguiente documento (`06_glosario_funciones.md`) detalla cada clase y función de los 6 archivos en `src/`.
+El siguiente documento (`06_glosario_funciones.md`) detalla cada clase y función de los 7 archivos en `src/`.

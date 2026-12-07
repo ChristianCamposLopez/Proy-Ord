@@ -53,7 +53,9 @@ Este documento registra los resultados obtenidos en el Avance 2 (3 y 4 de diciem
 | `baseline_permutation_importance.csv` | Importancia por permutación (Fase 1) | Notebook Fase 1 |
 | `estadisticas_descriptivas.csv` | Estadísticas descriptivas del dataset | Notebook Fase 1 |
 
-### Carpeta `figures/`
+> Los 12 artefactos con prefijo `avance2_` (tabla de las 7 ANN, métricas MLP/FIS/ANFIS/GA, centroides K-Means, reglas extraídas y estado del GA) están catalogados en `docs/07_flujo_del_codigo.md`.
+
+### Carpeta `figures/avance1/`
 
 | Archivo | Descripción | Generado por |
 |---------|-------------|--------------|
@@ -66,12 +68,17 @@ Este documento registra los resultados obtenidos en el Avance 2 (3 y 4 de diciem
 | `ga_convergence_*.png` | Curva de convergencia PyGAD | `src.explainability` |
 | `ga_mfs_*.png` | MFs antes vs después de PyGAD | `src.explainability` |
 | `ga_cm_*.png` | Matriz de confusión ANFIS + PyGAD | `src.explainability` |
-| `avance2_fis_kmeans_apple.png` | Tabla 5×7 de términos por centroide del cultivo apple | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
-| `avance2_fis_kmeans_coffee.png` | Tabla 5×7 de términos por centroide del cultivo coffee | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
-| `avance2_fis_kmeans_rice.png` | Tabla 5×7 de términos por centroide del cultivo rice | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
-| `avance2_fis_kmeans_watermelon.png` | Tabla 5×7 de términos por centroide del cultivo watermelon | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
+
+### Carpeta `figures/avance2/`
+
+| Archivo | Descripción | Generado por |
+|---------|-------------|--------------|
+| `avance2_fis_kmeans_<cultivo>.png` | Tabla 5×7 de términos por centroide (22 archivos, uno por cultivo) | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
+| `avance2_fis_kmeans_all_crops.png` | Vista general con los 22 cultivos | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
 | `avance2_fis_rule_base.png` | Base completa de 110 reglas del Sistema B | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
 | `avance2_fis_rule_terms.png` | Frecuencia de términos por variable | `02_avance2_mlp_fis_anfis.ipynb` (sección 3.0) |
+
+> El catálogo completo de las 52 figuras del Avance 2 está en `docs/07_flujo_del_codigo.md`.
 
 ---
 
@@ -84,7 +91,7 @@ Este documento registra los resultados obtenidos en el Avance 2 (3 y 4 de diciem
 | Algoritmo Genético: cromosoma, función de aptitud, operadores genéticos, justificación | Cumplido | `src/ga_optimizer.py`, `results/ga_results_B_quick.json` |
 | Interpretabilidad preliminar: importancia de variables, reglas difusas, visualizaciones | Cumplido | `results/mlp_shap_importance.csv`, `results/extracted_rules_*.txt` |
 | Resultados preliminares comparativos: contraste de métricas | Cumplido | Tabla en sección 2 de este documento |
-| Evidencia Fase 2: código funcional, experimentos, gráficas, evolución del fitness | Cumplido | `src/`, `results/`, `figures/` |
+| Evidencia Fase 2: código funcional, experimentos, gráficas, evolución del fitness | Cumplido | `src/`, `results/`, `figures/avance1/`, `figures/avance2/` |
 
 ---
 
@@ -117,7 +124,7 @@ uv run python -m src.ga_optimizer --quick
 uv run python -m src.explainability
 ```
 
-Todos los resultados se guardan automáticamente en `results/` y `figures/`. No se requiere intervención manual.
+Todos los resultados se guardan automáticamente en `results/`, `figures/avance1/` y `figures/avance2/`. No se requiere intervención manual.
 
 ---
 

@@ -10,12 +10,13 @@ Sistema híbrido de **Computación Flexible** que integra **Redes Neuronales**, 
   - `data_loader.py` — Partición estratificada `60/20/20` (`Train` 1,320 / `Val` 440 / `Test` 440), universos $U$ y escalado exclusivo para MLP.
   - `mlp_standalone.py` — Red neuronal `CropMLP` + explicabilidad *post-hoc* con `SHAP`.
   - `fis_sugeno.py` — Sistemas difusos puros A (`66`), B (`110`) y C (`154` reglas) por clustering por clase.
+  - `kmeans_rules.py` — K-Means por cultivo: exporta los 110 centroides y genera las figuras 5×7 de los 22 cultivos más la vista general.
   - `anfis_pytorch.py` — Red neuro-difusa `ANFISNetwork` vectorizada en espacio logarítmico.
   - `ga_optimizer.py` — Optimizador evolutivo `pygad` de 3 bloques, reparación monotónica y poda de reglas.
   - `explainability.py` — Curvas de convergencia, MFs antes/después, extracción de reglas y Frente de Pareto.
 - `docs/`: Documentación pedagógica y técnica (ver índice abajo).
 - `data/`: Dataset original (`Crop_recommendation.csv`) y particiones fijas (`train.csv`, `val.csv`, `test.csv`).
-- `results/` y `figures/`: Métricas (`.csv`, `.json`), reglas extraídas (`.txt`), SHAP, matrices de confusión y gráficas.
+- `results/` y `figures/`: Métricas (`.csv`, `.json`), reglas extraídas (`.txt`), SHAP, matrices de confusión y gráficas. Las figuras se separan por entrega: `figures/avance1/` y `figures/avance2/`.
 - `01_entrega1_EDA_modelos_base.ipynb`: Libreta completada de la Fase 1 (EDA, universos $U$ y baselines).
 
 ---
@@ -64,27 +65,34 @@ uv run python -m src.data_loader
 # 2. Red Neuronal — MLP standalone (30 épocas + SHAP)
 uv run python -m src.mlp_standalone
 # Genera: results/mlp_metrics.json, results/mlp_shap_importance.csv,
-#         figures/mlp_loss_curve.png, figures/mlp_confusion_matrix.png,
-#         figures/mlp_shap_summary.png
+#         figures/avance1/mlp_loss_curve.png, figures/avance1/mlp_confusion_matrix.png,
+#         figures/avance1/mlp_shap_summary.png
 
 # 3. Sistema Difuso — FIS Puro (sistemas A, B, C sin entrenamiento)
 uv run python -m src.fis_sugeno
-# Genera: results/fis_metrics.json, figures/fis_cm_sys_A.png, ..._B.png, ..._C.png
+# Genera: results/fis_metrics.json, figures/avance1/fis_cm_sys_A.png, ..._B.png, ..._C.png
+
+# 3b. Origen de las reglas — K-Means de los 22 cultivos
+uv run python -m src.kmeans_rules
+# Genera: results/avance2_fis_centroids_B.csv,
+#         figures/avance2/avance2_fis_kmeans_<cultivo>.png (22) y
+#         figures/avance2/avance2_fis_kmeans_all_crops.png
 
 # 4. Sistema Híbrido sin GA — ANFIS (30 épocas, Adam)
 uv run python -m src.anfis_pytorch
-# Genera: results/anfis_no_ga_metrics.json, figures/anfis_loss_sys_*.png,
-#         figures/anfis_cm_sys_*.png
+# Genera: results/anfis_no_ga_metrics.json, figures/avance1/anfis_loss_sys_*.png,
+#         figures/avance1/anfis_cm_sys_*.png
 
 # 5. Algoritmo Genético — PyGAD (modo rápido: Sistema B, 1 semilla, ~111 s)
 uv run python -m src.ga_optimizer --quick
 # Genera: results/ga_results_B_quick.json, results/ga_summary_B_quick.json,
 #         results/extracted_rules_sys_B_seed_10_w_0.75_0.15_0.10_quick.txt,
-#         figures/ga_convergence_*.png, figures/ga_mfs_*.png, figures/ga_cm_*.png
+#         figures/avance1/ga_convergence_*.png, figures/avance1/ga_mfs_*.png,
+#         figures/avance1/ga_cm_*.png
 
 # 6. Explicabilidad y Frente de Pareto (agrega todos los resultados guardados)
 uv run python -m src.explainability
-# Genera: figures/pareto_front.png
+# Genera: figures/avance1/pareto_front.png
 ```
 
 ### Modo completo (para Bloque 4 / entrega final)
@@ -100,7 +108,7 @@ uv run python -m src.ga_optimizer \
   --pareto-weights 0.75,0.15,0.10
 ```
 
-Esto genera archivos `ga_results_*.json`, `ga_results_*.csv`, `ga_summary_*.json` en `results/` y las gráficas correspondientes en `figures/`.
+Esto genera archivos `ga_results_*.json`, `ga_results_*.csv`, `ga_summary_*.json` en `results/` y las gráficas correspondientes en `figures/avance1/`.
 
 ### Requisitos del Avance 2 (según requerimientos.md)
 

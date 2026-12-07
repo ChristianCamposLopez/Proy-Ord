@@ -1,6 +1,6 @@
 # 13. Origen de las reglas difusas: K-Means paso a paso
 
-Este documento explica **de dónde salen exactamente** las reglas `SI ... ENTONCES ...` de los sistemas difusos y qué características tienen. No se escriben a mano: se generan con **K-Means por cultivo** sobre el conjunto de Train. La implementación está en `generate_rules_by_clustering` (`src/fis_sugeno.py`) y en la sección **3.0** del cuaderno `02_avance2_mlp_fis_anfis.ipynb`.
+Este documento explica **de dónde salen exactamente** las reglas `SI ... ENTONCES ...` de los sistemas difusos y qué características tienen. No se escriben a mano: se generan con **K-Means por cultivo** sobre el conjunto de Train. El clustering vive en `cluster_crop_centroids` (`src/fis_sugeno.py`), la extracción de centroides y las figuras en el módulo `src/kmeans_rules.py`, y el mismo proceso se reproduce en la sección **3.0** del cuaderno `02_avance2_mlp_fis_anfis.ipynb`.
 
 ---
 
@@ -85,14 +85,15 @@ Con 22 cultivos y `K` términos se generan exactamente `22 × K` reglas:
 
 ## 3. Figuras del cuaderno
 
-Las cuatro figuras por cultivo, las dos figuras globales y la tabla de centroides se generan en la sección **3.0** y se guardan en `figures/` y `results/`.
+Las **22 figuras por cultivo**, la vista general, las dos figuras globales y la tabla de centroides se generan en la sección **3.0** y se guardan en `figures/avance2/` y `results/`.
 
 ### 3.1 Una figura independiente por cultivo
 
-`figures/avance2_fis_kmeans_apple.png`
-`figures/avance2_fis_kmeans_coffee.png`
-`figures/avance2_fis_kmeans_rice.png`
-`figures/avance2_fis_kmeans_watermelon.png`
+Hay una figura por cada uno de los 22 cultivos, con el patrón:
+
+`figures/avance2/avance2_fis_kmeans_<cultivo>.png`
+
+Además, `figures/avance2/avance2_fis_kmeans_all_crops.png` reúne los 22 cultivos en una sola imagen para compararlos de un golpe.
 
 Cada cultivo tiene su propia figura con una sola tabla:
 
@@ -102,7 +103,7 @@ Cada cultivo tiene su propia figura con una sola tabla:
 
 La figura solo muestra la tabla de términos. Los valores físicos de cada centroide están en `results/avance2_fis_centroids_B.csv`.
 
-Así no se mezclan cuatro cultivos en una sola imagen: cada figura se lee de forma aislada y corresponde a las reglas de ese cultivo.
+Así cada cultivo se lee de forma aislada y corresponde a las reglas de ese cultivo; la vista general sirve para detectar patrones entre cultivos.
 
 **¿Qué son `C1`–`C5`?** Son los **5 centroides** —también llamados clústeres o prototipos— que K-Means encontró dentro de las 60 parcelas de ese cultivo. No son cultivos ni muestras: son los 5 “perfiles típicos” de café, arroz, etc. El número es solo un identificador; `C1` no es mejor que `C5`. Cada centroide genera una regla con el mismo consecuente (el cultivo), pero con antecedentes distintos.
 
@@ -114,7 +115,7 @@ En `coffee`, `C1` y `C4` producen la misma regla, y `C2` y `C5` también; solo `
 
 ### 3.3 Base completa de reglas
 
-`figures/avance2_fis_rule_base.png`
+`figures/avance2/avance2_fis_rule_base.png`
 
 Heatmap de las **110 reglas del Sistema B** (filas) × 7 variables (columnas). Cada fila es una regla; el color es el término lingüístico. Las líneas blancas separan los bloques de 5 reglas de cada cultivo.
 
@@ -127,7 +128,7 @@ Sirve para ver de un golpe:
 
 ### 3.4 Frecuencia de términos
 
-`figures/avance2_fis_rule_terms.png`
+`figures/avance2/avance2_fis_rule_terms.png`
 
 Siete gráficos de barras, uno por variable, con cuántas de las 110 reglas usan cada término.
 
@@ -212,14 +213,12 @@ Cada fila de `antecedentes` tiene 7 índices de término (0 a 4). Cada posición
 
 | Archivo | Contenido |
 |---|---|
-| `figures/avance2_fis_kmeans_apple.png` | Tabla 5×7 de términos por centroide del cultivo apple |
-| `figures/avance2_fis_kmeans_coffee.png` | Tabla 5×7 de términos por centroide del cultivo coffee |
-| `figures/avance2_fis_kmeans_rice.png` | Tabla 5×7 de términos por centroide del cultivo rice |
-| `figures/avance2_fis_kmeans_watermelon.png` | Tabla 5×7 de términos por centroide del cultivo watermelon |
-| `figures/avance2_fis_rule_base.png` | Base completa de 110 reglas del Sistema B |
-| `figures/avance2_fis_rule_terms.png` | Frecuencia de términos por variable |
+| `figures/avance2/avance2_fis_kmeans_<cultivo>.png` | Tabla 5×7 de términos por centroide (22 archivos, uno por cultivo) |
+| `figures/avance2/avance2_fis_kmeans_all_crops.png` | Vista general: los 22 cultivos en una sola imagen |
+| `figures/avance2/avance2_fis_rule_base.png` | Base completa de 110 reglas del Sistema B |
+| `figures/avance2/avance2_fis_rule_terms.png` | Frecuencia de términos por variable |
 | `results/avance2_fis_centroids_B.csv` | 110 centroides con valores físicos, términos y regla completa |
-| `figures/avance2_fis_mfs_sys_{A,B,C}.png` | Campanas iniciales de cada sistema |
+| `figures/avance2/avance2_fis_mfs_sys_{A,B,C}.png` | Campanas iniciales de cada sistema |
 | `results/avance2_fis_metrics.csv` | Métricas de los FIS Puro |
 | `results/avance2_extracted_rules_B.txt` | Reglas legibles después de la poda del GA |
 | `src/fis_sugeno.py` | Implementación de `generate_rules_by_clustering` |

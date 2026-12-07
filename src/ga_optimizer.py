@@ -36,7 +36,7 @@ from src.fis_sugeno import (
 )
 
 RESULTS_DIR = PROJECT_ROOT / "results"
-FIGURES_DIR = PROJECT_ROOT / "figures"
+FIGURES_DIR = PROJECT_ROOT / "figures" / "avance1"
 
 BATCH_CHOICES = [16, 32, 64, 128]
 

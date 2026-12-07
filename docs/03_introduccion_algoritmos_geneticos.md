@@ -202,8 +202,8 @@ La libreta `02_avance2_mlp_fis_anfis.ipynb` ejecuta el GA con `pop=15`, `gen=15`
 - `results/avance2_ga_state.npz`: centros, sigmas, máscara y fitness del mejor cromosoma.
 - `results/avance2_ga_metrics.json`: métricas, hiperparámetros e historial de fitness.
 - `results/avance2_extracted_rules_B.txt`: 43 reglas legibles por cultivo.
-- `figures/avance2_ga_convergence.png`: mejor fitness y fitness medio por generación.
-- `figures/avance2_ga_mfs.png`: campanas antes y después de PyGAD.
+- `figures/avance2/avance2_ga_convergence.png`: mejor fitness y fitness medio por generación.
+- `figures/avance2/avance2_ga_mfs.png`: campanas antes y después de PyGAD.
 
 **Para repetir la búsqueda desde cero:** borrar `avance2_ga_state.npz` y `avance2_ga_metrics.json`, y volver a ejecutar la libreta; o lanzar `uv run python -m src.ga_optimizer --systems B --seeds 42 --pop 15 --gen 15`.
 

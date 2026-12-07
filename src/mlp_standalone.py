@@ -18,7 +18,7 @@ from torch.utils.data import DataLoader, TensorDataset
 from src.data_loader import FEATURE_COLS, PROJECT_ROOT, load_data
 
 RESULTS_DIR = PROJECT_ROOT / "results"
-FIGURES_DIR = PROJECT_ROOT / "figures"
+FIGURES_DIR = PROJECT_ROOT / "figures" / "avance1"
 
 
 class CropMLP(nn.Module):

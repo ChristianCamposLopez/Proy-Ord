@@ -20,7 +20,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 from src.data_loader import FEATURE_COLS, PROJECT_ROOT, SEED, UNIVERSES, load_data
 
 RESULTS_DIR = PROJECT_ROOT / "results"
-FIGURES_DIR = PROJECT_ROOT / "figures"
+FIGURES_DIR = PROJECT_ROOT / "figures" / "avance1"
 
 SYSTEM_CONFIGS: Dict[str, Dict] = {
     "A": {"num_terms": 3, "labels": ["Bajo", "Medio", "Alto"]},
@@ -53,6 +53,26 @@ def build_uniform_mfs(num_terms: int) -> Tuple[np.ndarray, np.ndarray]:
     return centers, sigmas
 
 
+def cluster_crop_centroids(
+    X_crop: np.ndarray,
+    num_terms: int,
+    seed: int,
+) -> np.ndarray:
+    """Run K-Means on one crop and return its centroids in physical units.
+
+    Distances are computed in the normalized universe [0, 1] so all 7 features
+    contribute equally; the prototypes are mapped back to physical units. This
+    is the single place where the clustering lives: both the rule generation
+    and the explanatory figures call it.
+    """
+    u_min, u_max = get_universe_bounds()
+    widths = u_max - u_min
+    km = KMeans(n_clusters=num_terms, n_init=10, random_state=seed).fit(
+        (X_crop - u_min) / widths
+    )
+    return u_min + km.cluster_centers_.astype(np.float32) * widths
+
+
 def generate_rules_by_clustering(
     X_train: np.ndarray,
     y_train: np.ndarray,
@@ -67,19 +87,13 @@ def generate_rules_by_clustering(
     physical features contribute equally, then prototypes are mapped back to
     physical units and matched to the nearest linguistic MF per variable.
     """
-    u_min, u_max = get_universe_bounds()
-    widths = u_max - u_min
-
     antecedent_terms: List[np.ndarray] = []
     rule_classes: List[int] = []
 
     for cls in range(num_classes):
-        X_cls = X_train[y_train == cls]
-        X_cls_norm = (X_cls - u_min) / widths
-
-        km = KMeans(n_clusters=num_terms, n_init=10, random_state=seed + cls)
-        km.fit(X_cls_norm)
-        centroids_phys = u_min + km.cluster_centers_.astype(np.float32) * widths
+        centroids_phys = cluster_crop_centroids(
+            X_train[y_train == cls], num_terms, seed + cls
+        )
 
         for proto in centroids_phys:
             # Closest MF center per variable in original physical units

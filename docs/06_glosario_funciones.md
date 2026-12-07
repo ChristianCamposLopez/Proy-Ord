@@ -1,6 +1,6 @@
 # 06. Glosario de Funciones y Módulos (src/)
 
-Este documento inventaria los 6 archivos en `src/` y documenta cada clase y función relevante con exactitud: qué hace, qué recibe (entradas), qué devuelve (salidas) y por qué existe en el sistema. Todos los nombres, firmas y rutas coinciden con la implementación real. El motor difuso se implementa directamente sobre PyTorch/NumPy; no se usa `scikit-fuzzy` (justificación en `docs/12_decision_skfuzzy_vs_pytorch.md`).
+Este documento inventaria los 7 archivos en `src/` y documenta cada clase y función relevante con exactitud: qué hace, qué recibe (entradas), qué devuelve (salidas) y por qué existe en el sistema. Todos los nombres, firmas y rutas coinciden con la implementación real. El motor difuso se implementa directamente sobre PyTorch/NumPy; no se usa `scikit-fuzzy` (justificación en `docs/12_decision_skfuzzy_vs_pytorch.md`).
 
 No se asume conocimiento previo.
 
@@ -14,6 +14,7 @@ src/
 ├── data_loader.py     — Carga de datos, universos U y escalado
 ├── mlp_standalone.py  — Red neuronal MLP + SHAP
 ├── fis_sugeno.py      — Sistemas difusos puros A, B y C
+├── kmeans_rules.py    — K-Means por cultivo: centroides, reglas y figuras
 ├── anfis_pytorch.py   — Red neuro-difusa ANFIS en PyTorch
 ├── ga_optimizer.py    — Optimizador evolutivo PyGAD
 └── explainability.py  — Gráficas, extracción de reglas y Frente de Pareto
@@ -112,7 +113,7 @@ Archivo: `src/mlp_standalone.py`
 4. Por cada época: entrenamiento sobre batches, luego evaluación en Validation (pérdida y Macro F1).
 5. Al final: evalúa en Test (Accuracy, Macro F1, tiempo de inferencia por muestra).
 6. Genera gráficas: curva de pérdida Train/Val y matriz de confusión Test.
-7. Ejecuta SHAP `DeepExplainer` con 100 muestras de Train como fondo y las 440 de Test como objetivo. Guarda importancia global en `results/mlp_shap_importance.csv` y gráfico en `figures/mlp_shap_summary.png`.
+7. Ejecuta SHAP `DeepExplainer` con 100 muestras de Train como fondo y las 440 de Test como objetivo. Guarda importancia global en `results/mlp_shap_importance.csv` y gráfico en `figures/avance1/mlp_shap_summary.png`.
 8. Guarda métricas en `results/mlp_metrics.json`.
 
 **Salida:** Diccionario con claves: `model`, `epochs`, `trainable_params`, `val_f1_final`, `test_accuracy`, `test_macro_f1`, `train_time_s`, `inference_ms_per_sample`.
@@ -166,6 +167,20 @@ Archivo: `src/fis_sugeno.py`
 **Salida:** Tupla `(centers, sigmas)`, arrays de forma (7, num_terms) en `float32`.
 **Por qué existe:** Crea la geometría inicial de las funciones de membresía antes del agrupamiento por cultivo.
 
+### Función `cluster_crop_centroids(X_crop, num_terms, seed)`
+
+**Qué hace:** Ejecuta K-Means sobre las parcelas de un solo cultivo y devuelve sus centroides en unidades físicas.
+
+**Entrada:**
+- `X_crop` (np.ndarray): parcelas de Train de un cultivo, forma (n, 7).
+- `num_terms` (int): número de clústeres/términos.
+- `seed` (int): semilla del cultivo (normalmente `SEED + clase`).
+
+**Proceso:** Normaliza cada variable por su universo `U`, agrupa con `KMeans(n_clusters=num_terms, n_init=10)`, y desnormaliza los centroides con `U_min + μ · (U_max − U_min)`.
+
+**Salida:** Array de forma `(num_terms, 7)` con los centroides en unidades físicas.
+**Por qué existe:** Es el único lugar donde vive el clustering; lo reutilizan la generación de reglas (`generate_rules_by_clustering`) y las figuras explicativas (`src/kmeans_rules.py`).
+
 ### Función `generate_rules_by_clustering(X_train, y_train, num_terms, centers, num_classes=22, seed=SEED)`
 
 **Qué hace:** Genera reglas por cultivo mediante K-Means sobre Train, sin usar rejilla completa.
@@ -178,7 +193,7 @@ Archivo: `src/fis_sugeno.py`
 - `num_classes` (int, default 22): número de cultivos.
 - `seed` (int, default SEED): semilla aleatoria.
 
-**Proceso:** Para cada cultivo, normaliza las características de sus parcelas por el ancho del universo, aplica K-Means con `num_terms` clusters, mapea los centroides de vuelta a unidades físicas y asigna a cada prototipo el término lingüístico más cercano por variable.
+**Proceso:** Para cada cultivo, delega el agrupamiento en `cluster_crop_centroids` y asigna a cada prototipo el término lingüístico más cercano por variable.
 
 **Salida:** Tupla `(antecedent_terms, rule_classes)` donde `antecedent_terms` tiene forma (n_reglas, 7) y `rule_classes` tiene forma (n_reglas,).
 **Por qué existe:** Genera solo reglas que realmente ocurren en los datos, evitando la explosión combinatoria de una rejilla completa.
@@ -210,7 +225,7 @@ Archivo: `src/fis_sugeno.py`
 
 **Qué hace:** Construye y evalúa los sistemas A, B y C del FIS Puro, guarda métricas y gráficas.
 
-**Proceso:** Para cada sistema, construye MFs uniformes, genera reglas por clustering, instancia `PureSugenoFIS`, evalúa en Validation y Test, mide tiempo de inferencia, genera matriz de confusión en `figures/fis_cm_sys_{sistema}.png`.
+**Proceso:** Para cada sistema, construye MFs uniformes, genera reglas por clustering, instancia `PureSugenoFIS`, evalúa en Validation y Test, mide tiempo de inferencia, genera matriz de confusión en `figures/avance1/fis_cm_sys_{sistema}.png`.
 
 **Salida:** Lista de diccionarios con métricas. Guarda `results/fis_metrics.csv` y `results/fis_metrics.json`.
 **Por qué existe:** Punto de entrada completo para el FIS Puro.
@@ -485,7 +500,7 @@ Mapea nombres técnicos a nombres en español: `N`→`N`, `P`→`P`, `K`→`K`, 
 - `output_path`: ruta del archivo PNG de salida.
 - `title`: título del gráfico.
 
-**Salida:** Archivo PNG en `figures/`. No devuelve valor.
+**Salida:** Archivo PNG en `figures/avance1/`. No devuelve valor.
 **Por qué existe:** Visualiza cómo mejora el algoritmo genético generación tras generación.
 
 ### Función `plot_mfs_before_after(init_centers, init_sigmas, opt_centers, opt_sigmas, num_terms, output_path, features=("N", "P", "humidity", "rainfall"), system_name="B")`
@@ -493,7 +508,7 @@ Mapea nombres técnicos a nombres en español: `N`→`N`, `P`→`P`, `K`→`K`, 
 **Qué hace:** Compara las funciones de membresía iniciales (uniformes) contra las optimizadas por PyGAD para 4 variables clave.
 
 **Entrada:** Centros y sigmas iniciales y optimizados, número de términos, ruta de salida, características a graficar y nombre del sistema.
-**Salida:** Archivo PNG en `figures/` con 4 subgráficos (una por variable).
+**Salida:** Archivo PNG en `figures/avance1/` con 4 subgráficos (una por variable).
 **Por qué existe:** Verifica que la optimización genética no deforme las campanas de forma absurda (evita overfitting).
 
 ### Función `extract_readable_rules(model, X_ref, le, system_name, output_path, top_per_crop=2)`
@@ -530,7 +545,7 @@ Reglas activas sobrevivientes: 43 / 110
 - `dt_leaves` (int, default 34): hojas del Árbol de Decisión.
 - `dt_f1` (float, default 0.986): F1 del Árbol de Decisión.
 
-**Salida:** Archivo PNG en `figures/pareto_front.png`.
+**Salida:** Archivo PNG en `figures/avance1/pareto_front.png`.
 **Por qué existe:** Muestra el equilibrio entre precisión y simplicidad.
 
 ### Función `build_pareto_from_results(results_glob="results/ga_results_*.json")`
@@ -539,7 +554,7 @@ Reglas activas sobrevivientes: 43 / 110
 
 **Entrada:** patrón de glob para archivos JSON de resultados GA.
 **Proceso:** Lee `fis_metrics.json`, `anfis_no_ga_metrics.json` y todos los archivos `ga_results_*.json`, construye registros unificados y llama a `plot_pareto_front`.
-**Salida:** Archivo `figures/pareto_front.png`.
+**Salida:** Archivo `figures/avance1/pareto_front.png`.
 **Por qué existe:** Genera la gráfica comparativa final de todas las familias de modelos.
 
 ### Función `main()`
@@ -553,7 +568,56 @@ Reglas activas sobrevivientes: 43 / 110
 
 ---
 
-## 7. src/__init__.py
+## 7. src/kmeans_rules.py
+
+Archivo: `src/kmeans_rules.py`
+
+Módulo nuevo que hace visible el origen de las reglas: para los **22 cultivos** exporta los centroides con sus términos lingüísticos y genera una figura 5×7 por cultivo más una vista general.
+
+### Función `extract_crop_centroids(X_train_raw, y_train, label_encoder, num_terms, mf_centers, term_labels, feature_cols=FEATURE_COLS, feature_labels=None, seed=SEED)`
+
+**Qué hace:** Ejecuta K-Means por cultivo y devuelve una fila por centroide con sus valores físicos, sus 7 términos y la regla completa.
+
+**Entrada:**
+- `X_train_raw` (np.ndarray): Train en unidades físicas, forma (n, 7).
+- `y_train` (np.ndarray): etiquetas codificadas.
+- `label_encoder` (LabelEncoder): codificador con los nombres de los 22 cultivos.
+- `num_terms` (int): clústeres/términos por cultivo.
+- `mf_centers` (np.ndarray): centros de las campanas, forma (7, num_terms).
+- `term_labels` (secuencia): etiquetas lingüísticas.
+- `feature_cols`, `feature_labels`, `seed`: nombres, etiquetas en español y semilla.
+
+**Proceso:** Reutiliza `cluster_crop_centroids` de `src/fis_sugeno.py`, traduce cada centroide al término más cercano y arma `SI ... ENTONCES <cultivo>`.
+
+**Salida:** `DataFrame` con `cultivo`, `grupo`, los 7 valores físicos, los 7 `termino_*` y `regla`.
+**Por qué existe:** Deja trazable, fila por fila, de qué parcela típica sale cada regla.
+
+### Función `plot_crop_terms_table(df_crop, crop, feature_labels, term_labels, output_path, feature_cols=FEATURE_COLS, system_name="B", csv_name="avance2_fis_centroids_B.csv")`
+
+**Qué hace:** Guarda la tabla 5×7 de términos de un cultivo (una fila por centroide).
+
+**Salida:** Ruta del PNG `figures/avance2/avance2_fis_kmeans_<cultivo>.png`.
+**Por qué existe:** Permite leer las reglas de un cultivo sin abrir el CSV.
+
+### Función `plot_all_crops_overview(df, feature_labels, term_labels, output_path, feature_cols=FEATURE_COLS, system_name="B", ncols=5)`
+
+**Qué hace:** Guarda una vista general con los 22 cultivos en una rejilla de paneles coloreados por término lingüístico.
+
+**Salida:** Ruta del PNG `figures/avance2/avance2_fis_kmeans_all_crops.png`.
+**Por qué existe:** Compara los 22 cultivos de un golpe y detecta patrones entre ellos.
+
+### Función `generate_kmeans_rule_artifacts(...)`
+
+**Qué hace:** Orquesta el módulo completo: construye el `DataFrame`, escribe `results/avance2_fis_centroids_B.csv`, genera las 22 figuras por cultivo y la vista general.
+
+**Salida:** Diccionario con `dataframe`, `csv`, `figures` (lista de rutas) y `overview`.
+**Por qué existe:** Permite regenerar todos los artefactos con una sola llamada, desde el cuaderno o desde la línea de comandos.
+
+**Comando de ejecución:** `uv run python -m src.kmeans_rules`
+
+---
+
+## 8. src/__init__.py
 
 Archivo: `src/__init__.py`
 
