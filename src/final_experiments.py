@@ -16,9 +16,12 @@ model has been selected and trained.  The checks in
 
 from __future__ import annotations
 
+import gc
 import json
 import os
+import pickle
 import time
+import tracemalloc
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -210,10 +213,55 @@ def evaluate_predictions(
     }
 
 
-def _inference_time_ms(predict_fn: Callable[[np.ndarray], np.ndarray], X: np.ndarray) -> float:
+def _measure_inference_and_memory(
+    predict_fn: Callable[[np.ndarray], np.ndarray],
+    X: np.ndarray,
+    model_obj: object = None,
+    n_repeats: int = 100,
+) -> Tuple[float, float]:
+    """Measure 100-pass inference latency (ms/sample) and RAM footprint (MB)."""
+    predict_fn(X)  # warmup
     t0 = time.perf_counter()
-    predict_fn(X)
-    return ((time.perf_counter() - t0) * 1000.0) / max(1, len(X))
+    for _ in range(n_repeats):
+        predict_fn(X)
+    elapsed = time.perf_counter() - t0
+    inf_ms = (elapsed * 1000.0) / max(1, n_repeats * len(X))
+
+    static_bytes = 0
+    if isinstance(model_obj, torch.nn.Module):
+        for p in model_obj.parameters():
+            static_bytes += int(p.numel()) * int(p.element_size())
+        for b in model_obj.buffers():
+            static_bytes += int(b.numel()) * int(b.element_size())
+    elif isinstance(model_obj, PureSugenoFIS):
+        for arr in (
+            model_obj.centers,
+            model_obj.sigmas,
+            model_obj.antecedent_terms,
+            model_obj.rule_classes,
+            model_obj.consequents,
+        ):
+            static_bytes += int(np.asarray(arr).nbytes)
+    elif model_obj is not None:
+        try:
+            static_bytes = len(pickle.dumps(model_obj))
+        except Exception:
+            static_bytes = 0
+
+    tracemalloc.start()
+    try:
+        predict_fn(X)
+        _, peak_bytes = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    memory_mb = (static_bytes + peak_bytes) / (1024.0 * 1024.0)
+    return float(inf_ms), float(memory_mb)
+
+
+def _inference_time_ms(predict_fn: Callable[[np.ndarray], np.ndarray], X: np.ndarray) -> float:
+    inf_ms, _ = _measure_inference_and_memory(predict_fn, X, n_repeats=100)
+    return inf_ms
 
 
 def _make_record(
@@ -231,13 +279,16 @@ def _make_record(
     trainable_params: Optional[int] = None,
     train_time_s: float = 0.0,
     inference_ms_per_sample: float = 0.0,
+    memory_mb: float = 0.0,
     active_per_class: Optional[Sequence[int]] = None,
     extra: Optional[Dict[str, object]] = None,
 ) -> Dict[str, object]:
     """Build one flat, JSON-serialisable result row."""
     reduction = 0.0
+    retention = 100.0
     if initial_rules:
-        reduction = 100.0 * (1.0 - float(active_rules or 0) / float(initial_rules))
+        retention = 100.0 * float(active_rules or 0) / float(initial_rules)
+        reduction = 100.0 - retention
 
     record: Dict[str, object] = {
         "model_key": model_key,
@@ -248,6 +299,7 @@ def _make_record(
         "num_terms": num_terms,
         "initial_rules": initial_rules,
         "active_rules": active_rules,
+        "rule_retention_pct": round(retention, 2),
         "rule_reduction_pct": round(reduction, 2),
         "trainable_params": trainable_params,
         "val_accuracy": round(float(val_metrics["accuracy"]), 4),
@@ -259,6 +311,7 @@ def _make_record(
         "test_per_class_f1": list(test_metrics["per_class_f1"]),
         "train_time_s": round(float(train_time_s), 4),
         "inference_ms_per_sample": round(float(inference_ms_per_sample), 6),
+        "memory_mb": round(float(memory_mb), 4),
         "uncovered_classes": (
             None
             if active_per_class is None
@@ -308,6 +361,9 @@ def run_mlp_baseline(split: FoldSplit, seed: int, epochs: int = 30) -> Dict[str,
     )
     val_pred = predict_classifier(model, split.X_val_scaled)
     test_pred = predict_classifier(model, split.X_test_scaled)
+    inf_ms, mem_mb = _measure_inference_and_memory(
+        lambda X: predict_classifier(model, X), split.X_test_scaled, model_obj=model
+    )
     record = _make_record(
         model_key="MLP Base",
         family="MLP Base",
@@ -318,9 +374,13 @@ def run_mlp_baseline(split: FoldSplit, seed: int, epochs: int = 30) -> Dict[str,
         test_metrics=evaluate_predictions(split.y_test, test_pred),
         trainable_params=count_parameters(model),
         train_time_s=history["train_time_s"],
-        inference_ms_per_sample=_inference_time_ms(
-            lambda X: predict_classifier(model, X), split.X_test_scaled
-        ),
+        inference_ms_per_sample=inf_ms,
+        memory_mb=mem_mb,
+        extra={
+            "train_losses": [round(float(x), 5) for x in history["train_losses"]],
+            "val_losses": [round(float(x), 5) for x in history["val_losses"]],
+            "val_f1s": [round(float(x), 5) for x in history["val_f1s"]],
+        },
     )
     record["run_key"] = _run_key("MLP Base", seed, split.fold)
     return record
@@ -342,6 +402,9 @@ def run_decision_tree_baseline(
     val_pred = model.predict(split.X_val)
     test_pred = model.predict(split.X_test)
     n_leaves = int(model.get_n_leaves())
+    inf_ms, mem_mb = _measure_inference_and_memory(
+        model.predict, split.X_test, model_obj=model
+    )
     record = _make_record(
         model_key=f"Decision Tree ({max_leaf_nodes} hojas)",
         family="Decision Tree",
@@ -354,7 +417,8 @@ def run_decision_tree_baseline(
         active_rules=n_leaves,
         trainable_params=n_leaves,
         train_time_s=train_time,
-        inference_ms_per_sample=_inference_time_ms(model.predict, split.X_test),
+        inference_ms_per_sample=inf_ms,
+        memory_mb=mem_mb,
     )
     record["tree_depth"] = int(model.get_depth())
     record["run_key"] = _run_key(f"Decision Tree ({max_leaf_nodes} hojas)", seed, split.fold)
@@ -410,6 +474,7 @@ def run_fis_baseline(
     active = active_rules_per_class(
         np.ones(rules["num_rules"], dtype=int), rules["rule_classes"], 22
     )
+    inf_ms, mem_mb = _measure_inference_and_memory(fis.predict, split.X_test, model_obj=fis)
     record = _make_record(
         model_key=f"FIS Puro ({system})",
         family="FIS Puro",
@@ -423,7 +488,8 @@ def run_fis_baseline(
         active_rules=int(rules["num_rules"]),
         trainable_params=int(structural_params),
         train_time_s=0.0,
-        inference_ms_per_sample=_inference_time_ms(fis.predict, split.X_test),
+        inference_ms_per_sample=inf_ms,
+        memory_mb=mem_mb,
         active_per_class=active,
     )
     record["run_key"] = _run_key(f"FIS Puro ({system})", seed, split.fold, system)
@@ -465,6 +531,9 @@ def run_anfis_baseline(
     active = active_rules_per_class(
         np.ones(rules["num_rules"], dtype=int), rules["rule_classes"], 22
     )
+    inf_ms, mem_mb = _measure_inference_and_memory(
+        lambda X: _predict_torch(model, X), split.X_test, model_obj=model
+    )
     record = _make_record(
         model_key=f"ANFIS sin GA ({system})",
         family="ANFIS sin GA",
@@ -478,10 +547,14 @@ def run_anfis_baseline(
         active_rules=int(rules["num_rules"]),
         trainable_params=model.active_trainable_params(),
         train_time_s=history["train_time_s"],
-        inference_ms_per_sample=_inference_time_ms(
-            lambda X: _predict_torch(model, X), split.X_test
-        ),
+        inference_ms_per_sample=inf_ms,
+        memory_mb=mem_mb,
         active_per_class=active,
+        extra={
+            "train_losses": [round(float(x), 5) for x in history["train_losses"]],
+            "val_losses": [round(float(x), 5) for x in history["val_losses"]],
+            "val_f1s": [round(float(x), 5) for x in history["val_f1s"]],
+        },
     )
     record["run_key"] = _run_key(f"ANFIS sin GA ({system})", seed, split.fold, system)
     return record
@@ -575,6 +648,7 @@ def run_ga_ann(
     param_budget = max(1, count_parameters(budget_model))
 
     cache: Dict[Tuple, Tuple[float, float, int]] = {}
+    cache_stats = {"hits": 0, "misses": 0}
     best_hist: List[float] = []
     mean_hist: List[float] = []
 
@@ -588,7 +662,9 @@ def run_ga_ann(
             round(float(np.log10(cfg["lr"])), 4),
         )
         if key in cache:
+            cache_stats["hits"] += 1
             return cache[key][0]
+        cache_stats["misses"] += 1
 
         model = FlexibleANN(
             units=cfg["units"],
@@ -613,12 +689,14 @@ def run_ga_ann(
         compactness = max(0.0, 1.0 - params / float(param_budget))
         fitness = 0.85 * history["val_f1_final"] + 0.15 * compactness
         cache[key] = (float(fitness), float(history["val_f1_final"]), int(params))
+        del model
         return float(fitness)
 
     def on_generation(ga_instance: pygad.GA) -> None:
         fits = np.asarray(ga_instance.last_generation_fitness, dtype=np.float64)
         best_hist.append(float(fits.max()))
         mean_hist.append(float(fits.mean()))
+        gc.collect()
 
     t_ga = time.perf_counter()
     ga = pygad.GA(
@@ -665,6 +743,11 @@ def run_ga_ann(
     )
     val_pred = predict_classifier(final_model, split.X_val_scaled)
     test_pred = predict_classifier(final_model, split.X_test_scaled)
+    inf_ms, mem_mb = _measure_inference_and_memory(
+        lambda X: predict_classifier(final_model, X), split.X_test_scaled, model_obj=final_model
+    )
+    total_evals = cache_stats["hits"] + cache_stats["misses"]
+    cache_hit_rate = round(100.0 * cache_stats["hits"] / max(1, total_evals), 2)
 
     record = _make_record(
         model_key="GA+ANN",
@@ -676,9 +759,8 @@ def run_ga_ann(
         test_metrics=evaluate_predictions(split.y_test, test_pred),
         trainable_params=count_parameters(final_model),
         train_time_s=ga_time + final_history["train_time_s"],
-        inference_ms_per_sample=_inference_time_ms(
-            lambda X: predict_classifier(final_model, X), split.X_test_scaled
-        ),
+        inference_ms_per_sample=inf_ms,
+        memory_mb=mem_mb,
         extra={
             "units": "x".join(str(u) for u in best_cfg["units"]),
             "activation": best_cfg["activation"],
@@ -687,8 +769,12 @@ def run_ga_ann(
             "learning_rate": round(float(best_cfg["lr"]), 6),
             "best_fitness_val": round(float(best_fitness), 4),
             "ga_time_s": round(ga_time, 2),
+            "cache_hit_rate": cache_hit_rate,
             "best_fitness_history": [round(x, 5) for x in best_hist],
             "mean_fitness_history": [round(x, 5) for x in mean_hist],
+            "train_losses": [round(float(x), 5) for x in final_history["train_losses"]],
+            "val_losses": [round(float(x), 5) for x in final_history["val_losses"]],
+            "val_f1s": [round(float(x), 5) for x in final_history["val_f1s"]],
             "active_per_class": None,
         },
     )
@@ -840,13 +926,16 @@ def run_ga_fis(
     tp_total = fis_structural_params(num_terms, num_rules)
 
     cache: Dict[Tuple, float] = {}
+    cache_stats = {"hits": 0, "misses": 0}
     best_hist: List[float] = []
     mean_hist: List[float] = []
 
     def fitness_func(ga_instance, solution, solution_idx) -> float:
         key = tuple(np.round(np.asarray(solution, dtype=np.float64), 4))
         if key in cache:
+            cache_stats["hits"] += 1
             return cache[key]
+        cache_stats["misses"] += 1
 
         centers, sigmas, mask, _, _ = _decode_fis_solution(
             solution, num_terms, num_rules, rule_classes, rule_priorities,
@@ -887,6 +976,7 @@ def run_ga_fis(
         valid = fits[fits > -50.0]
         best_hist.append(float(fits.max()))
         mean_hist.append(float(valid.mean()) if len(valid) else float(fits.mean()))
+        gc.collect()
 
     t_ga = time.perf_counter()
     ga = pygad.GA(
@@ -927,6 +1017,9 @@ def run_ga_fis(
     val_pred = fis.predict(split.X_val)
     test_pred = fis.predict(split.X_test)
     active_per_class = active_rules_per_class(mask, rule_classes, 22)
+    inf_ms, mem_mb = _measure_inference_and_memory(fis.predict, split.X_test, model_obj=fis)
+    total_evals = cache_stats["hits"] + cache_stats["misses"]
+    cache_hit_rate = round(100.0 * cache_stats["hits"] / max(1, total_evals), 2)
 
     record = _make_record(
         model_key=f"GA+FIS ({system})",
@@ -941,11 +1034,16 @@ def run_ga_fis(
         active_rules=active,
         trainable_params=fis_structural_params(num_terms, active),
         train_time_s=ga_time,
-        inference_ms_per_sample=_inference_time_ms(fis.predict, split.X_test),
+        inference_ms_per_sample=inf_ms,
+        memory_mb=mem_mb,
         active_per_class=active_per_class,
         extra={
             "best_fitness_val": round(float(best_fitness), 4),
             "ga_time_s": round(ga_time, 2),
+            "cache_hit_rate": cache_hit_rate,
+            "best_centers": np.round(centers, 4).tolist(),
+            "best_sigmas": np.round(sigmas, 4).tolist(),
+            "best_mask": [int(x) for x in mask],
             "best_fitness_history": [round(x, 5) for x in best_hist],
             "mean_fitness_history": [round(x, 5) for x in mean_hist],
         },
@@ -1008,6 +1106,7 @@ def run_ga_anfis(
     w1, w2, w3 = weights
 
     cache: Dict[Tuple, float] = {}
+    cache_stats = {"hits": 0, "misses": 0}
     best_hist: List[float] = []
     mean_hist: List[float] = []
 
@@ -1023,7 +1122,9 @@ def run_ga_anfis(
             round(float(p_invalid), 6),
         )
         if key in cache:
+            cache_stats["hits"] += 1
             return cache[key]
+        cache_stats["misses"] += 1
 
         model = build_ga_anfis_model(
             num_terms, ant_terms, rule_classes, centers, sigmas, mask, 22,
@@ -1052,6 +1153,7 @@ def run_ga_anfis(
             - 100.0 * p_invalid
         )
         cache[key] = float(fitness)
+        del model
         return float(fitness)
 
     def on_generation(ga_instance: pygad.GA) -> None:
@@ -1062,6 +1164,7 @@ def run_ga_anfis(
         valid = fits[fits > -50.0]
         best_hist.append(float(fits.max()))
         mean_hist.append(float(valid.mean()) if len(valid) else float(fits.mean()))
+        gc.collect()
 
     t_ga = time.perf_counter()
     ga = pygad.GA(
@@ -1109,6 +1212,11 @@ def run_ga_anfis(
     test_pred = _predict_torch(final_model, split.X_test)
     active = final_model.active_rules_count()
     active_per_class = active_rules_per_class(best_mask, rule_classes, 22)
+    inf_ms, mem_mb = _measure_inference_and_memory(
+        lambda X: _predict_torch(final_model, X), split.X_test, model_obj=final_model
+    )
+    total_evals = cache_stats["hits"] + cache_stats["misses"]
+    cache_hit_rate = round(100.0 * cache_stats["hits"] / max(1, total_evals), 2)
 
     model_key = f"GA+ANFIS ({system})" if tag is None else tag
     family = "GA+ANFIS"
@@ -1125,9 +1233,8 @@ def run_ga_anfis(
         active_rules=active,
         trainable_params=final_model.active_trainable_params(),
         train_time_s=ga_time + final_history["train_time_s"],
-        inference_ms_per_sample=_inference_time_ms(
-            lambda X: _predict_torch(final_model, X), split.X_test
-        ),
+        inference_ms_per_sample=inf_ms,
+        memory_mb=mem_mb,
         active_per_class=active_per_class,
         extra={
             "weights_tag": "/".join(f"{w:.2f}" for w in weights),
@@ -1136,10 +1243,17 @@ def run_ga_anfis(
             "best_weight_decay": round(float(best_hyper["weight_decay"]), 7),
             "best_fitness_val": round(float(best_fitness), 4),
             "ga_time_s": round(ga_time, 2),
+            "cache_hit_rate": cache_hit_rate,
             "uncovered_before_repair": int(best_info["uncovered_before"] or 0),
             "reactivated_rules": len(best_info["reactivated"]),
+            "best_centers": np.round(best_centers, 4).tolist(),
+            "best_sigmas": np.round(best_sigmas, 4).tolist(),
+            "best_mask": [int(x) for x in best_mask],
             "best_fitness_history": [round(x, 5) for x in best_hist],
             "mean_fitness_history": [round(x, 5) for x in mean_hist],
+            "train_losses": [round(float(x), 5) for x in final_history["train_losses"]],
+            "val_losses": [round(float(x), 5) for x in final_history["val_losses"]],
+            "val_f1s": [round(float(x), 5) for x in final_history["val_f1s"]],
         },
     )
     if include_solution:
@@ -1577,9 +1691,327 @@ def run_final_pipeline(
         verbose,
     )
 
+    # ---- Leave-one-rule-out ablation (A/B/C) & diagnostic curves/memory --
+    _cached(
+        checkpoint,
+        _run_key("Rule Ablation & Diagnostics ABC", int(config.seeds[0]), 1),
+        lambda: run_rule_ablation_and_diagnostics(
+            folds, checkpoint.runs, config, le
+        ),
+        verbose,
+    )
+
     artifacts = build_artifacts(checkpoint.runs, le, config, tag=tag)
     artifacts["checkpoint_path"] = str(checkpoint.path)
     return artifacts
+
+
+def _format_rule_text(
+    ant_row: np.ndarray,
+    centers: np.ndarray,
+    system: str,
+    crop_name: str,
+) -> str:
+    """Format one rule in human-readable Spanish physical units."""
+    feat_es = {
+        "N": "N",
+        "P": "P",
+        "K": "K",
+        "temperature": "Temp",
+        "humidity": "Humedad",
+        "ph": "pH",
+        "rainfall": "Lluvia",
+    }
+    labels = SYSTEM_CONFIGS[system]["labels"]
+    clauses = []
+    for f_idx, feat in enumerate(FEATURE_COLS):
+        t_idx = int(ant_row[f_idx])
+        c_val = float(centers[f_idx, t_idx])
+        clauses.append(f"{feat_es.get(feat, feat)} es {labels[t_idx]} ({c_val:.1f})")
+    return "SI " + " Y ".join(clauses) + f" ENTONCES {crop_name}"
+
+
+def run_rule_ablation_and_diagnostics(
+    folds: Sequence[FoldSplit],
+    runs: Sequence[Dict[str, object]],
+    config: ExperimentConfig,
+    le: LabelEncoder,
+) -> Dict[str, object]:
+    """Leave-One-Rule-Out ablation on Validation for best GA+ANFIS A/B/C + diagnostics.
+
+    Strictly uses Validation (split.X_val) for rule ablation so Test is never touched.
+    Also captures learning curves and RAM memory if missing from older checkpoints.
+    """
+    class_names = list(le.classes_)
+    fold_map = {split.fold: split for split in folds}
+    ablation_rows: List[Dict[str, object]] = []
+    mfs_comparison: Dict[str, Dict[str, object]] = {}
+    pruning_grids: Dict[str, Dict[str, object]] = {}
+
+    for system in config.systems:
+        candidates = [
+            r for r in runs if r.get("model_key") == f"GA+ANFIS ({system})"
+        ]
+        if not candidates:
+            continue
+        # Select strictly by Validation Macro F1 (zero Test leakage)
+        best_run = max(candidates, key=lambda r: float(r.get("val_macro_f1", 0.0)))
+        split = fold_map[int(best_run["fold"])]
+        seed = int(best_run["seed"])
+        rules = _prepare_rule_system(split, system, seed)
+        num_terms = int(rules["num_terms"])
+        num_rules = int(rules["num_rules"])
+        ant_terms = np.asarray(rules["antecedent_terms"])
+        rule_classes = np.asarray(rules["rule_classes"], dtype=np.int64)
+
+        if "best_centers" in best_run and "best_sigmas" in best_run and "best_mask" in best_run:
+            best_centers = np.asarray(best_run["best_centers"], dtype=np.float32)
+            best_sigmas = np.asarray(best_run["best_sigmas"], dtype=np.float32)
+            best_mask = np.asarray(best_run["best_mask"], dtype=np.float32)
+        else:
+            # Recover exact decoded chromosome for the single winning run
+            recomputed = run_ga_anfis(
+                split,
+                system,
+                seed,
+                config.pop_anfis,
+                config.gen_anfis,
+                config.epochs_anfis_fast,
+                config.epochs_anfis_final,
+                config.weights,
+                config.lambda_cov,
+                True,
+                rules,
+            )
+            best_centers = np.asarray(recomputed["best_centers"], dtype=np.float32)
+            best_sigmas = np.asarray(recomputed["best_sigmas"], dtype=np.float32)
+            best_mask = np.asarray(recomputed["best_mask"], dtype=np.float32)
+
+        init_centers = np.asarray(rules["centers"], dtype=np.float32)
+        init_sigmas = np.asarray(rules["sigmas"], dtype=np.float32)
+
+        mfs_comparison[system] = {
+            "num_terms": num_terms,
+            "init_centers": np.round(init_centers, 4).tolist(),
+            "init_sigmas": np.round(init_sigmas, 4).tolist(),
+            "opt_centers": np.round(best_centers, 4).tolist(),
+            "opt_sigmas": np.round(best_sigmas, 4).tolist(),
+        }
+        pruning_grids[system] = {
+            "num_terms": num_terms,
+            "mask": [int(x) for x in best_mask],
+            "rule_classes": [int(x) for x in rule_classes],
+            "active_rules": int(np.sum(best_mask > 0.5)),
+            "total_rules": num_rules,
+        }
+
+        # Retrain winning GA+ANFIS once on Train and evaluate ablation strictly on Validation
+        model = build_ga_anfis_model(
+            num_terms, ant_terms, rule_classes, best_centers, best_sigmas, best_mask, 22,
+            freeze_premises=True,
+        )
+        train_anfis(
+            model,
+            split.X_train,
+            split.y_train,
+            split.X_val,
+            split.y_val,
+            epochs=config.epochs_anfis_final,
+            batch_size=int(best_run.get("best_batch_size", 32)),
+            lr=float(best_run.get("best_lr", 0.01)),
+            weight_decay=float(best_run.get("best_weight_decay", 1e-4)),
+            seed=seed,
+        )
+        model.eval()
+        X_val_t = torch.from_numpy(np.asarray(split.X_val, dtype=np.float32))
+        with torch.no_grad():
+            full_val_preds = model(X_val_t).argmax(dim=1).numpy()
+            f1_full_val = float(
+                f1_score(split.y_val, full_val_preds, average="macro", zero_division=0)
+            )
+            # Mean normalized firing weights w_bar on Validation
+            centers_t = model.centers_phys
+            sigmas_t = torch.clamp(
+                model.sigmas_phys, min=model.sigma_min_ratio * model.widths.unsqueeze(-1)
+            )
+            diff = X_val_t.unsqueeze(-1) - centers_t.unsqueeze(0)
+            log_mu = -0.5 * (diff / sigmas_t.unsqueeze(0)) ** 2
+            active_idx = torch.nonzero(model.rule_mask > 0.5, as_tuple=True)[0]
+            ant_act = model.antecedent_terms[active_idx]
+            gather_idx = ant_act.T.unsqueeze(0).expand(X_val_t.size(0), -1, -1)
+            log_w = torch.gather(log_mu, dim=2, index=gather_idx).sum(dim=1)
+            w_bar_mean = torch.softmax(log_w, dim=1).mean(dim=0).numpy()
+
+        active_indices = np.flatnonzero(best_mask > 0.5)
+        for local_i, r_idx in enumerate(active_indices):
+            temp_mask = best_mask.copy()
+            temp_mask[r_idx] = 0.0
+            if np.sum(temp_mask > 0.5) == 0:
+                f1_without = 0.0
+            else:
+                model.set_rule_mask(temp_mask)
+                with torch.no_grad():
+                    preds_wo = model(X_val_t).argmax(dim=1).numpy()
+                f1_without = float(
+                    f1_score(split.y_val, preds_wo, average="macro", zero_division=0)
+                )
+            delta_f1 = float(f1_full_val - f1_without)
+            if delta_f1 >= 0.01:
+                category = "Crítica"
+            elif delta_f1 >= 0.001:
+                category = "Moderada"
+            else:
+                category = "Marginal/Redundante"
+
+            crop_id = int(rule_classes[r_idx])
+            crop_name = class_names[crop_id]
+            ablation_rows.append(
+                {
+                    "system": system,
+                    "seed": seed,
+                    "fold": split.fold,
+                    "rule_id": int(r_idx),
+                    "crop": crop_name,
+                    "mean_firing_weight": round(float(w_bar_mean[local_i]), 6),
+                    "f1_val_full": round(f1_full_val, 4),
+                    "f1_val_without_rule": round(f1_without, 4),
+                    "delta_f1": round(delta_f1, 6),
+                    "impact_category": category,
+                    "rule_text": _format_rule_text(
+                        ant_terms[r_idx], best_centers, system, crop_name
+                    ),
+                }
+            )
+        model.set_rule_mask(best_mask)
+        del model
+        gc.collect()
+
+    # Diagnostic learning curves & memory fallback for older checkpoints
+    diag_curves: Dict[str, Dict[str, object]] = {}
+    memory_fallback: Dict[str, float] = {}
+    fold1 = folds[0]
+    seed0 = int(config.seeds[0])
+
+    def _has_curves(mkey: str) -> Optional[Dict[str, object]]:
+        for r in runs:
+            if r.get("model_key") == mkey and r.get("train_losses"):
+                return {
+                    "train_losses": r["train_losses"],
+                    "val_losses": r["val_losses"],
+                    "val_f1s": r["val_f1s"],
+                }
+        return None
+
+    diag_curves["MLP Base"] = _has_curves("MLP Base") or {}
+    if not diag_curves["MLP Base"]:
+        mlp_rec = run_mlp_baseline(fold1, seed0, epochs=config.epochs_baseline)
+        diag_curves["MLP Base"] = {
+            "train_losses": mlp_rec["train_losses"],
+            "val_losses": mlp_rec["val_losses"],
+            "val_f1s": mlp_rec["val_f1s"],
+        }
+        memory_fallback["MLP Base"] = float(mlp_rec["memory_mb"])
+
+    diag_curves["GA+ANN"] = _has_curves("GA+ANN") or {}
+    if not diag_curves["GA+ANN"]:
+        ga_ann_rec = next(
+            (r for r in runs if r.get("model_key") == "GA+ANN"), None
+        )
+        units = tuple(int(x) for x in str(ga_ann_rec.get("units", "64x32")).split("x")) if ga_ann_rec else (64, 32)
+        ann_m = FlexibleANN(
+            units=units,
+            activation=str(ga_ann_rec.get("activation", "relu")) if ga_ann_rec else "relu",
+            use_batchnorm=bool(ga_ann_rec.get("use_batchnorm", 0)) if ga_ann_rec else False,
+            dropout_rate=float(ga_ann_rec.get("dropout_rate", 0.2)) if ga_ann_rec else 0.2,
+        )
+        ann_h = train_classifier(
+            ann_m,
+            fold1.X_train_scaled,
+            fold1.y_train,
+            fold1.X_val_scaled,
+            fold1.y_val,
+            epochs=config.epochs_baseline,
+            batch_size=32,
+            lr=float(ga_ann_rec.get("learning_rate", 1e-3)) if ga_ann_rec else 1e-3,
+            weight_decay=1e-4,
+            seed=seed0,
+            drop_last=bool(ga_ann_rec.get("use_batchnorm", 0)) if ga_ann_rec else False,
+        )
+        _, mem_ann = _measure_inference_and_memory(
+            lambda X: predict_classifier(ann_m, X), fold1.X_test_scaled, model_obj=ann_m, n_repeats=10
+        )
+        diag_curves["GA+ANN"] = {
+            "train_losses": [round(float(x), 5) for x in ann_h["train_losses"]],
+            "val_losses": [round(float(x), 5) for x in ann_h["val_losses"]],
+            "val_f1s": [round(float(x), 5) for x in ann_h["val_f1s"]],
+        }
+        memory_fallback["GA+ANN"] = round(mem_ann, 4)
+
+    for sys_name in config.systems:
+        anfis_key = f"ANFIS sin GA ({sys_name})"
+        if sys_name == "B" or not any(r.get("memory_mb", 0.0) for r in runs if r.get("model_key") == anfis_key):
+            r_sys = _prepare_rule_system(fold1, sys_name, seed0)
+            a_rec = run_anfis_baseline(fold1, sys_name, seed0, epochs=config.epochs_baseline, rules=r_sys)
+            memory_fallback[anfis_key] = float(a_rec["memory_mb"])
+            if sys_name == "B":
+                diag_curves[anfis_key] = _has_curves(anfis_key) or {
+                    "train_losses": a_rec["train_losses"],
+                    "val_losses": a_rec["val_losses"],
+                    "val_f1s": a_rec["val_f1s"],
+                }
+
+            fis_rec = run_fis_baseline(fold1, sys_name, seed0, rules=r_sys)
+            memory_fallback[f"FIS Puro ({sys_name})"] = float(fis_rec["memory_mb"])
+
+        ga_anfis_key = f"GA+ANFIS ({sys_name})"
+        if sys_name in mfs_comparison and sys_name in pruning_grids:
+            r_b = _prepare_rule_system(fold1, sys_name, seed0)
+            c_b = np.asarray(mfs_comparison[sys_name]["opt_centers"], dtype=np.float32)
+            s_b = np.asarray(mfs_comparison[sys_name]["opt_sigmas"], dtype=np.float32)
+            m_b = np.asarray(pruning_grids[sys_name]["mask"], dtype=np.float32)
+            m_ga = build_ga_anfis_model(
+                int(r_b["num_terms"]), r_b["antecedent_terms"], r_b["rule_classes"],
+                c_b, s_b, m_b, 22, freeze_premises=True,
+            )
+            h_ga = train_anfis(
+                m_ga, fold1.X_train, fold1.y_train, fold1.X_val, fold1.y_val,
+                epochs=config.epochs_anfis_final if sys_name == "B" else 5,
+                batch_size=32, lr=0.01, weight_decay=1e-4, seed=seed0,
+            )
+            _, mem_ga = _measure_inference_and_memory(
+                lambda X, m=m_ga: _predict_torch(m, X), fold1.X_test, model_obj=m_ga, n_repeats=10
+            )
+            memory_fallback[ga_anfis_key] = round(mem_ga, 4)
+
+            fis_ga_m = PureSugenoFIS(
+                num_terms=int(r_b["num_terms"]),
+                centers=c_b,
+                sigmas=s_b,
+                antecedent_terms=np.asarray(r_b["antecedent_terms"])[m_b > 0.5],
+                rule_classes=np.asarray(r_b["rule_classes"])[m_b > 0.5],
+                num_classes=22,
+            )
+            _, mem_fis_ga = _measure_inference_and_memory(
+                fis_ga_m.predict, fold1.X_test, model_obj=fis_ga_m, n_repeats=10
+            )
+            memory_fallback[f"GA+FIS ({sys_name})"] = round(mem_fis_ga, 4)
+
+            if sys_name == "B" and not _has_curves(ga_anfis_key):
+                diag_curves[ga_anfis_key] = {
+                    "train_losses": [round(float(x), 5) for x in h_ga["train_losses"]],
+                    "val_losses": [round(float(x), 5) for x in h_ga["val_losses"]],
+                    "val_f1s": [round(float(x), 5) for x in h_ga["val_f1s"]],
+                }
+
+    return {
+        "family": "Rule Ablation",
+        "model_key": "Rule Ablation ABC",
+        "ablation_rows": ablation_rows,
+        "mfs_comparison": mfs_comparison,
+        "pruning_grids": pruning_grids,
+        "diag_curves": diag_curves,
+        "memory_fallback": memory_fallback,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -1587,18 +2019,28 @@ def run_final_pipeline(
 # ---------------------------------------------------------------------------
 
 
-def _runs_dataframe(runs: Sequence[Dict[str, object]]) -> pd.DataFrame:
+def _runs_dataframe(
+    runs: Sequence[Dict[str, object]],
+    memory_fallback: Optional[Dict[str, float]] = None,
+) -> pd.DataFrame:
     rows = []
+    mem_map = memory_fallback or {}
     for run in runs:
         if "fold" not in run:
             continue
         row = {k: v for k, v in run.items() if not isinstance(v, (list, dict))}
+        if "rule_retention_pct" not in row and "rule_reduction_pct" in row:
+            row["rule_retention_pct"] = round(100.0 - float(row["rule_reduction_pct"]), 2)
+        if not row.get("memory_mb"):
+            mkey = str(row.get("model_key", ""))
+            if mkey in mem_map:
+                row["memory_mb"] = mem_map[mkey]
         rows.append(row)
     return pd.DataFrame(rows)
 
 
 def build_summary(runs_df: pd.DataFrame) -> pd.DataFrame:
-    """Aggregate every numeric metric as mean ± std across folds and seeds."""
+    """Aggregate numeric metrics as mean ± std plus best (seed) and compression ratio."""
     metrics = [
         "val_accuracy",
         "val_macro_f1",
@@ -1607,10 +2049,14 @@ def build_summary(runs_df: pd.DataFrame) -> pd.DataFrame:
         "test_macro_f1",
         "test_weighted_f1",
         "active_rules",
+        "rule_retention_pct",
         "rule_reduction_pct",
         "trainable_params",
+        "uncovered_classes",
         "train_time_s",
         "inference_ms_per_sample",
+        "memory_mb",
+        "cache_hit_rate",
     ]
 
     df = runs_df.copy()
@@ -1636,8 +2082,192 @@ def build_summary(runs_df: pd.DataFrame) -> pd.DataFrame:
             row[f"{metric}_mean"] = round(mean, 4)
             row[f"{metric}_std"] = round(std, 4)
             row[metric] = f"{mean:.4f} \u00b1 {std:.4f}"
+
+        # Best single run (seed / fold) by Test Macro F1
+        f1_series = pd.to_numeric(group["test_macro_f1"], errors="coerce").dropna()
+        if not f1_series.empty:
+            best_idx = f1_series.idxmax()
+            best_row = group.loc[best_idx]
+            best_f1 = float(best_row["test_macro_f1"])
+            best_seed = int(best_row["seed"])
+            best_fold = int(best_row["fold"])
+            row["best_test_macro_f1"] = round(best_f1, 4)
+            row["best_seed"] = best_seed
+            row["best_fold"] = best_fold
+            row["best_f1_seed"] = f"{best_f1:.4f} (s={best_seed}, f={best_fold})"
         rows.append(row)
-    return pd.DataFrame(rows).sort_values(["family", "system_label"]).reset_index(drop=True)
+
+    summary = pd.DataFrame(rows).sort_values(["family", "system_label"]).reset_index(drop=True)
+
+    # Compression ratio TP_opt / TP_base relative to un-optimized counterpart
+    base_lookup = {
+        (r["family"], r["system_label"]): r.get("trainable_params_mean")
+        for _, r in summary.iterrows()
+    }
+    comp_ratios = []
+    for _, r in summary.iterrows():
+        fam, sys_lbl = r["family"], r["system_label"]
+        tp_cur = r.get("trainable_params_mean")
+        base_fam = {"GA+ANN": "MLP Base", "GA+FIS": "FIS Puro", "GA+ANFIS": "ANFIS sin GA"}.get(fam)
+        if base_fam and tp_cur and base_lookup.get((base_fam, sys_lbl)):
+            ratio = float(tp_cur) / float(base_lookup[(base_fam, sys_lbl)])
+            comp_ratios.append(round(ratio, 4))
+        else:
+            comp_ratios.append(1.0 if fam in {"MLP Base", "FIS Puro", "ANFIS sin GA"} else np.nan)
+    summary["compression_ratio"] = comp_ratios
+    return summary
+
+
+def build_base_vs_ga_comparison(summary_df: pd.DataFrame) -> pd.DataFrame:
+    """Executive direct comparison table: Base vs PyGAD-optimized counterparts."""
+    pairs = [
+        ("MLP Base", "-", "GA+ANN", "-"),
+        ("FIS Puro", "A", "GA+FIS", "A"),
+        ("FIS Puro", "B", "GA+FIS", "B"),
+        ("FIS Puro", "C", "GA+FIS", "C"),
+        ("ANFIS sin GA", "A", "GA+ANFIS", "A"),
+        ("ANFIS sin GA", "B", "GA+ANFIS", "B"),
+        ("ANFIS sin GA", "C", "GA+ANFIS", "C"),
+    ]
+    idx_map = {
+        (row["family"], row["system_label"]): row for _, row in summary_df.iterrows()
+    }
+    rows = []
+    for b_fam, b_sys, g_fam, g_sys in pairs:
+        b = idx_map.get((b_fam, b_sys))
+        g = idx_map.get((g_fam, g_sys))
+        if b is None or g is None:
+            continue
+        f1_b = float(b.get("test_macro_f1_mean", 0.0))
+        f1_g = float(g.get("test_macro_f1_mean", 0.0))
+        r_b = b.get("active_rules_mean", np.nan)
+        r_g = g.get("active_rules_mean", np.nan)
+        tp_b = float(b.get("trainable_params_mean", 0.0) or 0.0)
+        tp_g = float(g.get("trainable_params_mean", 0.0) or 0.0)
+        t_b = float(b.get("train_time_s_mean", 0.0) or 0.0)
+        t_g = float(g.get("train_time_s_mean", 0.0) or 0.0)
+        rows.append(
+            {
+                "comparacion": f"{b_fam} ({b_sys}) vs {g_fam} ({g_sys})" if b_sys != "-" else f"{b_fam} vs {g_fam}",
+                "f1_base": round(f1_b, 4),
+                "f1_ga": round(f1_g, 4),
+                "delta_f1": round(f1_g - f1_b, 4),
+                "reglas_base": round(float(r_b), 2) if pd.notna(r_b) else None,
+                "reglas_ga": round(float(r_g), 2) if pd.notna(r_g) else None,
+                "delta_reglas": round(float(r_g) - float(r_b), 2) if pd.notna(r_b) and pd.notna(r_g) else None,
+                "poda_pct": round(float(g.get("rule_reduction_pct_mean", 0.0)), 2) if "rule_reduction_pct_mean" in g else None,
+                "tp_base": round(tp_b, 1),
+                "tp_ga": round(tp_g, 1),
+                "ratio_compresion_tp": round(tp_g / tp_b, 4) if tp_b > 0 else None,
+                "tiempo_base_s": round(t_b, 2),
+                "tiempo_ga_s": round(t_g, 2),
+                "delta_tiempo_s": round(t_g - t_b, 2),
+                "latencia_ga_ms": round(float(g.get("inference_ms_per_sample_mean", 0.0) or 0.0), 6),
+                "memoria_ga_mb": round(float(g.get("memory_mb_mean", 0.0) or 0.0), 4),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def export_best_chromosomes(
+    runs: Sequence[Dict[str, object]],
+    rule_ablation_rec: Optional[Dict[str, object]],
+    output_path: Path,
+) -> Dict[str, object]:
+    """Export decoded best chromosome parameters for each evolutionary family."""
+    exported: Dict[str, object] = {}
+    targets = ["GA+ANN", "GA+FIS (A)", "GA+FIS (B)", "GA+FIS (C)", "GA+ANFIS (A)", "GA+ANFIS (B)", "GA+ANFIS (C)"]
+    mfs_comp = (rule_ablation_rec or {}).get("mfs_comparison", {})
+    prune_grids = (rule_ablation_rec or {}).get("pruning_grids", {})
+
+    for key in targets:
+        cands = [r for r in runs if r.get("model_key") == key]
+        if not cands:
+            continue
+        best = max(cands, key=lambda r: float(r.get("val_macro_f1", 0.0)))
+        entry: Dict[str, object] = {
+            "model_key": key,
+            "seed": int(best["seed"]),
+            "fold": int(best["fold"]),
+            "val_macro_f1": float(best["val_macro_f1"]),
+            "test_macro_f1": float(best["test_macro_f1"]),
+            "best_fitness_val": best.get("best_fitness_val"),
+            "trainable_params": best.get("trainable_params"),
+            "active_rules": best.get("active_rules"),
+            "cache_hit_rate": best.get("cache_hit_rate"),
+        }
+        if key == "GA+ANN":
+            entry["decoded_hyperparameters"] = {
+                "units": best.get("units"),
+                "activation": best.get("activation"),
+                "use_batchnorm": best.get("use_batchnorm"),
+                "dropout_rate": best.get("dropout_rate"),
+                "learning_rate": best.get("learning_rate"),
+            }
+        else:
+            sys_name = str(best.get("system", ""))
+            entry["decoded_hyperparameters"] = {
+                "lr": best.get("best_lr"),
+                "batch_size": best.get("best_batch_size"),
+                "weight_decay": best.get("best_weight_decay"),
+            }
+            if "best_centers" in best:
+                entry["centers"] = best["best_centers"]
+                entry["sigmas"] = best["best_sigmas"]
+                entry["rule_mask"] = best["best_mask"]
+            elif key.startswith("GA+ANFIS") and sys_name in mfs_comp:
+                entry["centers"] = mfs_comp[sys_name]["opt_centers"]
+                entry["sigmas"] = mfs_comp[sys_name]["opt_sigmas"]
+                entry["rule_mask"] = prune_grids[sys_name]["mask"]
+        exported[key] = entry
+
+    output_path.write_text(json.dumps(exported, indent=2, ensure_ascii=False), encoding="utf-8")
+    return exported
+
+
+def export_rule_ablation_annex(
+    ablation_rows: Sequence[Dict[str, object]],
+    csv_path: Path,
+    txt_path: Path,
+) -> pd.DataFrame:
+    """Save final_rule_ablation_report.csv and final_anexo_reglas_optimizadas_ABC.txt."""
+    df = pd.DataFrame(ablation_rows)
+    if df.empty:
+        df = pd.DataFrame(
+            columns=[
+                "system", "seed", "fold", "rule_id", "crop", "mean_firing_weight",
+                "f1_val_full", "f1_val_without_rule", "delta_f1", "impact_category", "rule_text",
+            ]
+        )
+    df.to_csv(csv_path, index=False)
+
+    lines = [
+        "==============================================================================",
+        "ANEXO DE BASE DE REGLAS OPTIMIZADAS — GA+ANFIS (SISTEMAS A, B Y C)",
+        "Evaluación de supresión regla por regla (Leave-One-Rule-Out) en Validation",
+        "==============================================================================",
+        "",
+    ]
+    if not df.empty:
+        for sys_name, grp in df.groupby("system"):
+            grp_s = grp.sort_values(["delta_f1", "mean_firing_weight"], ascending=[False, False])
+            n_crit = int((grp_s["impact_category"] == "Crítica").sum())
+            n_mod = int((grp_s["impact_category"] == "Moderada").sum())
+            n_marg = int((grp_s["impact_category"] == "Marginal/Redundante").sum())
+            lines.append(
+                f"--- SISTEMA {sys_name} (seed={grp_s['seed'].iloc[0]}, fold={grp_s['fold'].iloc[0]}) | "
+                f"Activas={len(grp_s)} | F1_val={grp_s['f1_val_full'].iloc[0]:.4f} | "
+                f"Críticas={n_crit}, Moderadas={n_mod}, Marginales={n_marg} ---"
+            )
+            for _, row in grp_s.iterrows():
+                lines.append(
+                    f"  [R#{int(row['rule_id']):03d} | {row['crop']} | {row['impact_category']} | "
+                    f"w_bar={row['mean_firing_weight']:.4f} | dF1={row['delta_f1']:+.5f}] "
+                    f"{row['rule_text']}"
+                )
+            lines.append("")
+    txt_path.write_text("\n".join(lines), encoding="utf-8")
+    return df
 
 
 def build_coverage_report(runs: Sequence[Dict[str, object]], class_names: Sequence[str]) -> pd.DataFrame:
@@ -1776,24 +2406,36 @@ def build_artifacts(
     config: ExperimentConfig,
     tag: str = "final",
 ) -> Dict[str, object]:
-    """Write the five final tables, the four figures and return their paths."""
+    """Write all final tables, annexes and unified figures, returning their paths."""
     from src.final_figures import (
         plot_class_coverage,
         plot_convergence_multiseed,
+        plot_f1_vs_params_log,
         plot_kfold_boxplot,
+        plot_learning_curves_base_vs_ga,
+        plot_mfs_asymmetric_reconfig_abc,
+        plot_multimetric_tradeoff_abc,
         plot_pareto_abc,
+        plot_rule_ablation_importance,
+        plot_rule_pruning_heatmap_22xK,
     )
 
     class_names = list(le.classes_)
 
+    rule_ablation_rec = next(
+        (r for r in runs if r.get("family") == "Rule Ablation"), None
+    )
+    memory_fallback = (rule_ablation_rec or {}).get("memory_fallback", {})
+
     main_runs = [
         run
         for run in runs
-        if run.get("family") != "Coverage Ablation"
+        if run.get("family") not in {"Coverage Ablation", "Rule Ablation"}
         and not str(run.get("model_key", "")).startswith("GA+ANFIS Pareto")
     ]
-    runs_df = _runs_dataframe(main_runs)
+    runs_df = _runs_dataframe(main_runs, memory_fallback=memory_fallback)
     summary = build_summary(runs_df)
+    comparison = build_base_vs_ga_comparison(summary)
     coverage = build_coverage_report(main_runs, class_names)
     tests = run_statistical_tests(runs_df)
 
@@ -1820,23 +2462,44 @@ def build_artifacts(
     )
     pareto_df = add_pareto_flag(pareto_df, f1_col="val_macro_f1")
 
+    fig_dir = PROJECT_ROOT / "figures" / "final"
     paths = {
-        "by_fold": RESULTS_DIR / f"final_kfold_results_by_fold.csv",
-        "summary": RESULTS_DIR / f"final_summary_mean_std.csv",
-        "coverage": RESULTS_DIR / f"final_class_coverage_report.csv",
-        "pareto": RESULTS_DIR / f"final_pareto_front.csv",
-        "tests": RESULTS_DIR / f"final_statistical_tests.csv",
-        "boxplot": PROJECT_ROOT / "figures" / "final" / "final_kfold_boxplot_f1.png",
-        "pareto_fig": PROJECT_ROOT / "figures" / "final" / "final_pareto_front_ABC.png",
-        "coverage_fig": PROJECT_ROOT / "figures" / "final" / "final_class_coverage_rice_jute.png",
-        "convergence_fig": PROJECT_ROOT / "figures" / "final" / "final_ga_convergence_multiseed.png",
+        "by_fold": RESULTS_DIR / "final_kfold_results_by_fold.csv",
+        "summary": RESULTS_DIR / "final_summary_mean_std.csv",
+        "comparison": RESULTS_DIR / "final_comparacion_directa_base_vs_ga.csv",
+        "coverage": RESULTS_DIR / "final_class_coverage_report.csv",
+        "pareto": RESULTS_DIR / "final_pareto_front.csv",
+        "tests": RESULTS_DIR / "final_statistical_tests.csv",
+        "best_chromosomes": RESULTS_DIR / "final_best_chromosomes.json",
+        "ablation_csv": RESULTS_DIR / "final_rule_ablation_report.csv",
+        "ablation_txt": RESULTS_DIR / "final_anexo_reglas_optimizadas_ABC.txt",
+        "boxplot": fig_dir / "final_kfold_boxplot_f1.png",
+        "f1_params_log": fig_dir / "final_f1_vs_params_log.png",
+        "learning_curves": fig_dir / "final_learning_curves_base_vs_ga.png",
+        "pareto_fig": fig_dir / "final_pareto_front_ABC.png",
+        "coverage_fig": fig_dir / "final_class_coverage_rice_jute.png",
+        "pruning_heatmap": fig_dir / "final_rule_pruning_heatmap_22xK.png",
+        "mfs_reconfig": fig_dir / "final_mfs_asymmetric_reconfig_ABC.png",
+        "multimetric": fig_dir / "final_multimetric_tradeoff_ABC.png",
+        "ablation_fig": fig_dir / "final_rule_ablation_importance.png",
+        "convergence_fig": fig_dir / "final_ga_convergence_multiseed.png",
     }
 
     runs_df.to_csv(paths["by_fold"], index=False)
     summary.to_csv(paths["summary"], index=False)
+    comparison.to_csv(paths["comparison"], index=False)
     coverage.to_csv(paths["coverage"], index=False)
     pareto_df.to_csv(paths["pareto"], index=False)
     tests.to_csv(paths["tests"], index=False)
+
+    best_chromosomes = export_best_chromosomes(
+        main_runs, rule_ablation_rec, paths["best_chromosomes"]
+    )
+    ablation_df = export_rule_ablation_annex(
+        (rule_ablation_rec or {}).get("ablation_rows", []),
+        paths["ablation_csv"],
+        paths["ablation_txt"],
+    )
 
     # Decision-tree reference for the Pareto figure (same fold as the sweep).
     dt_rows = runs_df[
@@ -1848,7 +2511,26 @@ def build_artifacts(
     dt_f1 = float(dt_rows["val_macro_f1"].iloc[0]) if not dt_rows.empty else np.nan
 
     plot_kfold_boxplot(runs_df, paths["boxplot"])
+    plot_f1_vs_params_log(summary, paths["f1_params_log"])
     plot_pareto_abc(pareto_df, dt_leaves, dt_f1, paths["pareto_fig"])
+    plot_multimetric_tradeoff_abc(summary, paths["multimetric"])
+
+    # Learning curves (collect from main runs or fallback diagnostics)
+    curves_data = dict((rule_ablation_rec or {}).get("diag_curves", {}))
+    for mkey in ("MLP Base", "GA+ANN", "ANFIS sin GA (B)", "GA+ANFIS (B)"):
+        if not curves_data.get(mkey):
+            match = next(
+                (r for r in main_runs if r.get("model_key") == mkey and r.get("train_losses")),
+                None,
+            )
+            if match:
+                curves_data[mkey] = {
+                    "train_losses": match["train_losses"],
+                    "val_losses": match["val_losses"],
+                    "val_f1s": match["val_f1s"],
+                }
+    if curves_data:
+        plot_learning_curves_base_vs_ga(curves_data, paths["learning_curves"])
 
     ablation = next(
         (
@@ -1865,6 +2547,17 @@ def build_artifacts(
     if ablation is not None:
         plot_class_coverage(ablation, class_names, paths["coverage_fig"])
 
+    pruning_grids = (rule_ablation_rec or {}).get("pruning_grids", {})
+    if pruning_grids:
+        plot_rule_pruning_heatmap_22xK(pruning_grids, class_names, paths["pruning_heatmap"])
+
+    mfs_comp = (rule_ablation_rec or {}).get("mfs_comparison", {})
+    if mfs_comp:
+        plot_mfs_asymmetric_reconfig_abc(mfs_comp, paths["mfs_reconfig"])
+
+    if not ablation_df.empty:
+        plot_rule_ablation_importance(ablation_df, paths["ablation_fig"])
+
     convergence = [
         run.get("best_fitness_history")
         for run in runs
@@ -1878,10 +2571,13 @@ def build_artifacts(
         "runs": runs,
         "runs_df": runs_df,
         "summary": summary,
+        "comparison": comparison,
         "coverage": coverage,
         "tests": tests,
         "pareto": pareto_df,
         "ablation": ablation,
+        "rule_ablation_df": ablation_df,
+        "best_chromosomes": best_chromosomes,
         "paths": {k: str(v) for k, v in paths.items()},
         "class_names": class_names,
     }

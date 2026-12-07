@@ -21,7 +21,7 @@
   "test_accuracy": 0.9705,
   "test_macro_f1": 0.9703,
   "ga_time_s": 141.41,
-  "inference_ms_per_sample": 0.000791,
+  "inference_ms_per_sample": 0.001125,
   "best_fitness_history": [
     0.79088,
     0.80239,

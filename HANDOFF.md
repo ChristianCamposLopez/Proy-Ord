@@ -151,14 +151,24 @@ uv run jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor
 ### 8.4 Artefactos
 
 - `results/final_kfold_results_by_fold.csv`
-- `results/final_summary_mean_std.csv`
+- `results/final_summary_mean_std.csv` (incluye `best_f1_seed`, `compression_ratio`, `rule_retention_pct`, `memory_mb`, `uncovered_classes`)
+- `results/final_comparacion_directa_base_vs_ga.csv`
 - `results/final_class_coverage_report.csv`
 - `results/final_pareto_front.csv`
 - `results/final_statistical_tests.csv`
+- `results/final_best_chromosomes.json`
+- `results/final_rule_ablation_report.csv`
+- `results/final_anexo_reglas_optimizadas_ABC.txt`
 - `results/final_runs_<tag>.json`
 - `figures/final/final_kfold_boxplot_f1.png`
+- `figures/final/final_f1_vs_params_log.png`
+- `figures/final/final_learning_curves_base_vs_ga.png`
 - `figures/final/final_pareto_front_ABC.png`
 - `figures/final/final_class_coverage_rice_jute.png`
+- `figures/final/final_rule_pruning_heatmap_22xK.png` (matriz unificada 22 cultivos × K prototipos)
+- `figures/final/final_mfs_asymmetric_reconfig_ABC.png`
+- `figures/final/final_multimetric_tradeoff_ABC.png`
+- `figures/final/final_rule_ablation_importance.png`
 - `figures/final/final_ga_convergence_multiseed.png`
 
 ### 8.5 Resultados (modo `standard`: 5 folds, 1 semilla, pop/gen 15)
@@ -177,10 +187,13 @@ uv run jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor
 
 **Cobertura (qué significa).** Cada cultivo tiene sus propias reglas. El GA puede apagar reglas, pero si apaga todas las de un cultivo, ese cultivo se queda sin ninguna regla que lo explique: está *sin cobertura*. En el Avance 2 quedaron 43/110 reglas activas y 3 cultivos sin ninguna: `rice`, `jute` y `pomegranate`. Tras reparar: `uncovered = 0`, Macro F1 0.9720 → 0.9771, `rice` 0.8000 → 0.9744 y `jute` 0.7097 → 0.9756. `pomegranate` ya acertaba por reglas de otros cultivos, así que su F1 no cambia; se reactivan las reglas 41, 97 y 104.
 
+**Ablación Leave-One-Rule-Out (Sistema B, `seed=10, fold=1`):** 44 reglas activas evaluadas en `Validation` → 13 Críticas ($\Delta F1 \ge 0.01$), 16 Moderadas ($0.001 \le \Delta F1 < 0.01$) y 15 Marginales/Redundantes ($\Delta F1 < 0.001$).
+
 **Pareto:** los 12 puntos (3 sistemas × 4 pesos) mantienen `uncovered = 0`; el peso por defecto `0.75/0.15/0.10` es no dominado en A y B.
 
 **Tests:** Wilcoxon pareado con 5 bloques → p = 0.0625 (no significativo, mínimo posible con 5 pares); Friedman global → p = 0.000383 (significativo). El modo `full` con 5 semillas aumenta la potencia.
 
-**Cuaderno `03`:** 20 celdas (12 de código), 0 errores, 4 figuras inline, `nbformat.validate` limpio.
+**Cuadernos ejecutados (0 errores, `nbformat.validate` limpio):**
+- `03_entrega_final_kfold_multiseed.ipynb` (24 celdas) y `Proyecto_Final_Computacion_Flexible.ipynb` (87 celdas), ambos con selector `RUN_MODE = "standard"` listo para cambiar a `"full"`.
 
-**Artefactos:** `results/final_*.csv`, `results/final_runs_final_standard.json`, `figures/final/final_*.png` (4).
+**Artefactos:** 9 archivos en `results/final_*`, `figures/final/final_*.png` (10 figuras unificadas).

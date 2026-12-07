@@ -8,7 +8,7 @@ metaphor that does not need a caption to be understood.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, Sequence
+from typing import Dict, Sequence, Tuple
 
 import matplotlib
 matplotlib.use("Agg")
@@ -528,6 +528,408 @@ def plot_convergence_multiseed(
         color=GRUVBOX["gray"],
     )
     ax.legend(fontsize=8.5, loc="lower right", framealpha=0.95)
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=170, facecolor="white")
+    plt.close(fig)
+    return output_path
+
+
+def plot_f1_vs_params_log(summary_df: pd.DataFrame, output_path: str | Path) -> Path:
+    """Macro F1 en Test vs. Parámetros Entrenables en escala log10."""
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    df = summary_df.copy()
+    df = df.dropna(subset=["trainable_params_mean", "test_macro_f1_mean"])
+    df = df[df["trainable_params_mean"] > 0]
+
+    fig, ax = plt.subplots(figsize=(9.2, 5.6))
+    _clean_axes(ax, axis="both")
+
+    for fam, grp in df.groupby("family"):
+        color = FAMILY_COLORS.get(str(fam), GRUVBOX["blue"])
+        ax.scatter(
+            grp["trainable_params_mean"],
+            grp["test_macro_f1_mean"],
+            s=95,
+            color=color,
+            edgecolor="white",
+            linewidth=1.0,
+            label=SHORT_LABELS.get(str(fam), str(fam)),
+            zorder=3,
+        )
+        for _, r in grp.iterrows():
+            sys_lbl = str(r["system"])
+            lbl = _display_name(str(r["family"]), None if sys_lbl == "-" else sys_lbl)
+            offset_y = 4
+            if r["family"] == "GA+ANFIS" and sys_lbl == "B":
+                offset_y = -11
+            elif r["family"] == "ANFIS sin GA" and sys_lbl == "B":
+                offset_y = -11
+            elif r["family"] == "FIS Puro" and sys_lbl == "C":
+                offset_y = -10
+            ax.annotate(
+                lbl,
+                (float(r["trainable_params_mean"]), float(r["test_macro_f1_mean"])),
+                xytext=(6, offset_y),
+                textcoords="offset points",
+                fontsize=8,
+                color=GRUVBOX["fg"],
+            )
+
+    # Pareto frontier (minimize params, maximize F1)
+    ordered = df.sort_values(["trainable_params_mean", "test_macro_f1_mean"], ascending=[True, False])
+    pareto_pts = []
+    best_f1 = -1.0
+    for _, r in ordered.iterrows():
+        f1_val = float(r["test_macro_f1_mean"])
+        if f1_val > best_f1:
+            pareto_pts.append((float(r["trainable_params_mean"]), f1_val))
+            best_f1 = f1_val
+    if len(pareto_pts) >= 2:
+        px, py = zip(*pareto_pts)
+        ax.plot(px, py, linestyle="--", linewidth=1.6, color=GRUVBOX["fg"], alpha=0.65, label="Frente eficiente", zorder=2)
+
+    ax.set_xscale("log")
+    ax.set_xlabel("Parámetros entrenables (escala log10, menos = más compacto)")
+    ax.set_ylabel("Macro F1 en Test (más alto = mejor)")
+    ax.set_title(
+        "Eficiencia paramétrica: Macro F1 vs. Parámetros (log10)",
+        fontsize=13,
+        fontweight="bold",
+        loc="left",
+        pad=24,
+    )
+    ax.text(
+        0.0,
+        1.018,
+        "Esquina superior izquierda = máxima precisión con mínima complejidad.",
+        transform=ax.transAxes,
+        fontsize=9,
+        color=GRUVBOX["gray"],
+    )
+    ax.legend(fontsize=8.5, loc="lower right", framealpha=0.95, ncol=2)
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=170, facecolor="white")
+    plt.close(fig)
+    return output_path
+
+
+def plot_learning_curves_base_vs_ga(
+    curves_data: Dict[str, Dict[str, object]],
+    output_path: str | Path,
+) -> Path:
+    """Compare Validation Loss and Macro F1 curves between Base and GA models."""
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    styles = {
+        "MLP Base": (GRUVBOX["blue"], "--", "MLP Base"),
+        "GA+ANN": (GRUVBOX["aqua"], "-", "GA + ANN"),
+        "ANFIS sin GA (B)": (GRUVBOX["purple"], "--", "ANFIS sin GA (B)"),
+        "GA+ANFIS (B)": (GRUVBOX["red"], "-", "GA + ANFIS (B)"),
+    }
+
+    fig, (ax_loss, ax_f1) = plt.subplots(1, 2, figsize=(11.5, 4.8))
+    _clean_axes(ax_loss, axis="both")
+    _clean_axes(ax_f1, axis="both")
+
+    for key, (color, ls, label) in styles.items():
+        entry = curves_data.get(key)
+        if not entry or not entry.get("val_losses"):
+            continue
+        val_losses = np.asarray(entry["val_losses"], dtype=float)
+        val_f1s = np.asarray(entry["val_f1s"], dtype=float)
+        epochs = np.arange(1, len(val_losses) + 1)
+        ax_loss.plot(epochs, val_losses, color=color, linestyle=ls, linewidth=2.0, label=label)
+        ax_f1.plot(epochs, val_f1s, color=color, linestyle=ls, linewidth=2.0, label=label)
+
+    ax_loss.set_xlabel("Época")
+    ax_loss.set_ylabel("CrossEntropy Loss (Validation)")
+    ax_loss.set_title("Pérdida en Validación: Base vs. GA", fontsize=11, fontweight="bold")
+    ax_loss.legend(fontsize=8.5, loc="upper right", framealpha=0.95)
+
+    ax_f1.set_xlabel("Época")
+    ax_f1.set_ylabel("Macro F1 (Validation)")
+    ax_f1.set_title("Macro F1 en Validación: Base vs. GA", fontsize=11, fontweight="bold")
+    ax_f1.set_ylim(0.0, 1.03)
+    ax_f1.legend(fontsize=8.5, loc="lower right", framealpha=0.95)
+
+    fig.suptitle(
+        "Curvas de aprendizaje: Modelos Base vs. Optimizados con PyGAD",
+        fontsize=13,
+        fontweight="bold",
+        y=1.02,
+    )
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=170, facecolor="white", bbox_inches="tight")
+    plt.close(fig)
+    return output_path
+
+
+def plot_rule_pruning_heatmap_22xK(
+    pruning_grids: Dict[str, Dict[str, object]],
+    class_names: Sequence[str],
+    output_path: str | Path,
+) -> Path:
+    """Single unified 22-crop x K-prototype pruning matrix across Systems A, B, C."""
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    systems = [s for s in ("A", "B", "C") if s in pruning_grids]
+    if not systems:
+        raise ValueError("No pruning grids available")
+
+    n_crops = len(class_names)
+    ratios = [int(pruning_grids[s]["num_terms"]) for s in systems]
+    fig, axes = plt.subplots(
+        1, len(systems), figsize=(3.6 * len(systems) + 3.0, 7.6), sharey=True,
+        gridspec_kw={"width_ratios": ratios, "wspace": 0.16},
+    )
+    if len(systems) == 1:
+        axes = [axes]
+
+    for idx_ax, (ax, sys_name) in enumerate(zip(axes, systems)):
+        info = pruning_grids[sys_name]
+        k_terms = int(info["num_terms"])
+        mask = np.asarray(info["mask"], dtype=int)
+        r_cls = np.asarray(info["rule_classes"], dtype=int)
+        color = SYSTEM_COLORS.get(sys_name, GRUVBOX["blue"])
+
+        # Matrix (22 x K) preserving prototype slot
+        mat = np.zeros((n_crops, k_terms), dtype=int)
+        for c_id in range(n_crops):
+            c_indices = np.flatnonzero(r_cls == c_id)[:k_terms]
+            for j, r_idx in enumerate(c_indices):
+                mat[c_id, j] = int(mask[r_idx] > 0)
+
+        ax.set_xlim(-0.5, k_terms - 0.5)
+        ax.set_ylim(n_crops - 0.5, -0.5)
+        for row in range(n_crops):
+            for col in range(k_terms):
+                active = mat[row, col] == 1
+                ax.add_patch(
+                    Rectangle(
+                        (col - 0.40, row - 0.38),
+                        0.80,
+                        0.76,
+                        facecolor=color if active else GRUVBOX["empty"],
+                        edgecolor="white",
+                        linewidth=0.8,
+                    )
+                )
+        act_cnt = int(info["active_rules"])
+        tot_cnt = int(info["total_rules"])
+        unc_cnt = int(np.count_nonzero(mat.sum(axis=1) == 0))
+        ax.set_xticks(range(k_terms))
+        ax.set_xticklabels([f"P{j+1}" for j in range(k_terms)], fontsize=8.5)
+        ax.set_title(
+            f"Sistema {sys_name} ({act_cnt}/{tot_cnt})\n0 sin cobertura={unc_cnt == 0}",
+            fontsize=10.5,
+            fontweight="bold",
+            pad=10,
+        )
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        ax.tick_params(length=0)
+
+        if idx_ax == 0:
+            ax.set_yticks(range(n_crops))
+            ax.set_yticklabels(
+                [CROP_ES.get(str(c), str(c)) for c in class_names], fontsize=8.8
+            )
+
+    fig.subplots_adjust(top=0.86)
+    fig.suptitle(
+        "Mapa unificado de poda de reglas (22 cultivos × K prototipos): Activas vs. Podadas",
+        fontsize=13,
+        fontweight="bold",
+        y=0.985,
+    )
+    fig.text(
+        0.5,
+        0.942,
+        "Color sólido = regla activa sobreviviente; beige = regla podada por PyGAD. Todas las filas conservan cobertura ≥ 1.",
+        ha="center",
+        fontsize=9,
+        color=GRUVBOX["gray"],
+    )
+    fig.savefig(output_path, dpi=170, facecolor="white", bbox_inches="tight")
+    plt.close(fig)
+    return output_path
+
+
+def plot_mfs_asymmetric_reconfig_abc(
+    mfs_comparison: Dict[str, Dict[str, object]],
+    output_path: str | Path,
+    features: Tuple[str, ...] = ("N", "P", "humidity", "rainfall"),
+) -> Path:
+    """Compare initial uniform Gaussian MFs vs PyGAD-reconfigured asymmetric MFs (A, B, C)."""
+    from src.data_loader import FEATURE_COLS, UNIVERSES
+    from src.fis_sugeno import SYSTEM_CONFIGS
+
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    systems = [s for s in ("A", "B", "C") if s in mfs_comparison]
+    feat_es = {"N": "Nitrógeno (N)", "P": "Fósforo (P)", "humidity": "Humedad (%)", "rainfall": "Precipitación (mm)"}
+    palette = [GRUVBOX["blue"], GRUVBOX["green"], GRUVBOX["orange"], GRUVBOX["purple"], GRUVBOX["red"], GRUVBOX["aqua"], GRUVBOX["yellow"]]
+
+    fig, axes = plt.subplots(
+        len(systems), len(features), figsize=(13.5, 3.2 * len(systems)), squeeze=False
+    )
+    for row_i, sys_name in enumerate(systems):
+        entry = mfs_comparison[sys_name]
+        k_terms = int(entry["num_terms"])
+        c_init = np.asarray(entry["init_centers"], dtype=float)
+        s_init = np.asarray(entry["init_sigmas"], dtype=float)
+        c_opt = np.asarray(entry["opt_centers"], dtype=float)
+        s_opt = np.asarray(entry["opt_sigmas"], dtype=float)
+        labels = SYSTEM_CONFIGS[sys_name]["labels"]
+
+        for col_i, feat in enumerate(features):
+            ax = axes[row_i, col_i]
+            _clean_axes(ax, axis="both")
+            f_idx = FEATURE_COLS.index(feat)
+            u_min, u_max = UNIVERSES[feat]
+            xs = np.linspace(u_min, u_max, 250)
+
+            for t in range(k_terms):
+                col = palette[t % len(palette)]
+                mu_i = np.exp(-0.5 * ((xs - c_init[f_idx, t]) / max(1e-6, s_init[f_idx, t])) ** 2)
+                mu_o = np.exp(-0.5 * ((xs - c_opt[f_idx, t]) / max(1e-6, s_opt[f_idx, t])) ** 2)
+                ax.plot(xs, mu_i, linestyle="--", linewidth=1.0, color=col, alpha=0.45)
+                ax.plot(xs, mu_o, linestyle="-", linewidth=1.8, color=col, label=labels[t] if col_i == 0 else None)
+
+            if row_i == 0:
+                ax.set_title(feat_es.get(feat, feat), fontsize=10.5, fontweight="bold")
+            if col_i == 0:
+                ax.set_ylabel(f"Sistema {sys_name}\nμ(x)", fontsize=9.5, fontweight="bold")
+                ax.legend(fontsize=6.5, loc="upper right", ncol=2, framealpha=0.85)
+            ax.set_ylim(-0.05, 1.08)
+
+    fig.suptitle(
+        "Reconfiguración asimétrica de Funciones de Membresía: Inicial (---) vs. PyGAD (—)",
+        fontsize=13,
+        fontweight="bold",
+        y=0.99,
+    )
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.savefig(output_path, dpi=170, facecolor="white")
+    plt.close(fig)
+    return output_path
+
+
+def plot_multimetric_tradeoff_abc(summary_df: pd.DataFrame, output_path: str | Path) -> Path:
+    """2x2 trade-off panel comparing Systems A, B, C across FIS/ANFIS families."""
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    families = ["FIS Puro", "GA+FIS", "ANFIS sin GA", "GA+ANFIS"]
+    systems = ["A", "B", "C"]
+    panels = [
+        ("test_macro_f1_mean", "Macro F1 (Test)", (0.55, 1.02)),
+        ("rule_retention_pct_mean", "% Reglas Activas", (0.0, 108.0)),
+        ("inference_ms_per_sample_mean", "Latencia de Inferencia (ms/muestra)", None),
+        ("memory_mb_mean", "Memoria en RAM (MB)", None),
+    ]
+
+    fig, axes = plt.subplots(2, 2, figsize=(11.5, 7.6))
+    x = np.arange(len(systems))
+    width = 0.19
+
+    for ax, (col_name, title, ylim) in zip(axes.ravel(), panels):
+        _clean_axes(ax, axis="y")
+        for idx_f, fam in enumerate(families):
+            vals = []
+            for sys_name in systems:
+                sub = summary_df[(summary_df["family"] == fam) & (summary_df["system"] == sys_name)]
+                val = float(sub[col_name].iloc[0]) if (not sub.empty and col_name in sub.columns and pd.notna(sub[col_name].iloc[0])) else 0.0
+                vals.append(val)
+            offset = (idx_f - 1.5) * width
+            ax.bar(
+                x + offset,
+                vals,
+                width=width,
+                color=FAMILY_COLORS.get(fam, GRUVBOX["blue"]),
+                edgecolor="white",
+                label=SHORT_LABELS.get(fam, fam),
+            )
+        ax.set_xticks(x)
+        ax.set_xticklabels([f"Sistema {s}" for s in systems], fontsize=9.5)
+        ax.set_title(title, fontsize=10.5, fontweight="bold")
+        if ylim is not None:
+            ax.set_ylim(*ylim)
+        ax.legend(fontsize=8, loc="best", framealpha=0.92)
+
+    fig.suptitle(
+        "Compromiso multimétrico entre granularidades A, B y C",
+        fontsize=13,
+        fontweight="bold",
+        y=0.99,
+    )
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.savefig(output_path, dpi=170, facecolor="white")
+    plt.close(fig)
+    return output_path
+
+
+def plot_rule_ablation_importance(ablation_df: pd.DataFrame, output_path: str | Path) -> Path:
+    """Plot Leave-One-Rule-Out ΔF1 importance for the best GA+ANFIS (B) model."""
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    df_b = ablation_df[ablation_df["system"] == "B"].copy()
+    if df_b.empty:
+        df_b = ablation_df.copy()
+    df_b = df_b.sort_values(["delta_f1", "mean_firing_weight"], ascending=[False, False]).reset_index(drop=True)
+
+    top_n = df_b.head(25).iloc[::-1].reset_index(drop=True)
+    cat_colors = {
+        "Crítica": GRUVBOX["red"],
+        "Moderada": GRUVBOX["orange"],
+        "Marginal/Redundante": GRUVBOX["gray"],
+    }
+    colors = [cat_colors.get(str(c), GRUVBOX["blue"]) for c in top_n["impact_category"]]
+
+    fig, ax = plt.subplots(figsize=(9.5, max(5.2, 0.28 * len(top_n) + 1.5)))
+    _clean_axes(ax, axis="x")
+
+    y = np.arange(len(top_n))
+    ax.hlines(y, 0.0, top_n["delta_f1"], colors=colors, linewidth=2.0, alpha=0.8)
+    ax.scatter(top_n["delta_f1"], y, s=55, color=colors, edgecolor="white", zorder=3)
+    ax.axvline(0.0, color=GRUVBOX["fg"], linewidth=0.8)
+
+    labels = [
+        f"R#{int(r['rule_id']):03d} · {CROP_ES.get(str(r['crop']), str(r['crop']))}"
+        for _, r in top_n.iterrows()
+    ]
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels, fontsize=8.5)
+    ax.set_xlabel("Caída Δ Macro F1 en Validation al suprimir la regla")
+
+    n_crit = int((df_b["impact_category"] == "Crítica").sum())
+    n_mod = int((df_b["impact_category"] == "Moderada").sum())
+    n_marg = int((df_b["impact_category"] == "Marginal/Redundante").sum())
+
+    for cat, col in cat_colors.items():
+        ax.scatter([], [], color=col, s=55, label=cat)
+    ax.legend(fontsize=8.5, loc="lower right", framealpha=0.95)
+    ax.set_title(
+        "Importancia de reglas activas (Ablación Leave-One-Rule-Out · GA+ANFIS B)",
+        fontsize=12,
+        fontweight="bold",
+        loc="left",
+        pad=24,
+    )
+    ax.text(
+        0.0,
+        1.018,
+        f"Top {len(top_n)} reglas mostradas | Total activas={len(df_b)}: {n_crit} Críticas (≥0.01), {n_mod} Moderadas, {n_marg} Marginales.",
+        transform=ax.transAxes,
+        fontsize=8.8,
+        color=GRUVBOX["gray"],
+    )
     fig.tight_layout()
     fig.savefig(output_path, dpi=170, facecolor="white")
     plt.close(fig)
