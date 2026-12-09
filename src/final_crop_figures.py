@@ -135,7 +135,7 @@ def generate_thresholds_comparison_per_crop(
                     order = np.argsort(centers[feat_idx])
                     c_sorted = centers[feat_idx, order]
                     s_sorted = sigmas[feat_idx, order]
-                    labels_sorted = [SYSTEM_LABELS_B[i] for i in order]
+                    labels_sorted = SYSTEM_LABELS_B
                 else:
                     c_sorted = centers[feat_idx]
                     s_sorted = sigmas[feat_idx]

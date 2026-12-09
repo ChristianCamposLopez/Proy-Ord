@@ -1087,29 +1087,31 @@ def plot_unified_thresholds_comparison(
         for model_name, df in thresholds_dfs.items():
             color, style = model_styles[model_name]
             var_data = df[df["feature"] == var].sort_values("center")
-            
-            for _, row in var_data.iterrows():
+
+            for term_idx, (_, row) in enumerate(var_data.iterrows()):
                 c = row["center"]
                 s = row["sigma"]
                 mu = np.exp(-0.5 * ((xs - c) / s) ** 2)
-                ax.plot(xs, mu, style, color=color, linewidth=1.5, alpha=0.7,
-                       label=f"{model_name}: {row['label']}" if var == top_vars[0] else "")
-                
+                ax.plot(
+                    xs, mu, style, color=color, linewidth=1.6, alpha=0.8,
+                    label=model_name if (idx == 0 and term_idx == 0) else "",
+                )
+
                 # Punto de corte
                 if not np.isnan(row["x_star_next"]):
-                    ax.axvline(row["x_star_next"], color=color, 
-                              linestyle=":", linewidth=1, alpha=0.6)
-        
+                    ax.axvline(row["x_star_next"], color=color,
+                               linestyle=":", linewidth=1.0, alpha=0.55)
+
         ax.set_xlabel(f"{FEATURE_ES[var]} [{u_min:g}, {u_max:g}]")
         ax.set_ylabel("Membresía μ(x)")
         ax.set_title(f"{FEATURE_ES[var]}: MFs y cortes x*")
         ax.grid(True, alpha=0.3)
         ax.set_ylim(-0.05, 1.05)
-    
-    # Leyenda compartida
+
+    # Leyenda compartida limpia (3 modelos)
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=8,
-              bbox_to_anchor=(0.5, -0.02))
+    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=10,
+               bbox_to_anchor=(0.5, -0.02))
     
     fig.suptitle("Umbrales lingüísticos físicos: Sin GA vs Con GA (Sistema B)", 
                  fontsize=14, fontweight="bold")
@@ -1175,59 +1177,68 @@ def plot_unified_false_alarms(
     
     fig, axes = plt.subplots(2, 1, figsize=(14, 10), sharex=True)
     
-    crops = false_alarm_df["crop"].unique()
+    # Ordenar cultivos por FP acumulado descendente (priorizando los que tienen falsas alarmas > 0)
+    fp_col = "FP_mean" if "FP_mean" in false_alarm_df.columns else "FP"
+    crop_order = (
+        false_alarm_df.groupby("crop")[fp_col].sum().sort_values(ascending=False)
+    )
+    active_crops = crop_order[crop_order > 0].index.tolist()
+    crops = active_crops if len(active_crops) >= 4 else crop_order.index.tolist()
     models = ["FIS Puro B", "ANFIS sin GA B", "GA+ANFIS B"]
     n_crops = len(crops)
     n_models = len(models)
-    
+
     x = np.arange(n_crops)
     width = 0.8 / n_models
-    
+
     # Detectar nombres de columnas (con o sin _mean/_std)
     fpr_col = "FPR_mean" if "FPR_mean" in false_alarm_df.columns else "FPR_pct"
     prec_col = "Precision_mean" if "Precision_mean" in false_alarm_df.columns else "Precision"
     fpr_std_col = "FPR_std" if "FPR_std" in false_alarm_df.columns else None
     prec_std_col = "Precision_std" if "Precision_std" in false_alarm_df.columns else None
-    
-    # FPR
+
+    # FPR (%)
     ax = axes[0]
     _clean_axes(ax, axis="y")
     for i, model in enumerate(models):
         model_data = false_alarm_df[false_alarm_df["model"] == model].set_index("crop").loc[crops]
-        means = model_data[fpr_col].values
-        stds = model_data[fpr_std_col].values if fpr_std_col and fpr_std_col in model_data.columns else np.zeros(len(crops))
+        means = model_data[fpr_col].values.astype(float)
+        stds = model_data[fpr_std_col].values.astype(float) if fpr_std_col and fpr_std_col in model_data.columns else np.zeros(len(crops))
         color = {"FIS Puro B": GRUVBOX["orange"],
                  "ANFIS sin GA B": GRUVBOX["purple"],
                  "GA+ANFIS B": GRUVBOX["red"]}[model]
-        
-        offset = (i - n_models/2 + 0.5) * width
+
+        offset = (i - n_models / 2 + 0.5) * width
         ax.bar(x + offset, means, width, yerr=stds, capsize=2,
-               color=color, alpha=0.8, label=model, edgecolor="white", linewidth=0.5)
-    
+               color=color, alpha=0.85, label=model, edgecolor="white", linewidth=0.5)
+
     ax.set_ylabel("Tasa Falsas Alarmas (FPR %)")
-    ax.set_title("FPR por cultivo: FIS Puro B vs ANFIS sin GA B vs GA+ANFIS B")
+    ax.set_title("Cultivos con Falsas Alarmas (FP > 0): FIS Puro B vs ANFIS sin GA B vs GA+ANFIS B")
     ax.legend(fontsize=9, loc="upper right")
     ax.grid(True, alpha=0.3, axis="y")
-    
-    # Precision
+
+    # Precision (%)
     ax = axes[1]
     _clean_axes(ax, axis="y")
     for i, model in enumerate(models):
         model_data = false_alarm_df[false_alarm_df["model"] == model].set_index("crop").loc[crops]
-        means = model_data[prec_col].values
-        stds = model_data[prec_std_col].values if prec_std_col and prec_std_col in model_data.columns else np.zeros(len(crops))
+        raw_means = model_data[prec_col].values.astype(float)
+        scale = 100.0 if np.nanmax(raw_means) <= 1.05 else 1.0
+        means = raw_means * scale
+        stds = (model_data[prec_std_col].values.astype(float) * scale) if prec_std_col and prec_std_col in model_data.columns else np.zeros(len(crops))
         color = {"FIS Puro B": GRUVBOX["orange"],
                  "ANFIS sin GA B": GRUVBOX["purple"],
                  "GA+ANFIS B": GRUVBOX["red"]}[model]
-        
-        offset = (i - n_models/2 + 0.5) * width
+
+        offset = (i - n_models / 2 + 0.5) * width
         ax.bar(x + offset, means, width, yerr=stds, capsize=2,
-               color=color, alpha=0.8, label=model, edgecolor="white", linewidth=0.5)
-    
+               color=color, alpha=0.85, label=model, edgecolor="white", linewidth=0.5)
+
     ax.set_xticks(x)
-    ax.set_xticklabels(crops, rotation=90, fontsize=7)
+    ax.set_xticklabels(crops, rotation=45, ha="right", fontsize=8)
     ax.set_ylabel("Precisión por cultivo (%)")
-    ax.set_title("Precision por cultivo")
+    ax.set_ylim(0, 105)
+    ax.set_title("Precisión por cultivo (%)")
     ax.grid(True, alpha=0.3, axis="y")
     
     fig.tight_layout()

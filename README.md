@@ -207,3 +207,4 @@ El modo heredado `uv run python -m src.ga_optimizer --systems A B C --seeds 10 2
 11. [11 — Hallazgos y Auditoría del Avance 2](docs/11_hallazgos_auditoria_avance2.md)
 12. [12 — Decisión técnica: por qué no se usa `scikit-fuzzy`](docs/12_decision_skfuzzy_vs_pytorch.md)
 13. [13 — Origen de las reglas difusas: K-Means paso a paso](docs/13_origen_reglas_kmeans.md)
+14. [14 — Entrega Final: K-Fold Estratificado, Cobertura Garantizada y Auditoría Post-hoc](docs/14_entrega_final_kfold_auditoria.md)
