@@ -1,0 +1,130 @@
+% ============================================================================
+% SECCION 1: INTRODUCCION
+% ============================================================================
+\section{Introduccion}
+\label{sec:introduccion}
+
+La producción agrícola depende en gran medida de la capacidad del productor para decidir qué cultivo sembrar en una parcela dada, considerando las condiciones del suelo y el clima. Tradicionalmente, esta decisión se basa en la experiencia del agricultor o en recomendaciones generales que no siempre se ajustan a las características específicas de cada terreno. En la actualidad, el aprendizaje automático ofrece herramientas para predecir el cultivo más adecuado a partir de variables físicas medibles; sin embargo, muchos de estos modelos funcionan como \enquote{cajas negras}, es decir, entregan una respuesta sin explicar por qué se llegó a ella. Para un agrónomo, no basta con saber qué cultivo se recomienda: es fundamental comprender por qué se toma esa decisión, qué variables influyeron y bajo qué condiciones se aplica la recomendación.
+
+Para resolver este desafío, este proyecto implementa un sistema híbrido de Computación Flexible que integra obligatoriamente tres áreas: Redes Neuronales Artificiales (ANN, por sus siglas en inglés), Sistemas Difusos y Algoritmos Genéticos (pyGAD). El objetivo es recomendar el cultivo óptimo entre 22 especies a partir de 7 variables edafoclimáticas (nitrógeno, fósforo, potasio, temperatura, humedad, pH y precipitación) en sus unidades físicas reales, combinando alta precisión predictiva con reglas agronómicas legibles del tipo "SI ... ENTONCES ...".
+
+El sistema se evalúa sobre un dataset de 2,200 parcelas reales, particionado estratificadamente en entrenamiento, validación y prueba con semilla fija 42, garantizando que los datos de prueba nunca se utilicen durante el entrenamiento ni la selección de modelos. A continuación se describen los fundamentos teóricos de cada uno de los pilares que componen el sistema propuesto.
+
+\subsection{Redes Neuronales Artificiales (ANN)}
+\label{subsec:redes-neuronales}
+
+Una Red Neuronal Artificial (ANN) es un modelo computacional inspirado en el funcionamiento del cerebro humano, compuesto por unidades de procesamiento llamadas neuronas, organizadas en capas interconectadas. Cada conexión entre neuronas tiene un peso asociado que se ajusta durante el entrenamiento para minimizar el error entre la predicción del modelo y el valor real. Una red neuronal puede aprender patrones complejos y no lineales a partir de datos de entrada, sin necesidad de programar reglas explícitas.
+
+En el contexto de este proyecto, se utiliza una red neuronal perceptrón multicapa (MLP, por sus siglas en inglés) como uno de los pilares del sistema híbrido. La arquitectura implementada consta de una capa de entrada con 7 neuronas (una por cada variable edafoclimática), capas ocultas con funciones de activación no lineales (como ReLU, LeakyReLU o GELU), y una capa de salida con 22 neuronas (una por cada cultivo posible) activadas mediante una función Softmax, que convierte los puntajes brutos en probabilidades. El modelo se entrena con el optimizador Adam y la función de pérdida CrossEntropyLoss, ajustando sus pesos internos a través de retropropagación durante un número definido de épocas.
+
+La principal ventaja de las Redes Neuronales Artificiales (ANN) es su capacidad para modelar relaciones complejas entre las variables de entrada y el cultivo recomendado. No obstante, su principal desventaja es la falta de interpretabilidad: una vez entrenado, el modelo no explica de forma directa por qué recomienda un cultivo específico, lo que limita su uso en contextos donde se requiere auditoría o justificación técnica, como la agricultura.
+
+\subsection{Sistemas Difusos}
+\label{subsec:sistemas-difusos}
+
+Un sistema difuso es un tipo de sistema de control o inferencia que permite razonar con información imprecisa, incierta o parcial, utilizando etiquetas lingüísticas en lugar de valores numéricos exactos. En lugar de decidir si una afirmación es verdadera o falsa (1 o 0), la lógica difusa asigna un grado de pertenencia entre 0 y 1, lo que refleja cuánto pertenece un valor a una categoría lingüística (por ejemplo, \enquote{el nitrógeno es Alto} en un 70\,\%).
+
+En este proyecto se implementa un sistema difuso Tipo Sugeno de orden 0, también conocido como FIS Puro (Pure Sugeno Fuzzy Inference System). Este sistema opera a través de reglas del tipo:
+
+\begin{quote}
+SI [condiciones en lenguaje difuso] ENTONCES [cultivo]
+\end{quote}
+
+Por ejemplo:
+
+\begin{quote}
+SI Nitrógeno es Alto Y Humedad es Alta Y Precipitación es Muy Alta ENTONCES Arroz
+\end{quote}
+
+Cada variable de entrada (nitrógeno, fósforo, potasio, temperatura, humedad, pH y lluvia) se asocia a un universo de discurso ($U$), que es el rango físico real en unidades originales (kg/ha, °C, \%, pH, mm). Dentro de cada universo se definen términos lingüísticos (Bajo, Medio, Alto, etc.) representados por funciones de membresía Gaussianas, cuyas campanas se caracterizan por un centro ($c$) y una desviación estándar ($\sigma$).
+
+El proceso de inferencia en un FIS Puro consta de cuatro etapas:
+
+\begin{enumerate}
+\item Fuzzificación: convierte los valores numéricos reales de entrada en grados de membresía para cada término lingüístico.
+\item Evaluación de reglas: para cada regla, multiplica los grados de membresía de sus condiciones para obtener una fuerza de disparo.
+\item Normalización y agregación: reparte proporcionalmente la fuerza entre todas las reglas activas y suma los puntajes por cultivo.
+\item Veredicto: elige el cultivo con el puntaje acumulado más alto.
+\end{enumerate}
+
+Es importante destacar que, al ser un sistema de tipo Sugeno, no existe una etapa de desfuzzificación, ya que cada regla entrega directamente un puntaje numérico por cultivo. Se habla de inferencia o agregación ponderada, no de desfuzzificación.
+
+La principal ventaja del FIS Puro es su interpretabilidad intrínseca: un agrónomo puede leer las reglas y validarlas en el campo. Sin embargo, sus funciones de membresía y reglas se fijan al inicio (generalmente mediante K-Means por cultivo) y no se ajustan automáticamente a los datos, lo que limita su capacidad de aprendizaje.
+
+\subsection{Algoritmos Genéticos}
+\label{subsec:algoritmos-geneticos}
+
+Un algoritmo genético (AG) es una técnica de optimización inspirada en los principios de la evolución natural y la selección natural. Funciona partiendo de una población inicial de soluciones candidatas, llamadas individuos o cromosomas, que evolucionan generación tras generación mediante operaciones de selección, cruce y mutación.
+
+Cada cromosoma codifica una posible solución al problema. En el contexto de este proyecto, un cromosoma puede representar la arquitectura y los hiperparámetros de una Red Neuronal Artificial (ANN), la geometría de las funciones de membresía de un sistema difuso, o una combinación de ambos. El algoritmo evalúa el desempeño de cada individuo mediante una función de aptitud (fitness), selecciona a los mejores como progenitores, combina su información mediante cruce para generar descendientes, e introduce pequeñas alteraciones aleatorias mediante mutación para explorar nuevas zonas del espacio de búsqueda.
+
+La principal ventaja de los algoritmos genéticos frente a métodos clásicos es que no requieren el cálculo de derivadas, permitiendo explorar eficientemente espacios de búsqueda extensos, no lineales y con múltiples óptimos locales. Además, pueden optimizar múltiples objetivos simultáneamente (por ejemplo, maximizar la precisión y minimizar el número de reglas activas).
+
+\subsection{pyGAD}
+\label{subsec:pygad}
+
+PyGAD es una biblioteca de Python diseñada para implementar algoritmos genéticos de forma modular. En este proyecto opera como el motor evolutivo central: administra la población, aplica las operaciones de reproducción y mutación, y delega la evaluación de cada individuo en el modelo correspondiente (Red Neuronal Artificial, sistema difuso o sistema neuro-difuso).
+
+PyGAD permite configurar parámetros clave del algoritmo genético, como el tamaño de la población, el número de generaciones, el tipo de selección (torneo), el elitismo (preservación de los mejores individuos), el tipo de cruce (uniforme o de dos puntos), la tasa de mutación y la semilla aleatoria para garantizar la repetibilidad de los experimentos. Gracias a esta abstracción, el esfuerzo técnico se concentra en la codificación del problema y en la construcción de una función de aptitud robusta, mientras que la gestión algorítmica queda a cargo de la librería.
+
+\subsection{Sistema Neuro-Difuso (ANFIS)}
+\label{subsec:anfis}
+
+ANFIS (Adaptive Neuro-Fuzzy Inference System) es un sistema híbrido que combina las ventajas de las Redes Neuronales Artificiales (ANN) y los sistemas difusos. Conserva las reglas difusas legibles (formato "SI ... ENTONCES ..."), pero utiliza aprendizaje automático para ajustar automáticamente los parámetros internos del sistema difuso (centros y anchos de las campanas de membresía, y los pesos de las consecuencias de cada regla) a partir de los datos de entrenamiento.
+
+En este proyecto, ANFIS se implementa como una red neuronal de 5 capas en PyTorch que funciona en CPU:
+
+\begin{enumerate}
+\item Capa 1 — Fuzzificación: traduce las 7 variables físicas de entrada en grados de membresía mediante campanas Gaussianas.
+\item Capa 2 — Reglas: calcula la fuerza de disparo de cada regla en espacio logarítmico para evitar errores de subdesbordamiento numérico (underflow) al multiplicar muchas membresías pequeñas.
+\item Capa 3 — Máscara de poda y normalización: aplica una máscara binaria para activar o apagar reglas, y normaliza las fuerzas de disparo para que sumen 1.
+\item Capa 4 — Consecuentes y logits: cada regla activa aporta un puntaje por cada uno de los 22 cultivos.
+\item Capa 5 — Softmax: convierte los puntajes en probabilidades que suman 100 \% y selecciona el cultivo recomendado.
+\end{enumerate}
+
+A diferencia del FIS Puro, en ANFIS los centros y anchos de las campanas gaussianas no están fijos: se entrenan con el optimizador Adam durante varias épocas para adaptarse mejor a los datos. Esto permite mejorar la precisión sin agregar nuevas reglas, manteniendo la interprétabilidad del sistema difuso.
+
+\subsection{FIS (Sistema Difuso Puro Tipo Sugeno)}
+\label{subsec:fis-sugeno}
+
+El FIS Puro es la base difusa no entrenable del proyecto. Se implementa como un sistema de inferencia de tipo Sugeno donde cada regla tiene una consecuencia fija (el cultivo al que pertenece) sin ajustar parámetros con datos. Sus funciones de membresía y reglas se fijan al inicio mediante agrupamiento (K-Means) sobre los datos de entrenamiento y no cambian durante la operación del modelo.
+
+El FIS Puro opera con unidades físicas reales (kilogramos por hectárea, grados Celsius, porcentaje de humedad, pH y milímetros de lluvia) dentro de universos de discurso predefinidos, lo que permite que las reglas mantengan significado agronómico. Aunque no aprende de los errores como ANFIS, sirve como línea de base para demostrar el valor agregado del entrenamiento neuronal y la optimización evolutiva.
+
+\subsection{Optimización Multiobjetivo para Recomendación de Cultivos}
+\label{subsec:optimizacion-multiobjetivo}
+
+El proyecto plantea un problema de optimización multiobjetivo donde se busca, simultáneamente, maximizar la precisión de recomendación de cultivos y minimizar la complejidad del sistema (número de reglas activas y parámetros entrenables). Para ello, se utiliza un algoritmo genético que explora diferentes configuraciones del sistema híbrido y selecciona aquellas que ofrecen el mejor equilibrio entre desempeño y simplicidad.
+
+La función de aptitud multiobjetivo se evalúa exclusivamente sobre el conjunto de validación (nunca sobre el conjunto de prueba, para evitar fugas de datos) y combina:
+
+\begin{itemize}
+\item La precisión del modelo en validación (Macro F1).
+\item El ahorro de reglas activas respecto al total inicial.
+\item El ahorro de parámetros entrenables.
+\item Una penalización por cromosomas que violen restricciones estructurales (centros desordenados, anchos inválidos o cero reglas activas).
+\end{itemize}
+
+De este modo, el algoritmo genético no solo busca el modelo más preciso, sino el modelo más eficiente y explicable que cumpla con los requisitos del problema agrícola.
+
+\subsection{Objetivos del Proyecto Final}
+\label{subsec:objetivos}
+
+El objetivo general del presente proyecto es desarrollar, evaluar y explicar rigurosamente un sistema híbrido de Computación Flexible que integre Redes Neuronales Artificiales (ANN), sistemas difusos y algoritmos genéticos para resolver el problema de recomendación de cultivos, priorizando tanto el desempeño métrico como la explicabilidad e interpretabilidad (XAI).
+
+Específicamente, se busca:
+
+\begin{enumerate}
+\item Implementar y evaluar de forma independiente los tres pilares de la computación flexible (red neuronal, sistema difuso y algoritmo genético).
+\item Integrar dichos pilares en un sistema híbrido neuro-difuso evolutivo (ANFIS + PyGAD).
+\item Comparar sistemáticamente al menos cinco configuraciones de modelos: modelo base convencional, red neuronal individual, sistema difuso individual, sistema híbrido sin optimización evolutiva y sistema híbrido optimizado con algoritmo genético.
+\item Realizar un análisis formal de interpretabilidad y XAI, identificando las variables más importantes, explicando predicciones individuales y globales, e interpretando las reglas difusas.
+\item Entregar un reporte técnico final y una libreta de Jupyter ejecutable que reproduzcan todos los experimentos.
+\end{enumerate}
+
+\subsection{Hipótesis}
+\label{subsec:hipotesis}
+
+El proyecto plantea que se pueden reducir al menos el 40\% de las reglas del sistema difuso sin perder casi precisión en la recomendación de cultivos. En otras palabras: el sistema debe usar menos reglas para que un agrónomo pueda leerlas y entenderlas en el campo, sin que esto afecte mucho su capacidad de predicción.
+
+Se probó en el modo rápido de desarrollo, donde se redujo el 59\% de reglas (de 110 a 45) con una pérdida mínima de precisión, y en el Avance 2 donde se llegó al 61\% de reducción (de 110 a 43 reglas) perdiendo solo 1.4 puntos de Macro F1.

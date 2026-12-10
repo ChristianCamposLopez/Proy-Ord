@@ -1,0 +1,51 @@
+% ============================================================================
+% SECCION 4: DISCUSION
+% ============================================================================
+\section{Discusión}
+\label{sec:discusion}
+
+La aplicación de validación cruzada con cinco divisiones permitió obtener resultados más estables y confiables que una única partición de datos. Aunque el sistema híbrido integra Redes Neuronales Artificiales (ANN), lógica difusa y algoritmos genéticos de forma funcional, la ANN continúa funcionando como una caja negra cuya interpretación depende de técnicas externas como SHAP, mientras que el sistema difuso ofrece reglas legibles directamente auditables en el campo.
+
+La optimización evolutiva demostró ser efectiva para simplificar el modelo sin destruir su capacidad de predicción, al apagar reglas redundantes y ajustar la geometría de las funciones de membresía para adaptarse mejor a los datos reales, dejando solo las reglas que realmente aportan valor. Es importante destacar que el ANFIS no depende de la Red Neuronal Artificial (ANN) construida; ambos modelos se desarrollaron y evaluaron de forma independiente dentro del mismo proyecto, aunque comparten el mismo objetivo de recomendación de cultivos.
+
+Como se muestra en la Figura \ref{fig:pareto-front} (Frente de Pareto), el Sistema B con pesos 0.75/0.15/0.10 se encuentra en la frontera no dominada, confirmando que es una solución óptima: no existe otro modelo que mejore simultáneamente la precisión y reduzca el número de reglas. Este equilibrio es clave para la aplicabilidad práctica del sistema en entornos agrícolas reales, donde la explicabilidad es tan importante como la precisión.
+
+\subsection{Interpretabilidad vs. Precisión Bruta}
+
+Aunque Random Forest alcanza una Accuracy de 0.9977 y un Macro F1 de 0.9977, superando ligeramente al mejor modelo neuro-difuso (GA+ANFIS Sistema B con Macro F1 0.9625), el proyecto prioriza la interpretabilidad sobre la precisión bruta. Un modelo de Random Forest funciona como una caja negra: no puede explicarle a un agrónomo por qué recomienda arroz y no maíz. En cambio, ANFIS conserva reglas escritas en lenguaje humano del tipo \enquote{SI el Nitrógeno es Alto Y la Humedad es Alta ENTONCES Arroz}, las cuales pueden leerse y validarse directamente en el campo. Para un agricultor que necesita entender la razón detrás de cada recomendación, un modelo que acierte el 96\% y explique su decisión es preferible a uno que acierte el 99\% sin ofrecer justificación técnica.
+
+\subsection{Sobreajuste en el Sistema C frente al Sistema B}
+
+El Sistema C (7 términos lingüísticos, 154 reglas) presenta más parámetros y mayor complejidad estructural que el Sistema B (5 términos, 110 reglas). En la entrega final, el Sistema C de ANFIS sin GA obtuvo un Macro F1 de $0.9703 \pm 0.0035$, ligeramente superior al $0.9638 \pm 0.0106$ del Sistema B. Sin embargo, al aplicar optimización genética sobre el Sistema C (GA+ANFIS C), el desempeño cae a $0.9506 \pm 0.0139$, inferior al de los sistemas A y B optimizados. Esto se debe a que optimizar un cromosoma de 255 genes con 154 reglas dificulta la búsqueda evolutiva y puede provocar sobreajuste: más reglas dan mayor capacidad para memorizar detalles específicos del entrenamiento, incluido el ruido, lo que puede mejorar Train pero empeorar Test. La evidencia muestra que una mayor complejidad no siempre implica mejor precisión.
+
+\subsection{Auditoría y Ausencia de Fuga de Datos}
+
+Para demostrar científicamente que los resultados son legítimos y no producto de una fuga de datos, se aplicaron cinco pruebas de auditoría:
+
+\begin{enumerate}
+\item \textbf{Cero filas duplicadas:} no hay registros repetidos dentro de Train, Validation y Test, ni coincidencias exactas entre particiones.
+\item \textbf{Techo del problema (1-NN):} un modelo trivial de vecino más cercano acierta 0.9864 en Test, demostrando que las fronteras entre cultivos están bien definidas en los datos.
+\item \textbf{Errores con sentido agronómico:} los errores del sistema ocurren principalmente entre cultivos con necesidades similares (legumbres, cucurbitáceas), no al azar.
+\item \textbf{Ruido de muestreo:} cada cultivo tiene solo 20 muestras en Validation y 20 en Test, por lo que unos pocos casos difíciles concentrados por azar pueden mover el promedio sin sesgo real.
+\item \textbf{Equivalencia en frío:} ANFIS sin entrenar replica al FIS Puro con una diferencia máxima de puntajes de 0.0000003, validando que la arquitectura es correcta.
+\end{enumerate}
+
+Estas pruebas confirman que los resultados reportados son reproducibles y no están inflados por fugas de datos.
+
+\subsection{Cumplimiento de la Hipótesis H1}
+
+La hipótesis científica H1 establecía reducir al menos el 40\% de reglas activas perdiendo menos del 2\% en Macro F1. El sistema GA+ANFIS Sistema B cumple plenamente este objetivo: reduce el 59.82\% de reglas activas (110 $\rightarrow$ 44.2) y el 59.6\% de parámetros entrenables (19,430 $\rightarrow$ 7,849), con una pérdida media de apenas -0.14 pp en Accuracy (0.9641 $\rightarrow$ 0.9627) y -0.13 pp en Macro F1 (0.9638 $\rightarrow$ 0.9625), manteniendo 0 clases sin cobertura en todos los folds. En el Sistema A, incluso se mejora el Accuracy en +4.73 pp (0.9186 $\rightarrow$ 0.9659) usando solo 28.8 reglas, menos que las 34 hojas del Árbol de Decisión.
+
+\subsection{Interpretabilidad Local: Reglas y Casos Auditados}
+
+El sistema difuso permite extraer reglas textuales en lenguaje natural que un agrónomo puede validar en el campo. Por ejemplo, la regla \textbf{R\#100} para arroz expresa: \enquote{SI Nitrógeno es Alto Y Humedad es Alta Y Precipitación es Muy Alta ENTONCES Arroz}. Esta regla es directamente interpretable y auditables por un experto agrícola.
+
+Dos casos auditados localmente ilustran el comportamiento del sistema:
+
+\begin{itemize}
+\item \textbf{Caso \#375 (coconut):} confianza del 99.9\%. El sistema recomienda coco con alta certeza basada en valores de nitrógeno, potasio y temperatura dentro del rango óptimo del cultivo.
+\item \textbf{Caso \#72 (kidneybeans):} el sistema resuelve mediante agregación ponderada, diferenciando frijol de chickpea a pesar de tener perfiles edafoclimáticos similares, gracias al peso diferencial de las reglas difusas activadas.
+\end{itemize}
+
+Estos casos demuestran que el sistema no solo predice, sino que explica \emph{por qué} se toma cada decisión, cumpliendo con el objetivo de interpretabilidad del proyecto.
+

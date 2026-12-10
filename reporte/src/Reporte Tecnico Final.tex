@@ -1,0 +1,101 @@
+\documentclass[12pt,oneside]{article}
+
+% ============================================================================
+% PAQUETES Y CONFIGURACIÓN
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{csquotes}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+% Configuración de hipervínculos
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+    pdftitle={Reporte Tecnico Final - Sistema NeuroDifuso para la Recomendacion de Cultivos},
+    pdfauthor={Equipo 902-A - Computacion Flexible},
+    pdfsubject={Proyecto Final - Computacion Flexible}
+}
+
+% Configuración de encabezados y pies de página
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\scriptsize Proyecto Final}
+\fancyhead[R]{\scriptsize Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+\fancyfoot[C]{}
+
+% Espaciado de párrafos
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Configuración de listas (se aplica justo después de \begin{document}
+% para evitar el error "Missing \begin{document}" / "enumerate undefined" de enumitem)
+
+% ============================================================================
+% INICIO DEL DOCUMENTO
+% ============================================================================
+\begin{document}
+
+% Configuración de listas (después de \begin{document} para evitar
+% el error "Missing \begin{document}" / "enumerate undefined" de enumitem)
+\setlist[itemize]{leftmargin=*,nosep,label=$\bullet$}
+
+% ----------------------------------------------------------------------------
+% PORTADA (sin numeración de página)
+% ----------------------------------------------------------------------------
+\pagenumbering{gobble}
+\input{src/portada/portada.tex}
+
+% ----------------------------------------------------------------------------
+% RESUMEN (en página aparte, inicia numeración)
+% ----------------------------------------------------------------------------
+\newpage
+\pagenumbering{arabic}
+\begin{abstract}
+\noindent Este reporte técnico presenta el desarrollo y evaluación de un sistema híbrido de Computación Flexible para la recomendación interpretable de cultivos. El sistema integra tres pilares fundamentales: Redes Neuronales Artificiales (MLP/ANN), sistemas difusos tipo Sugeno (FIS Puro y ANFIS) y algoritmos genéticos mediante la librería PyGAD. Se evalúa sobre un dataset de 2,200 parcelas reales con 7 variables edafoclimáticas y 22 especies de cultivos, utilizando validación cruzada K-Fold estratificada con 5 divisiones y semilla fija 42. Los resultados demuestran que el sistema neuro-difuso optimizado con algoritmo genético (GA+ANFIS, Sistema B) alcanza un Macro F1 de $0.9625 \pm 0.0078$ en Test con apenas 44 reglas activas de 110 iniciales, reduciendo la complejidad estructural en casi 60 \% sin perder más de 2 puntos de precisión respecto al ANFIS sin optimización. Se incluye un análisis de interpretabilidad (XAI) mediante importancia de permutación y pruebas de ablación, así como pruebas estadísticas no paramétricas (Wilcoxon y Friedman) que validan la significancia de las diferencias observadas entre modelos.
+
+\textbf{Palabras clave:} Computación flexible, redes neuronales, sistemas difusos, algoritmos genéticos, ANFIS, PyGAD, recomendación de cultivos, XAI, validación cruzada.
+\end{abstract}
+\newpage
+
+% ----------------------------------------------------------------------------
+% INDICE
+% ----------------------------------------------------------------------------
+\tableofcontents
+\newpage
+
+% ============================================================================
+% SECCIONES
+% ============================================================================
+\input{src/secciones/seccion1_introduccion.tex}
+\input{src/secciones/seccion2_metodologia.tex}
+\input{src/secciones/seccion3_resultados.tex}
+\input{src/secciones/seccion4_discusion.tex}
+\input{src/secciones/seccion5_limitaciones.tex}
+\input{src/secciones/seccion6_conclusiones.tex}
+\input{src/secciones/seccion7_trabajo_futuro.tex}
+
+% ============================================================================
+% FIN DEL DOCUMENTO
+% ============================================================================
+\end{document}

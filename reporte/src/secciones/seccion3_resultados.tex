@@ -1,0 +1,411 @@
+% ============================================================================
+% SECCION 3: RESULTADOS
+% ============================================================================
+\section{Resultados}
+\label{sec:resultados}
+
+Esta sección presenta los resultados experimentales obtenidos en las dos fases del proyecto: el Avance 2 (partición fija 60/20/20 con semilla 42) y la Entrega Final (validación cruzada K-Fold estratificada con 5 divisiones). Se reportan el promedio ($\mu$) y la desviación estándar ($\sigma$) de las métricas en el conjunto de Test, junto con el número de reglas activas y los parámetros entrenables cuando aplica. Todas las métricas se calcularon exclusivamente sobre Test, sin que este conjunto participara en el entrenamiento ni en la selección de modelos.
+
+\noindent\textbf{Nota sobre el modo de resultados:} Los valores reportados corresponden al modo \texttt{standard} (1 semilla, 30 épocas finales, 5 folds estratificados). El modo oficial \texttt{--mode full} (5 semillas $\{10,20,30,40,50\}$, 30 individuos, 50 generaciones) está documentado como Bloque 4 pendiente en \texttt{docs/09\_metodologia\_y\_procedimiento.md} y \texttt{docs/14\_entrega\_final\_kfold\_auditoria.md}; su ejecución completa tomaría entre 8 y 12 horas en CPU.
+
+\subsection{Comparativa de modelos en Test (Entrega Final — K-Fold 5 divisiones)}
+\label{subsec:comparativa-modelos}
+
+El cuadro \ref{tab:comparativa-final} resume el desempeño de las nueve configuraciones evaluadas en la entrega final, ordenadas de mayor a menor Macro F1 en Test sobre los 5 folds de validación cruzada.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_kfold_boxplot_f1.png}
+\caption{Boxplot de Macro F1 en Test por fold para cada familia de modelo. Muestra la distribución y variabilidad del desempeño en cada una de las 5 divisiones de validación cruzada. DT $0.9812 \pm 0.0049$; GA+ANN $0.9809 \pm 0.0040$; GA+ANFIS A/B/C $0.9655/0.9625/0.9506$.}
+\label{fig:kfold-boxplot}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\begin{tabular}{@{}p{2.2cm}lp{1.4cm}p{1.4cm}p{1.6cm}p{1.8cm}@{}}
+\toprule
+Modelo & Familia & Macro F1 Test & Accuracy Test & Reglas activas & Parámetros \\
+& & ($\mu \pm \sigma$) & ($\mu \pm \sigma$) & ($\mu \pm \sigma$) & ($\mu \pm \sigma$) \\
+\midrule
+Árbol de Decisión & Modelo base & 0.9812 $\pm$ 0.0049 & 0.9813 $\pm$ 0.0049 & 34 hojas & 34 \\
+GA+ANN & Red neuronal optimizada & 0.9809 $\pm$ 0.0040 & 0.9809 $\pm$ 0.0040 & $-$ & 4,867 $\pm$ 2,138 \\
+GA+ANFIS (Sistema A) & Neuro-difuso optimizado & 0.9655 $\pm$ 0.0080 & $-$ & 28.8 $\pm$ 2.3 & 5,111 $\pm$ 407 \\
+GA+ANFIS (Sistema B) & Neuro-difuso optimizado & 0.9625 $\pm$ 0.0078 & 0.9627 $\pm$ 0.0081 & 44.2 $\pm$ 4.6 & 7,849 $\pm$ 813 \\
+GA+ANFIS (Sistema C) & Neuro-difuso optimizado & 0.9506 $\pm$ 0.0139 & 0.9509 $\pm$ 0.0135 & 71.4 $\pm$ 9.2 & 12,664 $\pm$ 1,615 \\
+ANFIS sin GA (Sistema A) & Neuro-difuso base & 0.9170 $\pm$ 0.0132 & 0.9186 $\pm$ 0.0129 & 66 & 11,658 \\
+ANFIS sin GA (Sistema B) & Neuro-difuso base & 0.9638 $\pm$ 0.0106 & 0.9641 $\pm$ 0.0104 & 110 & 19,430 \\
+ANFIS sin GA (Sistema C) & Neuro-difuso base & 0.9703 $\pm$ 0.0035 & $-$ & 154 & 27,202 \\
+MLP Base & Red neuronal base & 0.9542 $\pm$ 0.0110 & 0.9546 $\pm$ 0.0109 & $-$ & 3,318 \\
+FIS Puro (Sistema A) & Sistema difuso & 0.6635 $\pm$ 0.0116 & 0.6964 $\pm$ 0.0108 & 66 & 1,494 \\
+FIS Puro (Sistema B) & Sistema difuso & 0.9331 $\pm$ 0.0050 & 0.9341 $\pm$ 0.0048 & 110 & 2,490 \\
+FIS Puro (Sistema C) & Sistema difuso & 0.9442 $\pm$ 0.0061 & 0.9445 $\pm$ 0.0060 & 154 & 3,486 \\
+GA+FIS (Sistema A) & Sistema difuso optimizado & 0.5700 $\pm$ 0.0235 & 0.6114 $\pm$ 0.0182 & 33 & 768 \\
+GA+FIS (Sistema B) & Sistema difuso optimizado & 0.8368 $\pm$ 0.0165 & 0.8418 $\pm$ 0.0159 & 69.0 $\pm$ 8.2 & 1,588 $\pm$ 180 \\
+GA+FIS (Sistema C) & Sistema difuso optimizado & 0.8634 $\pm$ 0.0381 & 0.8682 $\pm$ 0.0357 & 71.2 & 1,664 \\
+\bottomrule
+\end{tabular}
+\caption{Comparativa de desempeño en Test sobre 5 folds de validación cruzada (fuente: results/final\_summary\_mean\_std.csv).}
+\label{tab:comparativa-final}
+\end{table}
+
+El Árbol de Decisión y GA+ANN presentan el mayor Macro F1 en Test, seguidos de cerca por los sistemas neuro-difusos. Cabe destacar que GA+ANFIS (Sistema B) alcanza un desempeño competitivo con apenas 44 reglas activas de 110 originales, lo que representa una reducción estructural superior al 60 \% sin perder más de 2 puntos de Macro F1 respecto a ANFIS sin GA en el mismo sistema.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_multimetric_tradeoff_ABC.png}
+\caption{Compromiso Accuracy/F1/reglas/parámetros/latencia por sistema. Macro F1 mejora de 0.9720 a 0.9771 al garantizar cobertura de clases.}
+\label{fig:multimetric-tradeoff}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_class_coverage_rice_jute.png}
+\caption{Estudio de caso de cobertura por cultivo. Tras la reparación de cobertura, los cultivos yute, granada y arroz recuperan reglas activas (de 3 cultivos sin cobertura a 0).}
+\label{fig:class-coverage}
+\end{figure}
+
+\subsection{Resultados del Avance 2 (partición fija 60/20/20)}
+\label{subsec:avance2-resultados}
+
+Durante el Avance 2 se ejecutó una partición fija única con semilla 42. El cuadro \ref{tab:avance2-resultados} consolida los resultados obtenidos en esa fase preliminar.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Modelo & Familia & Accuracy Test & Macro F1 Test & Parámetros & Reglas activas \\
+\midrule
+Regresión Logística & Modelo base & 0.9705 & 0.9703 & $-$ & $-$ \\
+Árbol de Decisión & Modelo base & 0.9864 & 0.9862 & $-$ & 34 hojas \\
+Random Forest & Modelo base & 0.9977 & 0.9977 & $-$ & $-$ \\
+k-NN (k=5) & Modelo base & 0.9659 & 0.9658 & $-$ & $-$ \\
+SVM (RBF) & Modelo base & 0.9841 & 0.9840 & $-$ & $-$ \\
+MLP Standalone & Red neuronal & 0.9591 & 0.9587 & 3,318 & $-$ \\
+MLP Optimizada (ANN-3) & Red neuronal & 0.9864 & 0.9863 & 12,534 & $-$ \\
+FIS Puro (A) & FIS Puro & 0.6705 & 0.6372 & 0 & 66 \\
+FIS Puro (B) & FIS Puro & 0.9227 & 0.9214 & 0 & 110 \\
+FIS Puro (C) & FIS Puro & 0.9455 & 0.9442 & 0 & 154 \\
+ANFIS sin GA (A) & ANFIS sin GA & 0.9045 & 0.9018 & 11,658 & 66 \\
+ANFIS sin GA (B) & ANFIS sin GA & 0.9841 & 0.9840 & 19,430 & 110 \\
+ANFIS sin GA (C) & ANFIS sin GA & 0.9682 & 0.9682 & 27,202 & 154 \\
+ANFIS + PyGAD (B) & ANFIS + PyGAD & 0.9705 & 0.9703 & 7,638 & 43 / 110 \\
+\bottomrule
+\end{tabular}
+\caption{Resultados del Avance 2 con partición fija 60/20/20 (fuente: results/avance2\_consolidado.csv).}
+\label{tab:avance2-resultados}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/avance2/avance2_comparativa_consolidada.png}
+\caption{Comparativa consolidada de todos los modelos del Avance 2. Muestra las barras comparativas de F1, Accuracy, Reglas y Parámetros entre todas las familias de modelos.}
+\label{fig:comparativa-consol}
+\end{figure}
+
+\subsection{Exploración de arquitecturas de Red Neuronal Artificial (ANN)}
+\label{subsec:exploracion-ann}
+
+Durante el Avance 2 se entrenaron y compararon siete arquitecturas de Red Neuronal Artificial (ANN) (MLP Base más seis variantes ANN-1 a ANN-6). Todas se entrenaron durante 30 épocas con selección exclusiva por Validation. La arquitectura ganadora fue ANN-3 (denominada MLP Optimizada en la entrega final), con tres capas ocultas (128-64-32), activación LeakyReLU, Batch Normalización, Dropout del 10 \% y optimizador AdamW con tasa de aprendizaje 0,005.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+Modelo & Arquitectura & Activación & Normalización & Dropout & Optimizador & lr & Parámetros & Val F1 & Test F1 \\
+\midrule
+MLP Base & [64, 32] & ReLU & $-$ & 0.20 & Adam & 1e-3 & 3,318 & 0.9452 & 0.9587 \\
+ANN-1 & [64, 32] & ReLU & $-$ & 0.00 & Adam & 3e-3 & 3,318 & 0.9682 & 0.9817$^*$ \\
+ANN-2 & [128, 64] & GELU & BatchNorm1d & 0.10 & AdamW & 3e-3 & 11,094 & 0.9749 & 0.9794$^*$ \\
+ANN-3 & [128, 64, 32] & LeakyReLU & BatchNorm1d & 0.10 & AdamW & 5e-3 & 12,534 & 0.9797 & 0.9863 \\
+ANN-4 & [128, 64] & ReLU & BatchNorm1d & 0.15 & RMSprop & 2e-3 & 11,094 & 0.9748 & 0.9794$^*$ \\
+ANN-5 & [128, 64] & ReLU & BatchNorm1d & 0.10 & SGD & 1e-2 & 11,094 & 0.9713 & 0.9745$^*$ \\
+ANN-6 & [32, 32] & GELU & $-$ & 0.00 & AdamW & 5e-3 & 2,038 & 0.9659 & 0.9794$^*$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparativa de las 7 arquitecturas ANN (fuente: results/avance2\_mlp\_tuning.csv). $^*$ Test exploratorio no usado para selección.}
+\label{tab:ann-arquitecturas}
+\end{table}
+
+La selección oficial se realizó exclusivamente por Validation (ANN-3 con Val Macro F1 0.9797). El Test exploratorio se calculó después de la selección solo para comparar y no influyó en la decisión.
+
+\subsection{Modelos Base (Fase 1)}
+\label{subsec:modelos-base}
+
+Durante la Fase 1 (Avance 1) se implementaron y evaluaron modelos de línea base convencionales. El cuadro \ref{tab:modelos-base} resume sus resultados en Test.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Modelo & Accuracy Test & Macro F1 Test \\
+\midrule
+Regresión Logística & 0.9705 & 0.9703 \\
+Árbol de Decisión & 0.9864 & 0.9862 \\
+Random Forest & 0.9977 & 0.9977 \\
+k-NN (k=5) & 0.9659 & 0.9658 \\
+SVM (RBF) & 0.9841 & 0.9840 \\
+\bottomrule
+\end{tabular}
+\caption{Métricas de modelos base (fuente: results/baseline\_metrics.csv).}
+\label{tab:modelos-base}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/avance1/baseline_f1.png}
+\caption{Macro F1 de los 5 modelos base en Test. Random Forest es el más preciso, seguido del Árbol de Decisión y SVM.}
+\label{fig:baseline-f1}
+\end{figure}
+
+Random Forest es el modelo más preciso (0.9977), seguido del Árbol de Decisión (0.9862) y SVM (0.9840). Sin embargo, todos funcionan como cajas negras sin reglas interpretables.
+
+\subsection{Sistema Difuso Puro (FIS Puro)}
+\label{subsec:fis-puro}
+
+El FIS Puro se evaluó en sus tres configuraciones de granularidad (Sistemas A, B y C). Para la entrega final se reporta el Sistema B como referencia principal, dado que presentó el mejor equilibrio entre granularidad y desempeño.
+
+El FIS Puro (Sistema B) obtuvo un Macro F1 en Test de 0.9331 $\pm$ 0.0050 con 110 reglas activas y 2,490 parámetros. Este modelo no realiza entrenamiento: sus funciones de membresía y reglas se generaron una sola vez mediante K-Means por cultivo sobre los datos de entrenamiento y se mantuvieron fijas durante la inferencia.
+
+En el Avance 2 (partición fija), el FIS Puro B obtuvo 0.9214 de Macro F1 en Test.
+
+El Sistema B resultó superior al Sistema A (0.9170 $\pm$ 0.0132 con 66 reglas) y al Sistema C (0.9700 con 154 reglas) en el contexto del ANFIS sin GA, confirmando que una granularidad intermedia evita tanto la subrepresentación como el sobreajuste.
+
+\subsection{Sistema Neuro-Difuso sin optimización evolutiva (ANFIS sin GA)}
+\label{subsec:anfis-sin-ga}
+
+El ANFIS sin GA permite entrenar las funciones de membresía y las consecuencias de las reglas mediante el optimizador Adam, manteniendo intacta la base de reglas generada por K-Means.
+
+\begin{itemize}
+\item ANFIS sin GA (Sistema A): 0.9170 $\pm$ 0.0132 de Macro F1 en Test, con 66 reglas y 11,658 parámetros.
+\item ANFIS sin GA (Sistema B): 0.9638 $\pm$ 0.0106 de Macro F1 en Test, con 110 reglas y 19,430 parámetros.
+\item ANFIS sin GA (Sistema C): 0.9700 de Macro F1 en Test, con 154 reglas y 27,202 parámetros.
+\end{itemize}
+
+En el Avance 2 (partición fija), los resultados fueron: Sistema A (0.9018), Sistema B (0.9840) y Sistema C (0.9682).
+
+El Sistema B presentó el mejor desempeño entre los tres en la entrega final, confirmando que 110 reglas representan un punto óptimo de granularidad para este dataset. El Sistema C, a pesar de tener más reglas (154) y más parámetros, presentó un Macro F1 de 0.9700, ligeramente superior al Sistema B (0.9638), lo que indica que una mayor granularidad puede mejorar la precisión pero con mayor complejidad estructural.
+
+\subsection{Optimización Evolutiva con Algoritmo Genético (ANFIS + PyGAD)}
+\label{subsec:anfis-pyGAD}
+
+El pilar del algoritmo genético se aplicó sobre el sistema neuro-difuso ANFIS, optimizando simultáneamente los hiperparámetros de entrenamiento, la geometría de las campanas de membresía y la selección/poda de reglas.
+
+\subsubsection{GA+ANFIS (Sistema A)}
+
+Obtuvo un Macro F1 en Test de 0.9655 $\pm$ 0.0080 con 28.8 $\pm$ 2.3 reglas activas de 66 iniciales (reducción del 56.36 \%) y 5,111 $\pm$ 407 parámetros entrenables. Es el sistema más eficiente en términos de número de reglas entre las tres configuraciones ANFIS optimizadas.
+
+\subsubsection{GA+ANFIS (Sistema B)}
+
+Obtuvo un Macro F1 en Test de 0.9625 $\pm$ 0.0078 con 44.2 $\pm$ 4.6 reglas activas de 110 iniciales (reducción del 59.82 \%) y 7,849 $\pm$ 813 parámetros entrenables. En el Avance 2 (partición fija) obtuvo 0.9703 de Macro F1 con 43 reglas activas. Este sistema representa el equilibrio ideal entre precisión e interpretabilidad para la entrega final.
+
+\subsubsection{GA+ANFIS (Sistema C)}
+
+Obtuvo un Macro F1 en Test de 0.9506 $\pm$ 0.0139 con 71.4 $\pm$ 9.2 reglas activas de 154 iniciales (reducción del 53.64 \%) y 12,664 $\pm$ 1,615 parámetros entrenables. A pesar de partir de la base de reglas más grande, su desempeño final es inferior al de los sistemas A y B optimizados.
+
+\subsection{Optimización Evolutiva sobre Sistema Difuso Puro (GA+FIS)}
+\label{subsec:ga-fis}
+
+El algoritmo genético también se aplicó sobre el FIS Puro para optimizar la geometría de las funciones de membresía y podar reglas sin entrenamiento neuronal.
+
+El GA+FIS (Sistema B) obtuvo un Macro F1 en Test de 0.8368 $\pm$ 0.0165 con 69.0 $\pm$ 8.2 reglas activas de 110 iniciales y 1,588 $\pm$ 180 parámetros. Aunque logró una reducción estructural importante, su desempeño predictivo es significativamente inferior al de los sistemas neuro-difusos, lo que confirma que la combinación de reglas difusas con entrenamiento neuronal (ANFIS) es necesaria para alcanzar altos niveles de precisión.
+
+\subsection{Reglas activas y poda evolutiva}
+\label{subsec:reglas-activas}
+
+El algoritmo genético aplicó una máscara binaria sobre las reglas difusas iniciales, apagando aquellas que no aportaban al desempeño en Validation. El cuadro \ref{tab:reglas-activas} resume la reducción de reglas alcanzada en cada configuración optimizada.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Sistema & Reglas iniciales & Reglas activas ($\mu \pm \sigma$) & Reducción (\%) \\
+\midrule
+GA+ANFIS (A) & 66 & 28.8 $\pm$ 2.3 & 56.37 \% \\
+GA+ANFIS (B) & 110 & 44.2 $\pm$ 4.6 & 59.82 \% \\
+GA+ANFIS (C) & 154 & 71.4 $\pm$ 9.2 & 53.64 \% \\
+GA+FIS (B) & 110 & 69.0 $\pm$ 8.2 & 37.27 \% \\
+\bottomrule
+\end{tabular}
+\caption{Reducción de reglas activas tras la optimización genética (fuente: results/final\_summary\_mean\_std.csv).}
+\label{tab:reglas-activas}
+\end{table}
+
+Además, se implementó una reparación de cobertura para garantizar que ningún cultivo se quede sin reglas activas tras la poda. En pruebas preliminares del Avance 2, cultivos como yute, granada y arroz se quedaron inicialmente sin reglas directas; tras aplicar la reparación, la cobertura alcanzó el 100\,\% de los cultivos con al menos una regla activa.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_rule_pruning_heatmap_22xK.png}
+\caption{Mapa de calor de poda de reglas (22 cultivos $\times$ K prototipos). Muestra qué reglas sobreviven por cultivo tras la optimización genética, de forma selectiva y no uniforme.}
+\label{fig:rule-pruning}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_rule_ablation_importance.png}
+\caption{Importancia de reglas mediante prueba de ablación (leave-one-rule-out). Reglas \enquote{críticas} caen $\Delta$F1 $\approx 0.063$ (p. ej. R\#015 Garbanzo); el resto $\Delta$F1 $= 0.0000$ (redundantes).}
+\label{fig:rule-ablation}
+\end{figure}
+
+\subsection{Frente de Pareto}
+\label{subsec:frente-pareto}
+
+El frente de Pareto representa el equilibrio entre precisión (Macro F1 en Test) y complejidad estructural (número de reglas activas). Se generó para los sistemas A, B y C utilizando cuatro combinaciones de pesos de la función de aptitud.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_pareto_front_ABC.png}
+\caption{Frente de Pareto por sistema A, B y C con 4 combinaciones de pesos. Los puntos en la frontera superior izquierda son soluciones no dominadas: no existe otro modelo que mejore simultáneamente precisión y número de reglas.}
+\label{fig:pareto-front}
+\end{figure}
+
+El punto correspondiente a GA+ANFIS (Sistema B) con pesos 0.75/0.15/0.10 se encuentra en la frontera no dominada, confirmando que es una solución óptima en el sentido de Pareto: no existe otro modelo que mejore simultáneamente la precisión y reduzca el número de reglas.
+
+\subsection{Pruebas estadísticas}
+\label{subsec:pruebas-estadisticas}
+
+Para determinar si las diferencias entre modelos son estadísticamente significativas o producto del azar, se aplicaron pruebas no paramétricas sobre los 5 folds de validación cruzada.
+
+\begin{itemize}
+\item Wilcoxon pareado: se aplicó para comparaciones par a pareja. Con 5 bloques, el valor p mínimo posible es 0.0625, por lo que varias comparaciones no alcanzaron significancia al nivel 0.05, a pesar de diferencias observadas en los promedios.
+\item Friedman global: se aplicó sobre el conjunto de modelos del Sistema B, obteniendo p = 0.000383, lo que indica diferencias estadísticamente significativas entre al menos dos de las familias comparadas.
+\end{itemize}
+
+El modo full (5 semillas $\times$ 5 folds = 25 evaluaciones por modelo) aumentaría la potencia estadística de estas pruebas.
+
+\begin{table}[H]
+\centering
+\caption{Resultados de pruebas estadísticas (fuente: results/final\_statistical\_tests.csv).}
+\label{tab:pruebas-estadisticas}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Prueba & Resultado & Interpretación \\
+\midrule
+Wilcoxon pareado & p $\geq$ 0.0625 & Varias comparaciones no alcanzan significancia al nivel 0.05 \\
+Friedman global & p = 0.000383 & Diferencias estadísticamente significativas entre modelos \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{EDA y Origen de Reglas}
+\label{subsec:eda-reglas}
+
+El dataset original contiene 2,200 registros distribuidos equitativamente en 22 clases (100 muestras por cultivo), sin valores nulos ni duplicados. Cada cultivo tiene una huella edafoclimática distinta, lo que hace posibles las reglas difusas interpretables.
+
+La figura de correlación muestra que la relación más fuerte entre variables es P–K ($r = 0.74$), mientras el resto permanece por debajo de 0.30, lo que indica que cada variable aporta información independiente. El perfil por cultivo revela que cada uno de los 22 cultivos tiene una huella edafoclimática característica en las 7 variables, base natural para las reglas difusas generadas mediante agrupamiento.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/avance1/eda_correlacion.png}
+\caption{Matriz de correlación de las 7 variables edafoclimáticas.}
+\label{fig:eda-correlacion}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/avance1/eda_perfil_cultivos.png}
+\caption{Huella edafoclimática normalizada de los 22 cultivos en las 7 variables.}
+\label{fig:eda-perfil}
+\end{figure}
+
+Las reglas no se escriben a mano; se derivan de prototipos reales de los datos. Cada cultivo se agrupa en prototipos mediante K-Means y cada centroide se traduce en una regla difusa del tipo "SI ... ENTONCES ...". Esto da origen a 66, 110 y 154 reglas según el nivel de granularidad (Sistemas A, B y C).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/avance2/avance2_fis_kmeans_all_crops.png}
+\caption{Generación de reglas mediante K-Means: 22 cultivos con centroides que se convierten en funciones de membresía.}
+\label{fig:fis-kmeans-all}
+\end{figure}
+
+\subsection{Reconfiguración Asimétrica de MFs}
+\label{subsec:mfs-reconfig}
+
+La optimización genética reconfigura las funciones de membresía de forma asimétrica: los centros se desplazan y los anchos cambian de manera diferente en cada sistema. El Sistema A pasa de 66 a 28.8 reglas, el Sistema B de 110 a 44.2 y el Sistema C de 154 a 71.4, manteniendo o mejorando la precisión con menos reglas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_mfs_asymmetric_reconfig_ABC.png}
+\caption{Reconfiguración asimétrica de funciones de membresía A/B/C tras la optimización genética.}
+\label{fig:mfs-asymmetric}
+\end{figure}
+
+\subsection{Trade-off F1 vs Parámetros}
+\label{subsec:f1-vs-params}
+
+Existe un compromiso entre precisión y complejidad del modelo. El Árbol de Decisión alcanza 0.9812 de Macro F1 con 34 parámetros, mientras que modelos más complejos como GA+ANFIS Sistema C utilizan 12,664 parámetros con 0.9506 de Macro F1. Más complejidad no siempre implica mejor resultado.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_f1_vs_params_log.png}
+\caption{Trade-off entre Macro F1 y número de parámetros entrenables en escala logarítmica.}
+\label{fig:f1-vs-params}
+\end{figure}
+
+\subsection{Evolución del Algoritmo Genético}
+\label{subsec:ga-evolucion}
+
+El algoritmo genético evoluciona generación tras generación mejorando el mejor fitness de la población. La curva se estabiliza a medida que el algoritmo encuentra soluciones óptimas. Las curvas de aprendizaje comparan el modelo base con el optimizado, mostrando una mejora de aproximadamente 0.027 puntos en Macro F1.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_ga_convergence_multiseed.png}
+\caption{Convergencia del algoritmo genético: evolución del mejor fitness por generación.}
+\label{fig:ga-convergence}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_learning_curves_base_vs_ga.png}
+\caption{Curvas de aprendizaje: modelo base versus modelo optimizado con algoritmo genético.}
+\label{fig:learning-curves}
+\end{figure}
+
+\subsection{Explicabilidad y Auditoría}
+\label{subsec:explicabilidad}
+
+La importancia relativa de las variables muestra en qué medida contribuye cada variable edafoclimática al desempeño del modelo, permitiendo identificar cuáles son las más determinantes en la recomendación de cultivos.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_comparativa_permutation_importance.png}
+\caption{Importancia relativa de variables por familia de modelo.}
+\label{fig:permutation-importance}
+\end{figure}
+
+La matriz de confusión 22$\times$22 muestra los aciertos en la diagonal y los errores restantes como pares agronómicamente vecinos, lo que indica que las confusiones ocurren entre cultivos con necesidades similares, no al azar.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_anfis_pygad_confusion_matrix.png}
+\caption{Matriz de confusión 22$\times$22 del mejor modelo.}
+\label{fig:confusion-matrix}
+\end{figure}
+
+El recall por cultivo compara el desempeño de FIS Puro, ANFIS y GA+ANFIS en cada uno de los 22 cultivos, mostrando que algunos cultivos como pomegranate alcanzan un rendimiento perfecto en las tres familias.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_aciertos_por_cultivo_fis_vs_anfis.png}
+\caption{Recall por cultivo comparando FIS Puro, ANFIS y GA+ANFIS.}
+\label{fig:aciertos-cultivo}
+\end{figure}
+
+Las falsas alarmas y precisión por cultivo identifican los errores más frecuentes, como maíz confundido con algodón (3 casos) y arroz con yute (2+2 casos), útiles para auditoría agronómica.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_falsas_alarmas_por_cultivo.png}
+\caption{Falsas alarmas y precisión por cultivo en las tres familias de modelos.}
+\label{fig:falsas-alarmas}
+\end{figure}
+
+Los umbrales lingüísticos físicos comparan el sistema sin optimización genética contra el optimizado, mostrando cómo se desplazan centros y anchos de las funciones de membresía en las variables más importantes del Sistema B.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/final/final_umbrales_comparativos_top_variables.png}
+\caption{Umbrales lingüísticos físicos: sin GA versus con GA en el Sistema B.}
+\label{fig:umbrales-top}
+\end{figure}

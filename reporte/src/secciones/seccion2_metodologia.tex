@@ -1,0 +1,183 @@
+% ============================================================================
+% SECCION 2: METODOLOGIA
+% ============================================================================
+\section{Metodologia}
+\label{sec:metodologia}
+
+La metodología del proyecto establece un flujo de trabajo estructurado que permite desarrollar, entrenar y evaluar de forma independiente cada uno de los tres pilares de la computación flexible, para posteriormente integrarlos en un sistema híbrido neuro-difuso evolutivo. Todas las experimentaciones se ejecutan sobre el mismo dataset de 2,200 parcelas reales, garantizando comparabilidad entre modelos y evitando fugas de datos.
+
+\subsection{División de datos y particionamiento}
+\label{subsec:division-datos}
+
+El dataset original (Crop Recommendation Dataset) contiene 2,200 registros distribuidos equitativamente en 22 clases (100 muestras por cultivo), sin valores nulos ni duplicados. Para la entrega final se aplicó validación cruzada K-Fold estratificada con 5 divisiones (StratifiedKFold, n\_splits=5), uniendo los conjuntos de entrenamiento, validación y prueba en un único pool antes de particionar.
+
+En cada uno de los 5 folds se genera una partición interna compuesta por:
+
+\begin{itemize}
+\item Train interno: aproximadamente 1,320 muestras (60 \%).
+\item Validation: 440 muestras (20 \%).
+\item Test: 440 muestras (20 \%).
+\end{itemize}
+
+La partición es estratificada, lo que garantiza que cada uno de los 22 cultivos mantenga aproximadamente 20 muestras en Validation y 20 en Test por fold. El escalador (MinMaxScaler) y la generación de reglas mediante K-Means se ajustan exclusivamente sobre el Train interno de cada fold; el conjunto de Test se utiliza una sola vez al final de cada iteración, nunca durante el entrenamiento ni la selección de modelos. Los resultados se consolidan como promedio y desviación estándar ($\mu \pm \sigma$) sobre los 5 folds.
+
+La semilla global del proyecto es 42, garantizando reproducibilidad en todas las ejecuciones.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/avance1/eda_balance.png}
+\caption{Distribución de los 22 cultivos en el dataset original (Crop Recommendation Dataset). Muestra el balance entre clases con 100 muestras por cultivo.}
+\label{fig:eda-balance}
+\end{figure}
+
+\subsection{Red Neuronal Artificial (ANN) y variantes ANN}
+\label{subsec:red-neuronal}
+
+El pilar de redes neuronales se implementa mediante una red neuronal perceptrón multicapa (MLP) desarrollada en PyTorch. La arquitectura base, denominada MLP Base, está compuesta por:
+
+\begin{itemize}
+\item Capa de entrada: 7 neuronas (una por cada variable edafoclimática: N, P, K, temperatura, humedad, pH, lluvia).
+\item Capa oculta 1: 64 neuronas con activación ReLU y Dropout del 20 \%.
+\item Capa oculta 2: 32 neuronas con activación ReLU.
+\item Capa de salida: 22 neuronas con activación Softmax (una por cada cultivo posible).
+\end{itemize}
+
+El modelo se entrena durante 30 épocas con el optimizador Adam (tasa de aprendizaje $lr=0,001$), tamaño de lote (batch\_size) de 32 y la función de pérdida CrossEntropyLoss. Para el escalado de las variables de entrada se utiliza MinMaxScaler ajustado exclusivamente sobre el conjunto de entrenamiento, evitando así fugas de información desde Validation o Test.
+
+Además del MLP Base, se exploraron seis arquitecturas adicionales (denominadas ANN-1 a ANN-6) que varían en profundidad, cantidad de neuronas, tipo de activación, uso de Batch Normalización, tasa de dropout, optimizador y tamaño de lote. Todas fueron entrenadas bajo la misma estrategia de validación temprana y selección exclusivamente por el desempeño en Validation. La arquitectura ganadora, denominada ANN-3 (o MLP Optimizada), utiliza tres capas ocultas (128, 64 y 32 neuronas), activación LeakyReLU, Batch Normalización, Dropout del 10 \% y optimizador AdamW con tasa de aprendizaje 0,005.
+
+\subsection{Sistema Difuso Puro (FIS)}
+\label{subsec:sis-difuso-puro}
+
+El sistema difuso se implementa como un Sistema Difuso Puro Tipo Sugeno de orden 0 (Pure Sugeno Fuzzy Inference System, FIS Puro). No realiza entrenamiento sobre los datos; sus reglas y funciones de membresía se generan una sola vez a partir de los datos de entrenamiento y se mantienen fijas durante la inferencia.
+
+\subsubsection{Universos de discurso}
+
+Cada variable de entrada se define sobre un universo de discurso ($U$) fijo, expresado en unidades físicas reales para preservar la interpretabilidad agronómica:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}llc@{}}
+\toprule
+Variable & Unidad & Universo $U$ \\
+\midrule
+Nitrógeno (N) & kg/ha & [0, 140] \\
+Fósforo (P) & kg/ha & [5, 145] \\
+Potasio (K) & kg/ha & [5, 205] \\
+Temperatura & °C & [8.0, 45.0] \\
+Humedad & \% & [14.0, 100.0] \\
+pH & pH & [3.5, 10.0] \\
+Precipitación & mm & [20.0, 300.0] \\
+\bottomrule
+\end{tabular}
+\caption{Universos de discurso para las variables de entrada.}
+\label{tab:universos}
+\end{table}
+
+Dentro de cada universo se definen términos lingüísticos representados por funciones de membresía Gaussianas:
+
+\begin{equation}
+\mu(x) = e^{-\frac{(x-c)^2}{2\sigma^2}}
+\end{equation}
+
+donde $c$ es el centro y $\sigma$ la desviación estándar de la campana.
+
+Se implementan tres configuraciones de granularidad:
+
+\begin{itemize}
+\item Sistema A: 3 términos por variable (Bajo, Medio, Alto) → 66 reglas (3 prototipos × 22 cultivos).
+\item Sistema B: 5 términos por variable (Muy Bajo, Bajo, Medio, Alto, Muy Alto) → 110 reglas (5 prototipos × 22 cultivos).
+\item Sistema C: 7 términos por variable → 154 reglas (7 prototipos × 22 cultivos).
+\end{itemize}
+
+\subsubsection{Generación de reglas con K-Means}
+
+Las reglas no se escriben a mano ni se genera una rejilla completa (que produciría $3^7$, $5^7$ o $7^7$ reglas, un número imposible de interpretar). En su lugar, se aplica K-Means por cultivo sobre los datos de entrenamiento: para cada uno de los 22 cultivos se agrupan las parcelas en $K$ prototipos (donde $K$ es el número de términos del sistema), y cada prototipo se convierte en una regla difusa del formato:
+
+> SI N es [término] Y P es [término] Y ... ENTONCES [cultivo]
+
+Esto garantiza que solo existan reglas que realmente aparecen en los datos históricos, evitando combinaciones sin sentido agronómico.
+
+\subsection{Sistema Neuro-Difuso (ANFIS)}
+\label{subsec:anfis-metodologia}
+
+ANFIS (Adaptive Neuro-Fuzzy Inference System) integra las reglas difusas del FIS Puro dentro de una estructura de red neuronal entrenable. En este proyecto se implementa como una red neuronal de 5 capas en PyTorch que opera en CPU:
+
+\begin{enumerate}
+\item Capa 1 — Fuzzificación: traduce las 7 variables físicas de entrada en grados de membresía mediante campanas Gaussianas parametrizadas por centro ($c$) y desviación estándar ($\sigma$).
+\item Capa 2 — Reglas: calcula la fuerza de disparo de cada regla como el producto de los 7 grados de membresía. Para evitar el subdesbordamiento numérico (underflow) al multiplicar valores pequeños, el cálculo se realiza en espacio logarítmico, convirtiendo el producto en una suma de log-membresías.
+\item Capa 3 — Máscara de poda y normalización: aplica una máscara binaria ($m_r \in \{0,1\}$) para activar o apagar reglas, y normaliza las fuerzas de disparo para que sumen 1 ($\bar{w}_r = \frac{m_r w_r}{\sum_k m_k w_k + \epsilon}$).
+\item Capa 4 — Consecuentes y logits: cada regla activa aporta un puntaje lineal por cada uno de los 22 cultivos.
+\item Capa 5 — Softmax: convierte los 22 logits en probabilidades que suman 100 \% y selecciona el cultivo recomendado.
+\end{enumerate}
+
+A diferencia del FIS Puro, en ANFIS los centros y anchos de las campanas gaussianas no están fijos: se entrenan con el optimizador Adam durante 30 épocas sobre el conjunto de entrenamiento, permitiendo que las reglas se adapten a los datos sin destruir su estructura interpretable.
+
+\subsection{Algoritmo Genético y estructura cromosómica}
+\label{subsec:algoritmo-genetico}
+
+El algoritmo genético, implementado con la librería PyGAD, optimiza simultáneamente tres componentes del sistema: los hiperparámetros de entrenamiento, la geometría de las funciones de membresía y la selección/poda de reglas. Cada posible solución se representa como un cromosoma dividido en tres bloques:
+
+\subsubsection{Bloque 1 — Hiperparámetros de entrenamiento (3 genes)}
+
+Codifica la tasa de aprendizaje (learning\_rate), el tamaño de lote (batch\_size) y la regularización L2 (weight\_decay) utilizados durante el entrenamiento del modelo.
+
+\subsubsection{Bloque 2 — Geometría de funciones de membresía (70 genes para Sistema B)}
+
+Codifica los centros ($c_{ij}$) y desviaciones estándar ($\sigma_{ij}$) de las campanas gaussianas para cada variable y término lingüístico. Para el Sistema B (5 términos × 7 variables) hay 35 campanas, cada una con centro y ancho, totalizando 70 genes.
+
+\subsubsection{Bloque 3 — Selección y poda de reglas (110 genes para Sistema B)}
+
+Codifica un vector binario de máscara de reglas ($R_{active} \in \{0,1\}^{110}$), donde 1 indica que la regla está activa y 0 que está apagada.
+
+Para el Sistema B, el cromosoma tiene un total de 183 genes (3 + 70 + 110). Para los sistemas A y C, la estructura escala según el número de términos y reglas (111, 183 y 255 genes respectivamente).
+
+\subsection{Función de aptitud multiobjetivo}
+\label{subsec:funcion-aptitud}
+
+La función de aptitud (fitness) se calcula exclusivamente sobre el conjunto de Validation de cada fold, nunca sobre Test. Combina cuatro componentes con pesos ponderados:
+
+\begin{equation}
+\text{fitness} = w_1 \cdot F1_{\text{val}} + w_2 \cdot \left(1 - \frac{R_{\text{activas}}}{R_{\text{totales}}}\right) + w_3 \cdot \left(1 - \frac{TP - TP_{\min}}{TP_{\max} - TP_{\min}}\right) - 100.0 \cdot P_{\text{inválido}}
+\end{equation}
+
+donde:
+
+\begin{itemize}
+\item $w_1 = 0,75$ (peso principal de precisión).
+\item $w_2 = 0,15$ (peso de ahorro de reglas).
+\item $w_3 = 0,10$ (peso de ahorro de parámetros).
+\item $P_{\text{inválido}}$ aplica una penalización de $-100,0$ si el cromosoma viola restricciones estructurales (centros desordenados, anchos fuera de rango, o cero reglas activas).
+\end{itemize}
+
+Esta función multiobjetivo obliga al algoritmo genético a buscar no solo el modelo más preciso, sino el más eficiente y simple que cumpla con las restricciones del problema.
+
+\subsection{Operadores genéticos y configuración de PyGAD}
+\label{subsec:operadores-geneticos}
+
+El motor evolutivo de PyGAD se configura con los siguientes operadores y parámetros:
+
+\begin{itemize}
+\item Selección: Torneo con tamaño $K=3$.
+\item Elitismo: Los 2 mejores individuos pasan intactos a la siguiente generación.
+\item Cruce: Uniforme.
+\item Mutación: Adaptativa, con una tasa inicial del 25 \% que desciende al 5 \% al final de la evolución.
+\item Reparación geométrica: Se garantiza el orden monotónico de los centros por variable ($c_{i,1} < c_{i,2} < \dots < c_{i,K}$), se respetan los límites del universo $U$, se impone un ancho mínimo ($\sigma_{\min}$) y se asegura que al menos una regla permanezca activa ($\sum m_r \geq 1$).
+\end{itemize}
+
+Los resultados presentados se ejecutaron en el modo de cuaderno (standard) con 1 semilla, población de 15 individuos y 15 generaciones para pruebas rápidas. El modo oficial (--mode full) ejecuta 5 semillas independientes ($\{10, 20, 30, 40, 50\}$) con población de 30 individuos y 50 generaciones, documentado como trabajo futuro en la entrega final.
+
+\subsection{Validación cruzada K-Fold y protocolo de evaluación}
+\label{subsec:validacion-cruzada}
+
+La metodología de evaluación final combina validación cruzada K-Fold con la estructura de entrenamiento del sistema híbrido:
+
+\begin{enumerate}
+\item En cada fold, se divide el conjunto en Train interno, Validation y Test.
+\item Cada modelo (MLP, FIS Puro, ANFIS sin GA, ANFIS + PyGAD) se entrena exclusivamente sobre Train interno.
+\item El ajuste de hiperparámetros y el cálculo del fitness del algoritmo genético se realizan exclusivamente sobre Validation.
+\item El desempeño final se reporta una única vez sobre Test de cada fold.
+\item Los resultados de los 5 folds se agregan reportando promedio ($\mu$) y desviación estándar ($\sigma$).
+\end{enumerate}
+
+Este protocolo garantiza que el Test nunca participe en el entrenamiento ni en la selección de modelos, eliminando fugas de datos y proporcionando una estimación imparcial del desempeño del sistema híbrido.
