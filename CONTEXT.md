@@ -104,6 +104,6 @@ El proyecto usa sistemas **Takagi-Sugeno (Sugeno)**, no Mamdani. Cada regla entr
 ### 5.5 Origen de los rangos $U$
 Los universos de discurso (rangos $U$) son fijos y provienen del análisis del dataset de 2,200 parcelas: mínimo y máximo observado por variable, expresados en unidades físicas reales (kg/ha, °C, %, pH, mm). No se normalizan ni escalan para FIS/ANFIS, para mantener la interprétabilidad agronómica.
 
-### 5.5 Parámetros vs Hiperparámetros
+### 5.6 Parámetros vs Hiperparámetros
 - **Parámetros:** valores que el modelo aprende durante el entrenamiento (pesos de la red, centros y anchos de campanas, consecuencias de reglas).
 - **Hiperparámetros:** ajustes configurados por el humano antes de entrenar (tasa de aprendizaje, número de reglas, épocas, tamaño de lote, pesos del fitness).

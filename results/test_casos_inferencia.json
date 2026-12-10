@@ -1,0 +1,74 @@
+[
+  {
+    "sample_idx": 215,
+    "true_crop": "banana",
+    "features": {
+      "N": "111.0",
+      "P": "88.0",
+      "K": "55.0",
+      "temperature": "29.447954",
+      "humidity": "78.34972",
+      "ph": "5.505394",
+      "rainfall": "96.450424"
+    },
+    "fis_b": {
+      "prediction": "banana",
+      "correct": true,
+      "top5_scores": {
+        "banana": "0.99992067",
+        "cotton": "3.407183e-05",
+        "jute": "2.8474136e-05",
+        "watermelon": "8.488441e-06",
+        "coffee": "2.6279422e-06"
+      }
+    },
+    "anfis_b": {
+      "prediction": "banana",
+      "correct": true,
+      "confidence": 0.9441246390342712,
+      "margin": 0.9407413601875305
+    },
+    "ga_anfis_b": {
+      "prediction": "banana",
+      "correct": true,
+      "confidence": 0.9599610567092896,
+      "margin": 0.9508146047592163
+    }
+  },
+  {
+    "sample_idx": 99,
+    "true_crop": "pigeonpeas",
+    "features": {
+      "N": "35.0",
+      "P": "71.0",
+      "K": "17.0",
+      "temperature": "29.892866",
+      "humidity": "66.35375",
+      "ph": "6.931925",
+      "rainfall": "198.1403"
+    },
+    "fis_b": {
+      "prediction": "blackgram",
+      "correct": false,
+      "top5_scores": {
+        "blackgram": "0.40634298",
+        "pigeonpeas": "0.23735748",
+        "rice": "0.16785806",
+        "jute": "0.16695891",
+        "papaya": "0.019006565"
+      }
+    },
+    "anfis_b": {
+      "prediction": "pigeonpeas",
+      "correct": true,
+      "confidence": 0.9468919038772583,
+      "margin": 0.9408716559410095
+    },
+    "ga_anfis_b": {
+      "prediction": "pigeonpeas",
+      "correct": true,
+      "confidence": 0.18246665596961975,
+      "margin": 0.0016226917505264282
+    }
+  }
+]

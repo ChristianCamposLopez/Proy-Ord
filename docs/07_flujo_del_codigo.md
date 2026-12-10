@@ -25,7 +25,7 @@ Los datos viajan desde el archivo original hasta los resultados finales siguiend
         ▼                                       ▼
   ESTACION 2                              ESTACION 3
   Modelos base                             Traductor difuso inicial
-  (mlp_standalone.py)                      (fis_sugeno.py)
+  (mlp_standalone.py)                      (fis_sugeno.py + kmeans_rules.py)
   - CropMLP (7→64→32→22)                   - K-Means por cultivo
   - 30 épocas + SHAP                       - 66 / 110 / 154 reglas
   - Test: F1 0.9587                        - Test: F1 0.6372 / 0.9214 / 0.9442
@@ -61,10 +61,10 @@ Los datos viajan desde el archivo original hasta los resultados finales siguiend
                       - Ejecuta MLP, FIS Puro, ANFIS sin GA y PyGAD de principio a fin
                       - Incluye Sección 5 (GA), Sección 6 (tabla) y Sección 7 (auditoría)
                       - Guarda resultados en results/avance2_*.csv y json
-                      - Guarda 33 figuras en figures/avance2_*.png
+                      - Guarda 53 figuras en figures/avance2/avance2_*.png
                                 │
                                 ▼
-                      [results/ y figures/]
+                      [results/ + figures/avance1/ + figures/avance2/]
                       Métricas JSON/CSV, reglas TXT, gráficas PNG
 ```
 
@@ -84,7 +84,7 @@ Los datos viajan desde el archivo original hasta los resultados finales siguiend
 2. Ejecutar `src/mlp_standalone.py`:
    - Entrena CropMLP 30 épocas con Adam lr=0.001, batch=32.
    - Evalúa en Test: Accuracy 0.9591, Macro F1 0.9587, 3,318 parámetros.
-   - Genera `results/mlp_metrics.json`, `figures/mlp_loss_curve.png`, `figures/mlp_confusion_matrix.png`, `results/mlp_shap_importance.csv`, `figures/mlp_shap_summary.png`.
+   - Genera `results/mlp_metrics.json`, `figures/avance1/mlp_loss_curve.png`, `figures/avance1/mlp_confusion_matrix.png`, `results/mlp_shap_importance.csv`, `figures/avance1/mlp_shap_summary.png`.
 3. SHAP identifica P, N y humidity como las 3 variables más importantes.
 
 ### Bloque 2: FIS Puro + ANFIS sin GA
@@ -92,12 +92,12 @@ Los datos viajan desde el archivo original hasta los resultados finales siguiend
 1. Ejecutar `src/fis_sugeno.py`:
    - Construye sistemas A (66 reglas), B (110 reglas), C (154 reglas) con K-Means por cultivo sobre Train.
    - Evalúa en Test sin entrenamiento.
-   - Genera `results/fis_metrics.json`, `figures/fis_cm_sys_{A,B,C}.png`.
-   - En la libreta, la sección 3.0 genera una figura por cultivo (`avance2_fis_kmeans_{apple,coffee,rice,watermelon}.png`), además de `avance2_fis_rule_base.png` y `avance2_fis_rule_terms.png`, y exporta `results/avance2_fis_centroids_B.csv` con los 110 centroides y sus reglas.
+   - Genera `results/fis_metrics.json`, `figures/avance1/fis_cm_sys_{A,B,C}.png`.
+   - En la libreta, la sección 3.0 genera una figura por cultivo para los 22 cultivos (`avance2_fis_kmeans_<cultivo>.png`) y dos vistas generales (`avance2_fis_kmeans_all_crops.png` con la proyección K-Means y `avance2_fis_kmeans_rules_all_crops.png` con la matriz de términos); cada figura individual combina la dispersión PCA de K-Means con la tabla de términos. Además genera `avance2_fis_rule_base.png` y `avance2_fis_rule_terms.png`, y exporta `results/avance2_fis_centroids_B.csv` con los 110 centroides y sus reglas.
 2. Ejecutar `src/anfis_pytorch.py`:
    - Entrena ANFIS 30 épocas con Adam lr=0.01.
    - Evalúa en Test. Mejor resultado: Sistema B con F1 0.9840, 110 reglas, 19,430 parámetros.
-   - Genera `results/anfis_no_ga_metrics.json`, `figures/anfis_loss_sys_{A,B,C}.png`, `figures/anfis_cm_sys_{A,B,C}.png`.
+   - Genera `results/anfis_no_ga_metrics.json`, `figures/avance1/anfis_loss_sys_{A,B,C}.png`, `figures/avance1/anfis_cm_sys_{A,B,C}.png`.
 
 ### Bloque 3: PyGAD + reentrenamiento + evaluación en Test
 
@@ -108,13 +108,13 @@ Los datos viajan desde el archivo original hasta los resultados finales siguiend
    - Modo completo: 5 semillas {10,20,30,40,50}, pop=30, gen=50, barrido de pesos Pareto.
    - Cada individuo se entrena 6 épocas rápidas en Train, fitness en Validation.
    - Mejor cromosoma se reentrena 30 épocas completas y se evalúa una sola vez en Test.
-   - Genera `results/ga_results_*.json`, `results/ga_summary_*.json`, `figures/ga_convergence_*.png`, `figures/ga_mfs_*.png`, `figures/ga_cm_*.png`, `results/extracted_rules_*.txt`.
+   - Genera `results/ga_results_*.json`, `results/ga_summary_*.json`, `figures/avance1/ga_convergence_*.png`, `figures/avance1/ga_mfs_*.png`, `figures/avance1/ga_cm_*.png`, `results/extracted_rules_*.txt`.
 
 ### Bloque 4: Barrido de 5 semillas, Frente de Pareto y .ipynb final
 
 1. Ejecutar `src/explainability.py`:
    - `uv run python -m src.explainability`
-   - Agrega todos los resultados y genera `figures/pareto_front.png`.
+   - Agrega todos los resultados y genera `figures/avance1/pareto_front.png`.
 2. Construir el notebook final `.ipynb` ejecutable con todos los resultados consolidados (μ ± σ).
 
 ---
@@ -130,6 +130,10 @@ mlp_standalone.py
 
 fis_sugeno.py
   └── data_loader.py (FEATURE_COLS, PROJECT_ROOT, SEED, UNIVERSES, load_data)
+
+kmeans_rules.py
+  ├── data_loader.py (FEATURE_COLS, PROJECT_ROOT, SEED)
+  └── fis_sugeno.py (cluster_crop_centroids)
 
 anfis_pytorch.py
   ├── data_loader.py (FEATURE_COLS, PROJECT_ROOT, SEED, load_data)
@@ -181,14 +185,13 @@ mlp_standalone.py ────────────────────�
 | `avance2_mlp_tuning_exploratorio.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Test descriptivo de las 7 ANN (no se usa para seleccionar) |
 | `avance2_fis_metrics.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Métricas FIS Puro A, B, C en la libreta |
 | `avance2_fis_centroids_B.csv` | `02_avance2_mlp_fis_anfis.ipynb` | 110 centroides K-Means del Sistema B con valores físicos, términos y regla completa |
-| `avance2_fis_mfs_B_7variables.png` | `02_avance2_mlp_fis_anfis.ipynb` | MFs del Sistema B en rejilla 2x4 con las 7 variables |
 | `avance2_anfis_metrics.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Métricas ANFIS sin GA A, B, C en la libreta |
 | `avance2_ga_metrics.json` | `02_avance2_mlp_fis_anfis.ipynb` | Métricas de la corrida PyGAD y del reentrenamiento final |
 | `avance2_ga_state.npz` | `02_avance2_mlp_fis_anfis.ipynb` | Mejor cromosoma persistido para reutilizar PyGAD sin repetir la búsqueda |
 | `avance2_consolidado.csv` | `02_avance2_mlp_fis_anfis.ipynb` | Tabla comparativa consolidada de todos los modelos |
 | `avance2_auditoria_sobreajuste.csv` | `02_avance2_mlp_fis_anfis.ipynb` | F1 Train vs Validation y brecha por sistema A, B, C |
 
-### Carpeta `figures/`
+### Carpeta `figures/avance1/` (Avance 1)
 
 | Archivo | Generado por | Contenido |
 |---------|--------------|-----------|
@@ -204,6 +207,11 @@ mlp_standalone.py ────────────────────�
 | `pareto_front.png` | `explainability.py` | Frente de Pareto (F1 vs Reglas activas) |
 | `baseline_confusion_rf.png`, `baseline_f1.png`, `baseline_perm_importance.png` | Fase 1 | Gráficas modelos base |
 | `eda_*.png` | Fase 1 | Gráficas EDA |
+
+### Carpeta `figures/avance2/` (Avance 2)
+
+| Archivo | Generado por | Contenido |
+|---------|--------------|-----------|
 | `avance2_mlp_curvas.png` | `02_avance2_mlp_fis_anfis.ipynb` | Pérdida y Macro F1 del MLP por época (Train sin dropout vs Validation) |
 | `avance2_mlp_learning_curves.png` | `02_avance2_mlp_fis_anfis.ipynb` | Curvas de aprendizaje MLP Base: pérdida, accuracy y Macro F1 (Train sin dropout vs Validation) |
 | `avance2_mlp_cm.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test MLP |
@@ -215,10 +223,9 @@ mlp_standalone.py ────────────────────�
 | `avance2_ann_optimizada_cm.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test de la MLP Optimizada |
 | `avance2_fis_mfs_sys_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | Funciones de membresía iniciales FIS Puro |
 | `avance2_fis_cm_sys_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | Matriz de confusión Test FIS Puro |
-| `avance2_fis_kmeans_apple.png` | `02_avance2_mlp_fis_anfis.ipynb` | Tabla 5×7 de términos por centroide del cultivo apple |
-| `avance2_fis_kmeans_coffee.png` | `02_avance2_mlp_fis_anfis.ipynb` | Tabla 5×7 de términos por centroide del cultivo coffee |
-| `avance2_fis_kmeans_rice.png` | `02_avance2_mlp_fis_anfis.ipynb` | Tabla 5×7 de términos por centroide del cultivo rice |
-| `avance2_fis_kmeans_watermelon.png` | `02_avance2_mlp_fis_anfis.ipynb` | Tabla 5×7 de términos por centroide del cultivo watermelon |
+| `avance2_fis_kmeans_<cultivo>.png` | `02_avance2_mlp_fis_anfis.ipynb` | Dispersión PCA de K-Means (parcelas + centroides ★) y tabla 5×7 de términos (22 archivos, uno por cultivo) |
+| `avance2_fis_kmeans_all_crops.png` | `02_avance2_mlp_fis_anfis.ipynb` | Vista general: proyección K-Means de los 22 cultivos en una sola imagen |
+| `avance2_fis_kmeans_rules_all_crops.png` | `02_avance2_mlp_fis_anfis.ipynb` | Vista general: matriz de términos (reglas) de los 22 cultivos |
 | `avance2_fis_rule_base.png` | `02_avance2_mlp_fis_anfis.ipynb` | Base completa de 110 reglas del Sistema B |
 | `avance2_fis_rule_terms.png` | `02_avance2_mlp_fis_anfis.ipynb` | Frecuencia de términos lingüísticos por variable |
 | `avance2_anfis_mfs_{A,B,C}.png` | `02_avance2_mlp_fis_anfis.ipynb` | MFs antes y después de Adam (ANFIS) |
@@ -264,7 +271,7 @@ Salida esperada: formas (1320, 7), (440, 7), (440, 7), 22 clases, y "data_loader
 uv run python -m src.mlp_standalone
 ```
 
-Genera métricas y gráficas del MLP en `results/` y `figures/`.
+Genera métricas y gráficas del MLP en `results/` y `figures/avance1/`.
 
 ### Paso 3: Ejecutar FIS Puro
 
@@ -273,6 +280,14 @@ uv run python -m src.fis_sugeno
 ```
 
 Genera métricas y matrices de confusión para sistemas A, B y C.
+
+### Paso 3b: Regenerar el origen de las reglas (K-Means por cultivo)
+
+```bash
+uv run python -m src.kmeans_rules
+```
+
+Exporta `results/avance2_fis_centroids_B.csv` y genera las 22 figuras de los cultivos (dispersión K-Means + tabla de términos) más las dos vistas generales (K-Means y reglas) en `figures/avance2/`.
 
 ### Paso 4: Ejecutar ANFIS sin GA
 
@@ -302,7 +317,7 @@ uv run python -m src.ga_optimizer --systems A B C --seeds 10 20 30 40 50 --pop 3
 uv run python -m src.explainability
 ```
 
-Agrega todos los resultados guardados y genera `figures/pareto_front.png`.
+Agrega todos los resultados guardados y genera `figures/avance1/pareto_front.png`.
 
 ---
 
@@ -319,7 +334,7 @@ Agrega todos los resultados guardados y genera `figures/pareto_front.png`.
 
 ## 7. Ejecución y validación de la libreta autocontenida del Avance 2
 
-La libreta `02_avance2_mlp_fis_anfis.ipynb` está en la raíz del proyecto y es autocontenida: embebe las definiciones de `load_data`, `CropMLP`, `PureSugenoFIS`, `ANFISNetwork`, `build_uniform_mfs`, `generate_rules_by_clustering`, `train_anfis` y todas las funciones de gráfica, sin importar nada de `src.*`.
+La libreta `02_avance2_mlp_fis_anfis.ipynb` está en la raíz del proyecto y es autocontenida: embebe las definiciones de `load_data`, `CropMLP`, `PureSugenoFIS`, `ANFISNetwork`, `build_uniform_mfs`, `cluster_crop_centroids`, `generate_rules_by_clustering`, `extract_crop_centroids`, `train_anfis` y todas las funciones de gráfica, sin importar nada de `src.*`.
 
 ### Paso 7.1: Ejecutar la libreta completa desde terminal
 
@@ -329,15 +344,15 @@ uv run jupyter nbconvert --to notebook --execute --inplace 02_avance2_mlp_fis_an
 
 **Entrada:** la libreta con celdas de código sin ejecutar y los datos en `data/`.
 **Proceso:** nbconvert ejecuta cada celda de arriba a abajo, carga o genera las particiones 60/20/20, entrena la MLP Base y seis variantes ANN (selección solo por Validation), construye y evalúa los FIS Puro A/B/C, entrena los ANFIS sin GA A/B/C 30 épocas cada uno, ejecuta PyGAD sobre el Sistema B (15 individuos, 15 generaciones, fitness solo en Validation) o reutiliza `results/avance2_ga_state.npz` si ya existe, reentrena el mejor cromosoma 30 épocas, ejecuta la auditoría de integridad (Sección 7) y genera todas las figuras.
-**Salida:** la misma libreta con salidas y figuras embebidas, más los archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_ga_state.npz`, `results/avance2_extracted_rules_B.txt` y 33 figuras en `figures/avance2_*.png`.
+**Salida:** la misma libreta con salidas y figuras embebidas, más los archivos `results/avance2_*.csv`, `results/avance2_*.json`, `results/avance2_ga_state.npz`, `results/avance2_extracted_rules_B.txt` y 53 figuras en `figures/avance2/avance2_*.png`.
 
 ### Paso 7.2: Verificar que todas las celdas corrieron sin errores
 
 Después de ejecutar, abrir la libreta y confirmar que:
 - Ninguna celda tiene etiqueta de error rojo.
 - Los contadores de ejecución (`[1]`, `[2]`, ...) aparecen en orden en las celdas de código.
-- Hay 33 figuras en `figures/` con el prefijo `avance2_`.
-- Hay 13 archivos en `results/` con el prefijo `avance2_` (incluye la tabla exploratoria `avance2_mlp_tuning_exploratorio.csv` y la tabla de centroides `avance2_fis_centroids_B.csv`).
+- Hay 53 figuras en `figures/avance2/` con el prefijo `avance2_`.
+- Hay 12 archivos en `results/` con el prefijo `avance2_` (incluye la tabla exploratoria `avance2_mlp_tuning_exploratorio.csv` y la tabla de centroides `avance2_fis_centroids_B.csv`).
 
 ### Paso 7.3: Requisitos de reproducción
 
@@ -345,6 +360,97 @@ Después de ejecutar, abrir la libreta y confirmar que:
 - **Partición fija:** 60/20/20 estratificada, archivos `train.csv`, `val.csv`, `test.csv` en `data/`.
 - **No imports de `src.*`:** la libreta es autocontenida.
 - **Test aislado:** nunca se usa durante el entrenamiento ni la auditoría, solo al final para reportar.
+
+---
+
+## 8. Pipeline de la entrega final (Bloque 4)
+
+El Bloque 4 no reutiliza el `60/20/20` fijo del Avance 2: aplica un K-Fold
+estratificado externo de 5 folds. En cada fold, el 80 % de desarrollo se parte
+otra vez 75/25, de modo que el modelo ve `1,320` parcelas de Train interno,
+`440` de Validation y `440` de Test que no toca hasta el final.
+
+### 8.0 Qué es la cobertura por cultivo
+
+Cada cultivo aporta sus propias reglas difusas. El GA apaga reglas para reducir
+complejidad; la cobertura exige que cada uno de los 22 cultivos conserve al menos
+una regla activa. `uncovered_classes` cuenta los cultivos que se quedaron a cero.
+El fitness resta `5.0 * uncovered_classes` y `repair_full_class_coverage` reactiva
+la regla de mayor prioridad de cada cultivo vacío. Sin esa garantía el modelo puede
+seguir acertando por reglas de otros cultivos, pero deja de tener una explicación
+propia para la clase afectada.
+
+### 8.1 Orquestador y modos
+
+| Modo | Folds | Semillas | GA+ANN (pop/gen) | GA+FIS (pop/gen) | GA+ANFIS (pop/gen) | Uso |
+|---|---|---|---|---|---|---|
+| `fast` | 5 | 1 | 8/8 | 12/10 | 6/6 | prueba de humo |
+| `standard` | 5 | 1 | 12/10 | 15/15 | 15/15 | cuaderno `03` |
+| `full` | 5 | 5 | 30/50 | 30/50 | 30/50 | presupuesto oficial |
+
+```bash
+uv run python run_final_experiments.py --mode standard --tag final_standard
+uv run python run_final_experiments.py --mode full --tag full
+```
+
+Los tres modos comparten el mismo protocolo; solo cambia el presupuesto
+evolutivo. El checkpoint `results/final_runs_<tag>.json` permite reanudar sin
+repetir modelos ya completados.
+
+### 8.2 Mapa de dependencias nuevas
+
+```text
+coverage.py
+  └── (sin dependencias internas)
+
+final_experiments.py
+  ├── data_loader.py (FoldSplit, make_stratified_folds)
+  ├── coverage.py (active_rules_per_class, repair_full_class_coverage, uncovered_classes)
+  ├── fis_sugeno.py (SYSTEM_CONFIGS, PureSugenoFIS, build_uniform_mfs, generate_rules_with_weights)
+  ├── ga_optimizer.py (ChromosomeCodec, build_ga_anfis_model, repair_monotonic_centers)
+  ├── mlp_standalone.py (FlexibleANN, CropMLP, train_classifier, predict_classifier)
+  ├── anfis_pytorch.py (ANFISNetwork, train_anfis)
+  └── final_figures.py (las cuatro figuras)
+
+final_figures.py
+  └── matplotlib + pandas (sin dependencias de src/)
+
+run_final_experiments.py
+  └── final_experiments.py (CLI, presets y checkpoints)
+```
+
+### 8.3 Artefactos de la entrega final
+
+| Archivo | Contenido |
+|---|---|
+| `results/final_kfold_results_by_fold.csv` | Una fila por modelo, fold y semilla |
+| `results/final_summary_mean_std.csv` | Media ± desviación por familia y sistema |
+| `results/final_class_coverage_report.csv` | Reglas activas y F1 por cultivo |
+| `results/final_pareto_front.csv` | Pesos, reglas activas, F1 de Validation/Test y marca de punto no dominado |
+| `results/final_statistical_tests.csv` | Wilcoxon pareado y Friedman global |
+| `results/final_runs_<tag>.json` | Checkpoint completo con historiales de fitness |
+| `figures/final/final_kfold_boxplot_f1.png` | Distribución de Macro F1 por fold y semilla |
+| `figures/final/final_pareto_front_ABC.png` | Frente de Pareto y cota del árbol de 34 hojas |
+| `figures/final/final_class_coverage_rice_jute.png` | Cobertura antes/después y F1 de rice/jute |
+| `figures/final/final_ga_convergence_multiseed.png` | Convergencia media ± 1 desviación |
+
+### 8.4 Reglas de aislamiento que añade el Bloque 4
+
+1. `assert_no_leakage` verifica en cada fold que Train, Validation y Test son disjuntos.
+2. El `MinMaxScaler` y el K-Means de reglas se ajustan solo con Train interno.
+3. El fitness de todos los GA se calcula solo en Validation.
+4. El Test del fold se evalúa una única vez, después de reentrenar al mejor cromosoma.
+5. El barrido Pareto se compara en Validation; el Test solo se reporta.
+
+### 8.5 Cuaderno de la entrega final
+
+```bash
+uv run jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 03_entrega_final_kfold_multiseed.ipynb
+```
+
+El cuaderno `03` importa los módulos de `src/` (a diferencia del `02`, que es
+autocontenido), reutiliza el checkpoint `results/final_runs_final_standard.json`
+y presenta las cuatro tareas con sus tablas y figuras.
 
 ---
 

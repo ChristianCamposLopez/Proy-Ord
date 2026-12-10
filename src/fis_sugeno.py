@@ -20,7 +20,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 from src.data_loader import FEATURE_COLS, PROJECT_ROOT, SEED, UNIVERSES, load_data
 
 RESULTS_DIR = PROJECT_ROOT / "results"
-FIGURES_DIR = PROJECT_ROOT / "figures"
+FIGURES_DIR = PROJECT_ROOT / "figures" / "avance1"
 
 SYSTEM_CONFIGS: Dict[str, Dict] = {
     "A": {"num_terms": 3, "labels": ["Bajo", "Medio", "Alto"]},
@@ -53,6 +53,86 @@ def build_uniform_mfs(num_terms: int) -> Tuple[np.ndarray, np.ndarray]:
     return centers, sigmas
 
 
+def fit_crop_kmeans(
+    X_crop: np.ndarray,
+    num_terms: int,
+    seed: int,
+) -> Tuple[KMeans, np.ndarray]:
+    """Fit K-Means on one crop in the normalized universe.
+
+    Returns the fitted model and the normalized matrix so callers can recover
+    cluster assignments and draw the K-Means scatter without refitting.
+    """
+    u_min, u_max = get_universe_bounds()
+    widths = u_max - u_min
+    X_norm = (X_crop - u_min) / widths
+    km = KMeans(n_clusters=num_terms, n_init=10, random_state=seed).fit(X_norm)
+    return km, X_norm
+
+
+def cluster_crop_centroids(
+    X_crop: np.ndarray,
+    num_terms: int,
+    seed: int,
+) -> np.ndarray:
+    """Run K-Means on one crop and return its centroids in physical units.
+
+    Distances are computed in the normalized universe [0, 1] so all 7 features
+    contribute equally; the prototypes are mapped back to physical units. This
+    is the single entry point for the rule generation; the explanatory figures
+    call ``fit_crop_kmeans`` when they also need the cluster assignments.
+    """
+    km, _ = fit_crop_kmeans(X_crop, num_terms, seed)
+    u_min, u_max = get_universe_bounds()
+    return u_min + km.cluster_centers_.astype(np.float32) * (u_max - u_min)
+
+
+def generate_rules_with_weights(
+    X_train: np.ndarray,
+    y_train: np.ndarray,
+    num_terms: int,
+    centers: np.ndarray,
+    num_classes: int = 22,
+    seed: int = SEED,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Generate K * num_classes rules plus each prototype's cluster size.
+
+    Clustering distances are normalized by universe width [U_min, U_max] so all
+    7 physical features contribute equally, then prototypes are mapped back to
+    physical units and matched to the nearest linguistic MF per variable.
+
+    Returns:
+        ``antecedent_terms`` (R, 7), ``rule_classes`` (R,) and
+        ``rule_weights`` (R,), where the weight is the number of parcels that
+        fell in the prototype's cluster.  The weight is used by the coverage
+        repair to reactivate the most representative rule of an uncovered crop.
+    """
+    u_min, u_max = get_universe_bounds()
+    widths = u_max - u_min
+
+    antecedent_terms: List[np.ndarray] = []
+    rule_classes: List[int] = []
+    rule_weights: List[int] = []
+
+    for cls in range(num_classes):
+        km, _ = fit_crop_kmeans(X_train[y_train == cls], num_terms, seed + cls)
+        centroids_phys = u_min + km.cluster_centers_.astype(np.float32) * widths
+        cluster_sizes = np.bincount(km.labels_, minlength=num_terms)
+
+        for proto, size in zip(centroids_phys, cluster_sizes):
+            # Closest MF center per variable in original physical units
+            terms_idx = np.argmin(np.abs(centers - proto[:, None]), axis=1)
+            antecedent_terms.append(terms_idx.astype(np.int64))
+            rule_classes.append(cls)
+            rule_weights.append(int(size))
+
+    return (
+        np.vstack(antecedent_terms),
+        np.array(rule_classes, dtype=np.int64),
+        np.array(rule_weights, dtype=np.int64),
+    )
+
+
 def generate_rules_by_clustering(
     X_train: np.ndarray,
     y_train: np.ndarray,
@@ -63,31 +143,18 @@ def generate_rules_by_clustering(
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Generate K * num_classes rules by per-class K-Means clustering on Train.
 
-    Clustering distances are normalized by universe width [U_min, U_max] so all 7
-    physical features contribute equally, then prototypes are mapped back to
-    physical units and matched to the nearest linguistic MF per variable.
+    Thin wrapper around :func:`generate_rules_with_weights` for callers that do
+    not need the prototype weights.
     """
-    u_min, u_max = get_universe_bounds()
-    widths = u_max - u_min
-
-    antecedent_terms: List[np.ndarray] = []
-    rule_classes: List[int] = []
-
-    for cls in range(num_classes):
-        X_cls = X_train[y_train == cls]
-        X_cls_norm = (X_cls - u_min) / widths
-
-        km = KMeans(n_clusters=num_terms, n_init=10, random_state=seed + cls)
-        km.fit(X_cls_norm)
-        centroids_phys = u_min + km.cluster_centers_.astype(np.float32) * widths
-
-        for proto in centroids_phys:
-            # Closest MF center per variable in original physical units
-            terms_idx = np.argmin(np.abs(centers - proto[:, None]), axis=1)
-            antecedent_terms.append(terms_idx.astype(np.int64))
-            rule_classes.append(cls)
-
-    return np.vstack(antecedent_terms), np.array(rule_classes, dtype=np.int64)
+    antecedent_terms, rule_classes, _ = generate_rules_with_weights(
+        X_train,
+        y_train,
+        num_terms=num_terms,
+        centers=centers,
+        num_classes=num_classes,
+        seed=seed,
+    )
+    return antecedent_terms, rule_classes
 
 
 class PureSugenoFIS:

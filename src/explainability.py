@@ -17,7 +17,7 @@ from src.data_loader import FEATURE_COLS, PROJECT_ROOT, UNIVERSES
 from src.fis_sugeno import SYSTEM_CONFIGS
 
 RESULTS_DIR = PROJECT_ROOT / "results"
-FIGURES_DIR = PROJECT_ROOT / "figures"
+FIGURES_DIR = PROJECT_ROOT / "figures" / "avance1"
 
 FEATURE_ES = {
     "N": "N",

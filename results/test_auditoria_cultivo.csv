@@ -1,0 +1,67 @@
+crop,model,recall_mean,recall_std,n_rules_active
+apple,FIS Puro B,0.9,0.0,5
+apple,ANFIS sin GA B,1.0,0.0,5
+apple,GA+ANFIS B,1.0,0.0,0
+banana,FIS Puro B,1.0,0.0,5
+banana,ANFIS sin GA B,1.0,0.0,5
+banana,GA+ANFIS B,1.0,0.0,0
+blackgram,FIS Puro B,1.0,0.0,5
+blackgram,ANFIS sin GA B,1.0,0.0,5
+blackgram,GA+ANFIS B,0.95,0.0,0
+chickpea,FIS Puro B,1.0,0.0,5
+chickpea,ANFIS sin GA B,1.0,0.0,5
+chickpea,GA+ANFIS B,1.0,0.0,0
+coconut,FIS Puro B,1.0,0.0,5
+coconut,ANFIS sin GA B,1.0,0.0,5
+coconut,GA+ANFIS B,1.0,0.0,0
+coffee,FIS Puro B,0.95,0.0,5
+coffee,ANFIS sin GA B,1.0,0.0,5
+coffee,GA+ANFIS B,1.0,0.0,0
+cotton,FIS Puro B,1.0,0.0,5
+cotton,ANFIS sin GA B,0.95,0.0,5
+cotton,GA+ANFIS B,1.0,0.0,0
+grapes,FIS Puro B,1.0,0.0,5
+grapes,ANFIS sin GA B,1.0,0.0,5
+grapes,GA+ANFIS B,1.0,0.0,0
+jute,FIS Puro B,1.0,0.0,5
+jute,ANFIS sin GA B,0.75,0.0,5
+jute,GA+ANFIS B,0.95,0.0,0
+kidneybeans,FIS Puro B,1.0,0.0,5
+kidneybeans,ANFIS sin GA B,1.0,0.0,5
+kidneybeans,GA+ANFIS B,1.0,0.0,0
+lentil,FIS Puro B,0.85,0.0,5
+lentil,ANFIS sin GA B,1.0,0.0,5
+lentil,GA+ANFIS B,1.0,0.0,0
+maize,FIS Puro B,0.75,0.0,5
+maize,ANFIS sin GA B,0.95,0.0,5
+maize,GA+ANFIS B,0.8,0.0,0
+mango,FIS Puro B,1.0,0.0,5
+mango,ANFIS sin GA B,1.0,0.0,5
+mango,GA+ANFIS B,1.0,0.0,0
+mothbeans,FIS Puro B,0.75,0.0,5
+mothbeans,ANFIS sin GA B,0.8,0.0,5
+mothbeans,GA+ANFIS B,0.85,0.0,0
+mungbean,FIS Puro B,1.0,0.0,5
+mungbean,ANFIS sin GA B,1.0,0.0,5
+mungbean,GA+ANFIS B,1.0,0.0,0
+muskmelon,FIS Puro B,0.9,0.0,5
+muskmelon,ANFIS sin GA B,1.0,0.0,5
+muskmelon,GA+ANFIS B,1.0,0.0,0
+orange,FIS Puro B,1.0,0.0,5
+orange,ANFIS sin GA B,1.0,0.0,5
+orange,GA+ANFIS B,1.0,0.0,0
+papaya,FIS Puro B,0.85,0.0,5
+papaya,ANFIS sin GA B,0.9,0.0,5
+papaya,GA+ANFIS B,0.85,0.0,0
+pigeonpeas,FIS Puro B,0.9,0.0,5
+pigeonpeas,ANFIS sin GA B,1.0,0.0,5
+pigeonpeas,GA+ANFIS B,0.85,0.0,0
+pomegranate,FIS Puro B,0.95,0.0,5
+pomegranate,ANFIS sin GA B,1.0,0.0,5
+pomegranate,GA+ANFIS B,1.0,0.0,0
+rice,FIS Puro B,0.9,0.0,5
+rice,ANFIS sin GA B,0.95,0.0,5
+rice,GA+ANFIS B,0.85,0.0,0
+watermelon,FIS Puro B,0.95,0.0,5
+watermelon,ANFIS sin GA B,0.9,0.0,5
+watermelon,GA+ANFIS B,0.95,0.0,0

@@ -18,7 +18,7 @@ from torch.utils.data import DataLoader, TensorDataset
 from src.data_loader import FEATURE_COLS, PROJECT_ROOT, load_data
 
 RESULTS_DIR = PROJECT_ROOT / "results"
-FIGURES_DIR = PROJECT_ROOT / "figures"
+FIGURES_DIR = PROJECT_ROOT / "figures" / "avance1"
 
 
 class CropMLP(nn.Module):
@@ -41,6 +41,137 @@ class CropMLP(nn.Module):
 
 def count_parameters(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
+
+
+ACTIVATION_CHOICES = {
+    "relu": nn.ReLU,
+    "leaky_relu": nn.LeakyReLU,
+    "gelu": nn.GELU,
+}
+
+
+class FlexibleANN(nn.Module):
+    """Configurable dense classifier for the GA + ANN search.
+
+    The architecture is a stack of ``Linear -> [BatchNorm] -> Activation ->
+    [Dropout]`` blocks followed by a linear output layer.  Keeping it as a
+    plain ``nn.Sequential`` makes the chromosome decoder trivial and the model
+    easy to audit.
+    """
+
+    def __init__(
+        self,
+        in_features: int = 7,
+        num_classes: int = 22,
+        units: tuple[int, ...] = (64, 32),
+        activation: str = "relu",
+        use_batchnorm: bool = False,
+        dropout_rate: float = 0.2,
+    ) -> None:
+        super().__init__()
+        if activation not in ACTIVATION_CHOICES:
+            raise ValueError(f"Unknown activation: {activation}")
+        if not units:
+            raise ValueError("At least one hidden layer is required")
+
+        act_cls = ACTIVATION_CHOICES[activation]
+        layers: list[nn.Module] = []
+        prev = in_features
+        for width in units:
+            layers.append(nn.Linear(prev, int(width)))
+            if use_batchnorm:
+                layers.append(nn.BatchNorm1d(int(width)))
+            layers.append(act_cls())
+            if dropout_rate > 0.0:
+                layers.append(nn.Dropout(float(dropout_rate)))
+            prev = int(width)
+        layers.append(nn.Linear(prev, num_classes))
+        self.net = nn.Sequential(*layers)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x)
+
+
+def train_classifier(
+    model: nn.Module,
+    X_tr: np.ndarray,
+    y_tr: np.ndarray,
+    X_val: np.ndarray,
+    y_val: np.ndarray,
+    epochs: int = 30,
+    batch_size: int = 32,
+    lr: float = 1e-3,
+    weight_decay: float = 1e-4,
+    seed: int = 42,
+    drop_last: bool = False,
+) -> dict:
+    """Train any torch classifier and monitor Macro F1 on Validation.
+
+    The validation arrays are only used for monitoring and early diagnostics;
+    they never participate in the gradient update.
+    """
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+
+    X_tr_t = torch.from_numpy(np.asarray(X_tr, dtype=np.float32))
+    y_tr_t = torch.from_numpy(np.asarray(y_tr, dtype=np.int64))
+    X_val_t = torch.from_numpy(np.asarray(X_val, dtype=np.float32))
+    y_val_t = torch.from_numpy(np.asarray(y_val, dtype=np.int64))
+
+    loader = DataLoader(
+        TensorDataset(X_tr_t, y_tr_t),
+        batch_size=batch_size,
+        shuffle=True,
+        drop_last=drop_last,
+    )
+    criterion = nn.CrossEntropyLoss()
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
+
+    train_losses: list[float] = []
+    val_losses: list[float] = []
+    val_f1s: list[float] = []
+    t_start = time.perf_counter()
+
+    for _ in range(epochs):
+        model.train()
+        epoch_loss = 0.0
+        seen = 0
+        for xb, yb in loader:
+            optimizer.zero_grad()
+            logits = model(xb)
+            loss = criterion(logits, yb)
+            loss.backward()
+            optimizer.step()
+            epoch_loss += float(loss.item()) * xb.size(0)
+            seen += xb.size(0)
+        train_losses.append(epoch_loss / max(1, seen))
+
+        model.eval()
+        with torch.no_grad():
+            val_logits = model(X_val_t)
+            val_loss = float(criterion(val_logits, y_val_t).item())
+            val_pred = val_logits.argmax(dim=1).numpy()
+        val_losses.append(val_loss)
+        val_f1s.append(float(f1_score(y_val, val_pred, average="macro", zero_division=0)))
+
+    train_time_s = time.perf_counter() - t_start
+    return {
+        "train_losses": train_losses,
+        "val_losses": val_losses,
+        "val_f1s": val_f1s,
+        "val_f1_final": float(val_f1s[-1]) if val_f1s else 0.0,
+        "val_acc_final": float(accuracy_score(y_val, val_pred)) if val_f1s else 0.0,
+        "train_time_s": float(train_time_s),
+        "ms_per_epoch": (train_time_s * 1000.0) / max(1, epochs),
+    }
+
+
+def predict_classifier(model: nn.Module, X: np.ndarray) -> np.ndarray:
+    """Return class predictions for ``X`` in eval mode."""
+    model.eval()
+    with torch.no_grad():
+        logits = model(torch.from_numpy(np.asarray(X, dtype=np.float32)))
+    return logits.argmax(dim=1).numpy()
 
 
 def train_and_evaluate(

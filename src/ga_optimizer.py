@@ -21,6 +21,7 @@ import torch
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 
 from src.anfis_pytorch import ANFISNetwork, train_anfis
+from src.coverage import active_rules_per_class, repair_full_class_coverage
 from src.data_loader import FEATURE_COLS, PROJECT_ROOT, load_data
 from src.explainability import (
     build_pareto_from_results,
@@ -32,11 +33,12 @@ from src.fis_sugeno import (
     SYSTEM_CONFIGS,
     build_uniform_mfs,
     generate_rules_by_clustering,
+    generate_rules_with_weights,
     get_universe_bounds,
 )
 
 RESULTS_DIR = PROJECT_ROOT / "results"
-FIGURES_DIR = PROJECT_ROOT / "figures"
+FIGURES_DIR = PROJECT_ROOT / "figures" / "avance1"
 
 BATCH_CHOICES = [16, 32, 64, 128]
 
@@ -78,7 +80,15 @@ def repair_monotonic_centers(
 class ChromosomeCodec:
     """Encode, decode, and repair the 3-block ANFIS-GA chromosome."""
 
-    def __init__(self, num_terms: int, num_rules: int) -> None:
+    def __init__(
+        self,
+        num_terms: int,
+        num_rules: int,
+        rule_classes: Optional[np.ndarray] = None,
+        enforce_full_class_coverage: bool = False,
+        rule_priorities: Optional[np.ndarray] = None,
+        num_classes: int = 22,
+    ) -> None:
         self.num_features = len(FEATURE_COLS)
         self.num_terms = num_terms
         self.num_rules = num_rules
@@ -86,6 +96,18 @@ class ChromosomeCodec:
         self.widths = self.u_max - self.u_min
         self.sigma_min = 0.02 * self.widths
         self.sigma_max = 0.50 * self.widths
+
+        # Optional per-class coverage machinery (Tarea 1 of the final block).
+        self.rule_classes = (
+            None if rule_classes is None else np.asarray(rule_classes, dtype=np.int64).ravel()
+        )
+        if self.rule_classes is not None and len(self.rule_classes) != num_rules:
+            raise ValueError("rule_classes must have one entry per rule")
+        self.enforce_full_class_coverage = bool(enforce_full_class_coverage)
+        self.rule_priorities = (
+            None if rule_priorities is None else np.asarray(rule_priorities, dtype=np.float64).ravel()
+        )
+        self.num_classes = int(num_classes)
 
         # Gene index slices
         self.n_hyper = 3
@@ -123,10 +145,17 @@ class ChromosomeCodec:
 
         return gene_space, gene_type
 
-    def decode_and_repair(
+    def decode_with_info(
         self, solution: np.ndarray
-    ) -> Tuple[Dict, np.ndarray, np.ndarray, np.ndarray, float, np.ndarray]:
-        """Decode chromosome, apply structural repair, and compute P_invalid."""
+    ) -> Tuple[Dict, np.ndarray, np.ndarray, np.ndarray, float, np.ndarray, Dict]:
+        """Decode a chromosome and report the before/after class coverage.
+
+        Returns the same six values as :meth:`decode_and_repair` plus an ``info``
+        dictionary with the per-class active rules before and after the optional
+        coverage repair.  Keeping the diagnostics separate lets the final
+        experiments compare raw pruning against the repaired mask without
+        changing the historical API.
+        """
         sol = np.asarray(solution, dtype=np.float64).copy()
         p_invalid = 0.0
 
@@ -162,7 +191,38 @@ class ChromosomeCodec:
         if int(raw_m.sum()) < 1:
             p_invalid += 1.0
             raw_m[0] = 1
+
+        active_before = None
+        reactivated: list[int] = []
+        if self.rule_classes is not None:
+            active_before = active_rules_per_class(
+                raw_m, self.rule_classes, self.num_classes
+            )
+            if self.enforce_full_class_coverage:
+                raw_m, reactivated = repair_full_class_coverage(
+                    raw_m,
+                    self.rule_classes,
+                    num_classes=self.num_classes,
+                    priorities=self.rule_priorities,
+                )
+
         mask = raw_m.astype(np.float32)
+        active_after = (
+            None
+            if self.rule_classes is None
+            else active_rules_per_class(raw_m, self.rule_classes, self.num_classes)
+        )
+        info = {
+            "active_before": active_before,
+            "active_after": active_after,
+            "reactivated": reactivated,
+            "uncovered_before": (
+                None if active_before is None else int(np.count_nonzero(active_before == 0))
+            ),
+            "uncovered_after": (
+                None if active_after is None else int(np.count_nonzero(active_after == 0))
+            ),
+        }
 
         # Re-pack repaired vector
         repaired_vec = np.empty_like(sol)
@@ -173,6 +233,15 @@ class ChromosomeCodec:
         repaired_vec[self.s_start : self.m_start] = sigmas.ravel()
         repaired_vec[self.m_start :] = mask
 
+        return hyper, centers, sigmas, mask, p_invalid, repaired_vec, info
+
+    def decode_and_repair(
+        self, solution: np.ndarray
+    ) -> Tuple[Dict, np.ndarray, np.ndarray, np.ndarray, float, np.ndarray]:
+        """Decode chromosome, apply structural repair, and compute P_invalid."""
+        hyper, centers, sigmas, mask, p_invalid, repaired_vec, _ = self.decode_with_info(
+            solution
+        )
         return hyper, centers, sigmas, mask, p_invalid, repaired_vec
 
     def create_initial_population(
@@ -208,6 +277,13 @@ class ChromosomeCodec:
             mask = (rng.random(self.num_rules) < keep_probs[idx - 1]).astype(int)
             if mask.sum() == 0:
                 mask[rng.integers(0, self.num_rules)] = 1
+            if self.enforce_full_class_coverage and self.rule_classes is not None:
+                mask, _ = repair_full_class_coverage(
+                    mask,
+                    self.rule_classes,
+                    num_classes=self.num_classes,
+                    priorities=self.rule_priorities,
+                )
 
             pop[idx, self.c_start : self.s_start] = c_rep.ravel()
             pop[idx, self.s_start : self.m_start] = s_rep.ravel()
@@ -262,12 +338,19 @@ def run_single_ga(
 
     k_terms = SYSTEM_CONFIGS[system_name]["num_terms"]
     init_centers, init_sigmas = build_uniform_mfs(k_terms)
-    ant_terms, rule_cls = generate_rules_by_clustering(
+    ant_terms, rule_cls, rule_weights = generate_rules_with_weights(
         X_tr, y_tr, num_terms=k_terms, centers=init_centers, num_classes=num_classes, seed=42
     )
     num_rules = len(rule_cls)
 
-    codec = ChromosomeCodec(num_terms=k_terms, num_rules=num_rules)
+    codec = ChromosomeCodec(
+        num_terms=k_terms,
+        num_rules=num_rules,
+        rule_classes=rule_cls,
+        enforce_full_class_coverage=True,
+        rule_priorities=rule_weights,
+        num_classes=num_classes,
+    )
     gene_space, gene_type = codec.build_gene_specs()
     init_pop = codec.create_initial_population(pop_size, init_centers, init_sigmas, seed=seed)
 
@@ -284,7 +367,7 @@ def run_single_ga(
     gen_t0 = [time.perf_counter()]
 
     def fitness_func(ga_instance, solution, solution_idx) -> float:
-        hyper, centers, sigmas, mask, p_invalid, _ = codec.decode_and_repair(solution)
+        hyper, centers, sigmas, mask, p_invalid, _, info = codec.decode_with_info(solution)
         cache_key = (
             round(hyper["lr"], 6),
             hyper["batch_size"],
@@ -316,10 +399,14 @@ def run_single_ga(
         r_act = model.active_rules_count()
         tp_act = model.active_trainable_params()
 
+        n_uncovered = (
+            0 if info["uncovered_after"] is None else int(info["uncovered_after"])
+        )
         fitness = (
             w1 * val_f1
             + w2 * (1.0 - r_act / float(num_rules))
             + w3 * (1.0 - tp_act / float(tp_total))
+            - 5.0 * n_uncovered
             - 100.0 * p_invalid
         )
         eval_cache[cache_key] = (float(fitness), float(val_f1), int(r_act))
@@ -372,7 +459,9 @@ def run_single_ga(
     ga_time_s = time.perf_counter() - t_ga_start
 
     best_sol, best_fit, _ = ga.best_solution()
-    best_hyper, best_centers, best_sigmas, best_mask, _, _ = codec.decode_and_repair(best_sol)
+    best_hyper, best_centers, best_sigmas, best_mask, _, _, best_info = codec.decode_with_info(
+        best_sol
+    )
 
     # Retrain best chromosome from scratch for epochs_final (30) epochs on Train
     final_model = build_ga_anfis_model(
@@ -468,6 +557,8 @@ def run_single_ga(
         "initial_rules": num_rules,
         "active_rules": active_rules,
         "rule_reduction_pct": round(reduction_pct, 2),
+        "uncovered_classes": int(best_info["uncovered_after"] or 0),
+        "reactivated_rules": len(best_info["reactivated"]),
         "trainable_params": tp_active,
         "total_params_unpruned": tp_total,
         "val_accuracy": round(final_hist["val_acc_final"], 4),

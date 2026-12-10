@@ -10,6 +10,6 @@
   "Kernel denso (forma)": "7×64 · 64×32 · 32×22",
   "Parámetros": 3318,
   "Memoria modelo (KB)": 12.96,
-  "Tiempo entrenamiento (s)": 0.8185,
-  "Inferencia (ms/muestra)": 0.000244
+  "Tiempo entrenamiento (s)": 0.7206,
+  "Inferencia (ms/muestra)": 0.000205
 }
